@@ -300,7 +300,8 @@ function PointPin({ p, selected, dimmed }: { p: MapPoint; selected: boolean; dim
 const styles = StyleSheet.create({
   locate: { position: 'absolute', right: 12 },
   notice: { position: 'absolute', left: 12, height: 44, borderRadius: 22, paddingHorizontal: 14, justifyContent: 'center', overflow: 'hidden' },
-  cluster: { minWidth: 38, height: 38, borderRadius: 19, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  // A rounded square, not a circle, so a cluster under your location never looks like part of the round system dot.
+  cluster: { minWidth: 40, height: 40, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   badge: { position: 'absolute', top: -6, right: -10, borderRadius: 9, paddingHorizontal: 5, minWidth: 18, alignItems: 'center' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 });
