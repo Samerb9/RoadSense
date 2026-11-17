@@ -11,7 +11,10 @@
       "bundleIdentifier": "com.chris.roadsense",
       "infoPlist": {
         "NSMotionUsageDescription": "RoadSense records phone motion while you drive to detect potholes.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "location"
+        ]
       }
     },
     "android": {
@@ -36,7 +39,12 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "RoadSense tags road events with your location while recording."
+          "locationWhenInUsePermission": "RoadSense tags road events with your location while recording.",
+          "locationAlwaysAndWhenInUsePermission": "RoadSense can notice potholes while you drive, even when the app is closed, and saves where they are.",
+          "locationAlwaysPermission": "RoadSense can notice potholes while you drive, even when the app is closed, and saves where they are.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
