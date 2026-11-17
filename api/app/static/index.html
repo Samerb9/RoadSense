@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoadSense Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>RoadSense</h1>
+    <p id="summary" class="muted" aria-live="polite">Loading</p>
+  </header>
+  <main class="layout">
+    <section class="panel" aria-label="Ranked potholes">
+      <form class="filters" id="filters" onsubmit="return false">
+        <label>Class
+          <select id="f-class">
+            <option value="">All classes</option>
+            <option value="pothole">Pothole</option>
+            <option value="speed_bump">Speed bump</option>
+            <option value="manhole">Manhole</option>
+            <option value="rough">Rough road</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Min. confirmations
+          <input id="f-min" type="number" min="1" max="99" value="2" inputmode="numeric">
+        </label>
+        <label class="check"><input id="f-hide" type="checkbox"> Hide fixed and false alarms</label>
+      </form>
+      <p id="error" class="error" role="alert" hidden></p>
+      <ol id="list" class="list"></ol>
+      <p id="empty" class="muted" hidden>No potholes match. Seed some drives or lower the filters.</p>
+    </section>
+    <section class="mapwrap" aria-label="Map">
+      <div id="map"></div>
+    </section>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
