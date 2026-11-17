@@ -1,4 +1,5 @@
 import * as Application from 'expo-application';
+import { File } from 'expo-file-system';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +11,7 @@ import { SectionLabel } from '@/components/SectionLabel';
 import { SettingsRow } from '@/components/SettingsRow';
 import { Text } from '@/components/Text';
 import { clearDetections, listDetections } from '@/detection/queue';
+import { getModel, removeModel, saveModelText } from '@/detection/model';
 import * as Haptics from '@/haptics';
 import { setPrefs, usePrefs, type Units } from '@/settings/prefs';
 import { deleteAllDrives, listDrives } from '@/storage/drives';
@@ -21,6 +23,8 @@ export default function SettingsScreen() {
   const prefs = usePrefs();
   const { confirm, sheet } = useConfirmationSheet();
   const [counts, setCounts] = useState<{ drives: number; detections: number } | null>(null);
+  const [modelTrees, setModelTrees] = useState<number | null>(() => getModel()?.info.trees ?? null);
+  const [modelError, setModelError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const [d, q] = await Promise.all([listDrives(), listDetections()]);
@@ -56,6 +60,24 @@ export default function SettingsScreen() {
     );
   };
 
+  const importModel = async () => {
+    setModelError(null);
+    try {
+      const picked = await File.pickFileAsync({ mimeTypes: ['application/json', 'text/plain', '*/*'] });
+      if (picked.canceled) return;
+      const r = await saveModelText(await picked.result.text());
+      if (r.ok) {
+        setModelTrees(r.info.trees);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        setModelError(r.error);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      }
+    } catch {
+      setModelError('Couldn’t read that file.');
+    }
+  };
+
   const version = `${Application.nativeApplicationVersion ?? 'dev'} (${Application.nativeBuildVersion ?? '0'})`;
 
   return (
@@ -87,6 +109,39 @@ export default function SettingsScreen() {
             </View>
           </View>
         </Card>
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <SectionLabel>Model</SectionLabel>
+        <Card style={{ paddingVertical: 0 }}>
+          <SettingsRow title="Model" icon="cube-outline" value={modelTrees != null ? `${modelTrees} trees` : 'None'} onPress={importModel} />
+          {modelTrees != null ? (
+            <SettingsRow
+              divider
+              title="Remove model"
+              icon="trash-outline"
+              tone="danger"
+              onPress={() =>
+                confirm({
+                  title: 'Remove the model?',
+                  message: 'Detection goes back to the threshold detector.',
+                  keepLabel: 'Keep model',
+                  confirmLabel: 'Remove',
+                  onConfirm: () => {
+                    removeModel();
+                    setModelTrees(null);
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  },
+                })
+              }
+            />
+          ) : null}
+        </Card>
+        {modelError ? (
+          <Text variant="caption" tone="danger">
+            {modelError}
+          </Text>
+        ) : null}
       </View>
 
       <View style={{ gap: 8 }}>

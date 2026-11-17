@@ -18,7 +18,7 @@ import { detection, type DetectionStats } from '@/detection/runner';
 import {
   buildDetector,
   DEFAULT_SETTINGS,
-  DETECTOR_CHOICES,
+  detectorChoices,
   loadDetectorSettings,
   presetOf,
   saveDetectorSettings,
@@ -158,7 +158,7 @@ export default function DetectScreen() {
         {advanced ? (
           <View style={{ gap: 12, paddingBottom: 16 }}>
             <View style={styles.chips}>
-              {DETECTOR_CHOICES.map((c) => {
+              {detectorChoices().map((c) => {
                 const on = settings.id === c.id;
                 return (
                   <PressableScale
