@@ -53,6 +53,9 @@ export type DriveMeta = {
   n_gaps: number;
   n_labels_by_class: Record<LabelClass, number>;
   distance_km: number;
+  /** True for a drive made by Auto mode: short clips around detections, labelled by the model. */
+  auto?: boolean;
+  detector?: string;
 };
 
 export type PointSource = 'label' | 'detection' | 'merged';

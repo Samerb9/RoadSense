@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { createForestDetector, predictForest, type ForestModel } from '../detection/detectors/forest';
 import { createMockDetector } from '../detection/detectors/mock';
 import { createThresholdDetector } from '../detection/detectors/threshold';
+import { passesSpeedGate } from '../detection/gate';
 import { computeFeatures, FEATURE_INDEX, FEATURE_NAMES } from '../detection/features';
 import { summarize } from '../detection/stats';
 import type { WindowSample } from '../detection/types';
@@ -112,5 +113,16 @@ describe('latency summary', () => {
   });
   it('is zero for no samples', () => {
     expect(summarize([])).toEqual({ mean: 0, p95: 0, max: 0 });
+  });
+});
+
+
+describe('speed gate', () => {
+  it('passes everything with no gate, and only moving windows with one', () => {
+    expect(passesSpeedGate(0, undefined)).toBe(true);
+    expect(passesSpeedGate(0, 5.5)).toBe(false);
+    expect(passesSpeedGate(5.4, 5.5)).toBe(false);
+    expect(passesSpeedGate(5.5, 5.5)).toBe(true);
+    expect(passesSpeedGate(20, 5.5)).toBe(true);
   });
 });
