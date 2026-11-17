@@ -4,7 +4,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { useServerStatus } from '@/api/status';
+import { setSimulation, useAutoStatus } from '@/auto/service';
 import { ActionTile } from '@/components/ActionTile';
+import { AutoRow } from '@/components/AutoRow';
 import { Card } from '@/components/Card';
 import { useConfirmationSheet } from '@/components/ConfirmationSheet';
 import { EmptyState } from '@/components/EmptyState';
@@ -36,6 +38,7 @@ export default function DrivesScreen() {
   const [sharing, setSharing] = useState(false);
   const { confirm, sheet } = useConfirmationSheet();
   const server = useServerStatus();
+  const auto = useAutoStatus();
 
   const load = useCallback(async () => {
     setBusy({ recording: session.active, detecting: detection.running });
@@ -145,6 +148,9 @@ export default function DrivesScreen() {
               </Stack.Toolbar.MenuAction>
             </Stack.Toolbar.Menu>
             <Stack.Toolbar.Menu inline title="Tools">
+              <Stack.Toolbar.MenuAction hidden={!__DEV__} icon="car" isOn={auto.simulating} onPress={() => setSimulation(!auto.simulating)}>
+                Simulate driving
+              </Stack.Toolbar.MenuAction>
               <Stack.Toolbar.MenuAction icon="scope" onPress={() => router.push('/detect')}>
                 Detect
               </Stack.Toolbar.MenuAction>
@@ -180,6 +186,8 @@ export default function DrivesScreen() {
         )}
         {busy.detecting ? <ActionTile icon="pulse" title="Detecting" live onPress={() => router.push('/detect')} /> : null}
       </View>
+
+      <AutoRow />
 
       {totals.drives > 0 ? (
         <Card style={styles.overview}>
@@ -235,6 +243,7 @@ function DriveRow({ d, selecting, selected, onToggle }: { d: DriveMeta; selectin
       <Card style={{ gap: 8 }}>
         <View style={styles.rowTop}>
           {selecting ? <Ionicons name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={selected ? colors.accentText : colors.textMuted} /> : null}
+          {d.auto ? <Ionicons name="car-sport-outline" size={18} color={colors.accentText} accessibilityLabel="Auto" /> : null}
           <Text variant="bodyStrong" numberOfLines={1} style={{ flex: 1 }}>
             {d.route_name}
           </Text>
