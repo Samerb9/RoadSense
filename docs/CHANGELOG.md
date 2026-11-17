@@ -1,0 +1,21 @@
+# Changelog
+
+Newest first. Store builds, decisions and known issues. Not a list of commits.
+
+## 2026-11-17
+
+- Usability pass: a clearer home (Record and Detect tiles), one Record setup screen with live checks, no outlines anywhere (tonal buttons, soft cards), sensitivity tiles, the live shake line, route map, rename, select and share all, server status, and Settings. No instruction text was added on purpose, see `UI_STYLE.md`.
+
+- Added the shared feature spec (`FEATURE_SPEC.md`, `spec/features_ref.py`, 30 test vectors), the threshold baseline and live detection, the Performance screen, the server link and API contract (`API_CONTRACT.md`), the label review chart, and the FastAPI server with the Leaflet dashboard (`api/`).
+- Checked on an iPhone 15 Pro: detection ran at 50 Hz with 0.30 ms mean per window live; the threshold detector measured 0.027 ms mean and 0.037 ms at the 95th percentile over 2000 windows; detections uploaded to the server on the laptop over Wi-Fi and merged into a new pothole; the review chart moved a label and kept it. Not measured yet: the 10 minute battery run, and a detection from a real pothole.
+- Fixed: releasing the Hold to stop button on the Detect screen started a new run (the stop and start buttons shared one instance).
+
+- Motion pass: shared motion values, press animation on controls, sliding confirmation sheet, eased point card, native timed calibration bar, one-step handoff from recording to the summary. Map markers no longer have a heavy outline, which looked like a black ring around the location dot.
+
+- Second UI pass: one light blue brand colour, event types told apart by icon, road mark logo and icon, native stack headers with Liquid Glass buttons and a native Filters menu, map stays mounted when switching to the list. The new icon and splash need a new build to show up.
+
+- First TestFlight build of the production app (`com.chris.roadsense`, build 2). Internal group "Team (Expo)".
+- Ad-hoc release build for USB install (`device` profile) and a dev client variant (`dev` profile, `com.chris.roadsense.dev`, named RoadSense Dev) that installs next to the production app.
+- UI redone with design tokens, shared components and the native Liquid Glass tab bar. See `UI_STYLE.md`.
+- Measured on an iPhone 15 Pro: 49.9 Hz, no gaps over a 40 second drive.
+- Known: points recorded at the phone's own position sit under the blue location dot on the map.

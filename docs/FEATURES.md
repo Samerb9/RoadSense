@@ -1,0 +1,38 @@
+# Features
+
+What the app does today, and what is deliberately not built. Update this in the same change whenever a feature is added, removed or changed.
+
+## Built
+
+- **Recorder:** setup (route, car, mount), 3 second gravity calibration, recording at 50 Hz with GPS, five passenger label buttons with undo, hold to stop, live Hz, GPS accuracy, speed, distance and gap count.
+- **Storage:** one folder per drive with `data.csv`, `labels.csv` (with the GPS position of each tap) and `meta.json`. Data is appended every 2 seconds, and an interrupted drive is repaired on the next launch.
+- **Drives:** list, detail with stats and label counts, share as zip, delete with confirmation.
+- **Sensor check:** live Hz, longest gap, gravity size and GPS, used before a drive.
+- **Map:** native tab bar and native Liquid Glass header buttons, a native Filters menu (type, source, 70% confidence), clustering, glass detail card with "False alarm" and "Fixed", ranked list over the map, locate button. Points come from your own labels and sample merged points (mock).
+- **Motion:** shared motion values, native-driver press, sheet and fade animations, Reduce Motion respected.
+- **Brand:** road mark and icon generated from one mask (`app/scripts`), light blue accent.
+
+- **Detection (threshold baseline):** live detection from the 50 Hz stream with 1 s windows every 0.5 s, 13 features per `docs/FEATURE_SPEC.md`, threshold or speed-adjusted threshold or mock detector, adjustable threshold, a forest evaluator for the exported model (stub until Samer's model exists), a local queue of detections, shown on the map as "Detected".
+- **Performance screen:** latency of features plus prediction over 2000 windows (mean, 95th percentile, max), and a 10 minute battery run reported as percent per hour. Results can be shared as text for the report.
+- **Server link:** server address, optional API key and an off-by-default "Send detections" switch (only detection fields are sent, see `docs/API_CONTRACT.md`). Merged potholes and feedback use the server when one is set. Without one, the map shows sample points, labelled "Sample data".
+- **Review labels:** a chart of vertical acceleration for the whole drive and a 10 s zoom, with the labels marked. Select a label, move it by tapping or nudging by 0.1 s, change its type, delete it, or add one. The original taps are kept in `labels_raw.csv`.
+
+- **Home:** Record and Detect tiles, an overview (drives, distance, labels), a searchable list of drives, Select (share or delete several), Share all, and a More menu for Sensor check, Performance, Server and Settings.
+- **Record setup:** one screen with live checks (sensor rate, GPS, battery, storage), the route, car and mount, and one Start button that calibrates by itself. A drive without a name gets one from the date.
+- **Live shake line** on the recording and detection screens.
+- **Detect sensitivity:** Low, Medium and High tiles; detector type and the exact threshold are under Advanced.
+- **Route map** on each drive, with the labels marked.
+- **Rename** a drive.
+- **Server status:** a small notice when the server is offline or detections are waiting, and detections send themselves when the app comes into view and the server answers.
+- **Settings:** units (metric or imperial), haptics, delete all drives, delete detections, version.
+
+## Not built yet
+
+- The trained model (Samer's), and tuned thresholds.
+- The API and the dashboard (in progress under `api/`).
+- Importing another logger app's export.
+
+## Deliberately not built
+
+- Background recording. iOS pauses sensors in the background, so the screen stays awake and the app stays in the foreground.
+- Driver-facing controls. The driver never touches the phone.
