@@ -8,6 +8,7 @@ import MapView, { Marker, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card } from '@/components/Card';
+import { ClassPin } from '@/components/ClassPin';
 import { EmptyState } from '@/components/EmptyState';
 import { Fade } from '@/components/FadeIn';
 import { useServerStatus } from '@/api/status';
@@ -143,6 +144,7 @@ export default function MapScreen() {
             <Marker
               key={it.id}
               coordinate={{ latitude: it.lat, longitude: it.lon }}
+              anchor={{ x: 0.5, y: 1 }}
               tracksViewChanges={tracking}
               onPress={(e) => {
                 e.stopPropagation();
@@ -150,7 +152,7 @@ export default function MapScreen() {
                 select(it.point);
               }}
             >
-              <PointDot p={it.point} selected={selected?.id === it.id} dimmed={!!feedback[it.id]} />
+              <PointPin p={it.point} selected={selected?.id === it.id} dimmed={!!feedback[it.id]} />
             </Marker>
           ),
         )}
@@ -278,26 +280,12 @@ export default function MapScreen() {
   );
 }
 
-function PointDot({ p, selected, dimmed }: { p: MapPoint; selected: boolean; dimmed: boolean }) {
+function PointPin({ p, selected, dimmed }: { p: MapPoint; selected: boolean; dimmed: boolean }) {
   const { colors } = useTheme();
-  const size = selected ? 40 : 32;
+  const size = selected ? 38 : 30;
   return (
     <View style={{ alignItems: 'center' }}>
-      <View
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: colors.accent,
-          opacity: dimmed ? 0.35 : 0.55 + 0.45 * p.confidence,
-          borderWidth: 2,
-          borderColor: colors.page,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Ionicons name={CLASS_INFO[p.class].icon} size={selected ? 22 : 18} color={colors.onAccent} />
-      </View>
+      <ClassPin cls={p.class} size={size} opacity={dimmed ? 0.35 : 0.6 + 0.4 * p.confidence} />
       {p.confirmations > 1 ? (
         <View style={[styles.badge, { backgroundColor: colors.text }]}>
           <Text variant="label" style={{ color: colors.page, letterSpacing: 0 }} tabular>
@@ -313,6 +301,6 @@ const styles = StyleSheet.create({
   locate: { position: 'absolute', right: 12 },
   notice: { position: 'absolute', left: 12, height: 44, borderRadius: 22, paddingHorizontal: 14, justifyContent: 'center', overflow: 'hidden' },
   cluster: { minWidth: 38, height: 38, borderRadius: 19, borderWidth: 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  badge: { position: 'absolute', top: -8, right: -12, borderRadius: 9, paddingHorizontal: 5, minWidth: 18, alignItems: 'center' },
+  badge: { position: 'absolute', top: -6, right: -10, borderRadius: 9, paddingHorizontal: 5, minWidth: 18, alignItems: 'center' },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
 });
