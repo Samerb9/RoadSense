@@ -1,0 +1,156 @@
+import * as Application from 'expo-application';
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Card } from '@/components/Card';
+import { useConfirmationSheet } from '@/components/ConfirmationSheet';
+import { PressableScale } from '@/components/PressableScale';
+import { SectionLabel } from '@/components/SectionLabel';
+import { SettingsRow } from '@/components/SettingsRow';
+import { Text } from '@/components/Text';
+import { clearDetections, listDetections } from '@/detection/queue';
+import * as Haptics from '@/haptics';
+import { setPrefs, usePrefs, type Units } from '@/settings/prefs';
+import { deleteAllDrives, listDrives } from '@/storage/drives';
+import { MIN_TOUCH, radii, useTheme } from '@/theme';
+
+export default function SettingsScreen() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const prefs = usePrefs();
+  const { confirm, sheet } = useConfirmationSheet();
+  const [counts, setCounts] = useState<{ drives: number; detections: number } | null>(null);
+
+  const refresh = useCallback(async () => {
+    const [d, q] = await Promise.all([listDrives(), listDetections()]);
+    setCounts({ drives: d.length, detections: q.length });
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refresh();
+  }, [refresh]);
+
+  const unit = (u: Units, title: string, sub: string) => {
+    const on = prefs.units === u;
+    return (
+      <PressableScale
+        key={u}
+        scaleTo={0.97}
+        accessibilityRole="radio"
+        accessibilityState={{ selected: on }}
+        onPress={() => {
+          Haptics.selectionAsync();
+          setPrefs({ units: u });
+        }}
+        style={[styles.unit, { backgroundColor: on ? colors.accent : colors.surface }]}
+      >
+        <Text variant="bodyStrong" style={{ color: on ? colors.onAccent : colors.text }}>
+          {title}
+        </Text>
+        <Text variant="caption" style={{ color: on ? colors.onAccent : colors.textMuted }}>
+          {sub}
+        </Text>
+      </PressableScale>
+    );
+  };
+
+  const version = `${Application.nativeApplicationVersion ?? 'dev'} (${Application.nativeBuildVersion ?? '0'})`;
+
+  return (
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24, gap: 20 }}>
+      <View style={{ gap: 8 }}>
+        <SectionLabel>Units</SectionLabel>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {unit('metric', 'Metric', 'km, km/h')}
+          {unit('imperial', 'Imperial', 'mi, mph')}
+        </View>
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <SectionLabel>Feedback</SectionLabel>
+        <Card style={{ paddingVertical: 0 }}>
+          <View style={styles.switchRow}>
+            <Text style={{ flex: 1 }}>Haptics</Text>
+            <View style={{ height: 56, justifyContent: 'center' }}>
+              <Switch
+                value={prefs.haptics}
+                onValueChange={(v) => {
+                  setPrefs({ haptics: v });
+                  if (v) Haptics.selectionAsync();
+                }}
+                trackColor={{ true: colors.accent, false: colors.border }}
+                ios_backgroundColor={colors.border}
+                accessibilityLabel="Haptics"
+              />
+            </View>
+          </View>
+        </Card>
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <SectionLabel>Data on this phone</SectionLabel>
+        <Card style={{ paddingVertical: 0 }}>
+          <SettingsRow title="Drives" value={counts ? String(counts.drives) : '–'} />
+          <SettingsRow divider title="Detections" value={counts ? String(counts.detections) : '–'} />
+          <SettingsRow
+            divider
+            title="Delete all drives"
+            icon="trash-outline"
+            tone="danger"
+            onPress={() =>
+              confirm({
+                title: 'Delete all drives?',
+                message: `${counts?.drives ?? 0} drives and their labels will be removed from this phone. Shared copies are not affected.`,
+                keepLabel: 'Keep drives',
+                confirmLabel: 'Delete all',
+                onConfirm: () => {
+                  deleteAllDrives();
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  refresh();
+                },
+              })
+            }
+          />
+          <SettingsRow
+            divider
+            title="Delete detections"
+            icon="trash-outline"
+            tone="danger"
+            onPress={() =>
+              confirm({
+                title: 'Delete detections?',
+                message: 'Detections saved on this phone are removed. Ones already sent to a server stay there.',
+                keepLabel: 'Keep detections',
+                confirmLabel: 'Delete',
+                onConfirm: async () => {
+                  await clearDetections();
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  refresh();
+                },
+              })
+            }
+          />
+        </Card>
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <SectionLabel>About</SectionLabel>
+        <Card style={{ paddingVertical: 0 }}>
+          <SettingsRow title="Version" value={version} />
+        </Card>
+        <Text variant="caption" tone="muted">
+          Drives stay on this phone. Only the position, type and confidence of a detection can be sent to your own server, and only when you turn that on.
+        </Text>
+      </View>
+
+      {sheet}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  unit: { flex: 1, minHeight: MIN_TOUCH + 16, borderRadius: radii.lg, paddingHorizontal: 14, justifyContent: 'center', gap: 2 },
+  switchRow: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 12 },
+});
