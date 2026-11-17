@@ -31,7 +31,7 @@ Tokens live in `app/src/theme/index.ts`. Use them. Do not hard code colours, rad
 ## Ease of use
 
 - **Nothing needs explaining.** Do not add instruction text, onboarding pages or helper captions to make a screen understandable. Fix the layout instead: one obvious main action per screen, an icon and one word per action, and a clear order.
-- The home screen has two big tiles (`ActionTile`): Record and Detect. Everything else is behind the More menu.
+- The home screen has one big tile (`ActionTile`): Record. Everything else, including Detect, is behind the More menu.
 - Setup is one screen. Checks run by themselves and show a tick or a warning, and a single Start button does the rest.
 - Choices use pictures where they can. Sensitivity is three tiles with signal bars (Low, Medium, High). The technical options sit under Advanced.
 - A status appears only when something needs attention (for example the server is offline), as an icon and a number.
@@ -76,6 +76,11 @@ Tokens live in `app/src/theme/index.ts`. Use them. Do not hard code colours, rad
 - Set header options from the first render, never after data loads, so the header never flickers.
 - Respect Reduce Motion (`useReducedMotion`): animations become instant.
 - Animate layout, not transform or opacity, on anything drawn as Liquid Glass, because glass stops drawing under an animated ancestor.
+
+## Map markers
+
+- Map points are pins (`ClassPin`): a round badge with the event icon and a pointer underneath. Never a plain round dot, because the system location dot is round and a point recorded where you stand would look like extra borders around it.
+- Marker views are drawn once and then frozen (`tracksViewChanges`), so after a hot reload they can look empty. Relaunch the app to check markers.
 
 ## Charts
 

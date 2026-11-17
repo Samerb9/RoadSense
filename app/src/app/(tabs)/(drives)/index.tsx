@@ -145,6 +145,9 @@ export default function DrivesScreen() {
               </Stack.Toolbar.MenuAction>
             </Stack.Toolbar.Menu>
             <Stack.Toolbar.Menu inline title="Tools">
+              <Stack.Toolbar.MenuAction icon="scope" onPress={() => router.push('/detect')}>
+                Detect
+              </Stack.Toolbar.MenuAction>
               <Stack.Toolbar.MenuAction icon="waveform.path.ecg" onPress={() => router.push('/debug/sensors')}>
                 Sensor check
               </Stack.Toolbar.MenuAction>
@@ -175,7 +178,7 @@ export default function DrivesScreen() {
         ) : (
           <ActionTile icon="radio-button-on" title="Record" tone="primary" onPress={() => router.push('/drive/new')} />
         )}
-        <ActionTile icon="pulse" title={busy.detecting ? 'Detecting' : 'Detect'} live={busy.detecting} onPress={() => router.push('/detect')} />
+        {busy.detecting ? <ActionTile icon="pulse" title="Detecting" live onPress={() => router.push('/detect')} /> : null}
       </View>
 
       {totals.drives > 0 ? (

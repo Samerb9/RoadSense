@@ -17,7 +17,7 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Server link:** server address, optional API key and an off-by-default "Send detections" switch (only detection fields are sent, see `docs/API_CONTRACT.md`). Merged potholes and feedback use the server when one is set. Without one, the map shows sample points, labelled "Sample data".
 - **Review labels:** a chart of vertical acceleration for the whole drive and a 10 s zoom, with the labels marked. Select a label, move it by tapping or nudging by 0.1 s, change its type, delete it, or add one. The original taps are kept in `labels_raw.csv`.
 
-- **Home:** Record and Detect tiles, an overview (drives, distance, labels), a searchable list of drives, Select (share or delete several), Share all, and a More menu for Sensor check, Performance, Server and Settings.
+- **Home:** one big Record tile (a Detecting tile appears while detection runs), an overview (drives, distance, labels), a searchable list of drives, Select (share or delete several), Share all, and a More menu for Detect, Sensor check, Performance, Server and Settings.
 - **Record setup:** one screen with live checks (sensor rate, GPS, battery, storage), the route, car and mount, and one Start button that calibrates by itself. A drive without a name gets one from the date.
 - **Live shake line** on the recording and detection screens.
 - **Detect sensitivity:** Low, Medium and High tiles; detector type and the exact threshold are under Advanced.
