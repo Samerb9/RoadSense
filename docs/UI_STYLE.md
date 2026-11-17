@@ -79,7 +79,7 @@ Tokens live in `app/src/theme/index.ts`. Use them. Do not hard code colours, rad
 
 ## Map markers
 
-- Map points are pins (`ClassPin`): a round badge with the event icon and a pointer underneath. Never a plain round dot, because the system location dot is round and a point recorded where you stand would look like extra borders around it. Clusters are rounded squares for the same reason.
+- Map points are pins (`ClassPin`): a round badge with the event icon and a pointer underneath. Never a plain round dot, because the system location dot is round and a point recorded where you stand would look like extra borders around it.
 - Marker views are drawn once and then frozen (`tracksViewChanges`), so after a hot reload they can look empty. Relaunch the app to check markers.
 
 ## Charts
