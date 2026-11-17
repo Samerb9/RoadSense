@@ -136,7 +136,9 @@ class DetectionRunner {
       uploaded: false,
     };
     this.last = { class: d.class, confidence: d.confidence, t_ms: d.t_ms };
-    addDetection(d).catch((e) => console.warn('queue failed', e));
+    // The Mock detector makes up detections to try the app. They are counted and buzz the phone, but are
+    // never saved, shown on the map or sent to a server.
+    if (detector.id !== 'mock') addDetection(d).catch((e) => console.warn('queue failed', e));
     this.onDetect?.(d);
   }
 

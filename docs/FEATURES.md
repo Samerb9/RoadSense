@@ -26,6 +26,8 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Server status:** a small notice when the server is offline or detections are waiting, and detections send themselves when the app comes into view and the server answers.
 - **Settings:** units (metric or imperial), haptics, delete all drives, delete detections, version.
 
+- **Mock detections** (the Mock detector under Advanced) are counted and buzz the phone, but are never saved, shown on the map or sent to a server.
+
 ## Not built yet
 
 - The trained model (Samer's), and tuned thresholds.
