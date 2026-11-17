@@ -1,9 +1,12 @@
+import '@/auto/task';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { session } from '@/recording/session';
 import { recoverUnfinished } from '@/storage/drives';
+import { restoreAuto } from '@/auto/service';
+import { loadModel } from '@/detection/model';
 import { loadPrefs } from '@/settings/prefs';
 import { useTheme } from '@/theme';
 
@@ -12,6 +15,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     loadPrefs();
+    // The imported model first, so Auto uses it. Then watch again if Auto was on.
+    loadModel().finally(() => restoreAuto());
     // Interrupted drives are repaired quietly. Their rows say "recovered".
     recoverUnfinished(session.driveId ?? undefined).catch((e) => console.warn('recovery failed', e));
   }, []);
