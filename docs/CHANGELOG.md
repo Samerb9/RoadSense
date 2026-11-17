@@ -4,6 +4,8 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 ## 2026-11-17
 
+- Auto mode (background detection), model import, a speed gate, and Auto drives made of clips. Needs a new dev build and release build (background location and `expo-task-manager`). Tested here: the pure logic (controller, clip recorder, model checks, speed gate). Still to check on a real device: arming, starting by itself, background sensors with the screen locked, and battery use.
+
 - Usability pass: a clearer home (Record and Detect tiles), one Record setup screen with live checks, no outlines anywhere (tonal buttons, soft cards), sensitivity tiles, the live shake line, route map, rename, select and share all, server status, and Settings. No instruction text was added on purpose, see `UI_STYLE.md`.
 
 - Added the shared feature spec (`FEATURE_SPEC.md`, `spec/features_ref.py`, 30 test vectors), the threshold baseline and live detection, the Performance screen, the server link and API contract (`API_CONTRACT.md`), the label review chart, and the FastAPI server with the Leaflet dashboard (`api/`).

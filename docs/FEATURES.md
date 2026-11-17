@@ -28,9 +28,13 @@ What the app does today, and what is deliberately not built. Update this in the 
 
 - **Mock detections** (the Mock detector under Advanced) are counted and buzz the phone, but are never saved, shown on the map or sent to a server.
 
+- **Auto mode.** A switch on the home screen. While on, the app watches your speed cheaply in the background (the system shows its location indicator) and **starts by itself above about 20 km/h**, detects potholes with the model, and stops after about 2 minutes nearly stopped. Each trip makes one "Auto" drive containing about 10 second raw clips around every detection, labelled by the model, plus the detections themselves (shown as "Detected" pins). Windows are gated by speed, so picking the phone up while standing still is not a pothole. It stops and switches itself off if the battery drops under 15% and the phone is not charging.
+- **Model import.** Settings, Model: import the forest JSON exported by the Python side (format in `FEATURE_SPEC.md`). It is checked before use (shape, indexes, no loops, size). With a model, Auto and Detect use it. Without one, Auto uses the threshold detector scaled by speed.
+- **Limits of Auto (iOS).** It needs "Always" location access and a build that includes the background location mode and `expo-task-manager`. It works while the app is running in the background, including with the screen locked. If the app is **force-quit**, iOS does not restart it. Motion sensors in the background are expected to keep working under background location, and are checked on a real device. A public App Store release needs a justification for Always location.
+
 ## Not built yet
 
-- The trained model (Samer's), and tuned thresholds.
+- The trained model (Samer's), and tuned thresholds. Auto works with the threshold detector until the model is imported.
 - The API and the dashboard (in progress under `api/`).
 - Importing another logger app's export.
 

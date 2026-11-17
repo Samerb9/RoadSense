@@ -51,3 +51,4 @@ Docs: https://docs.expo.dev/eas/index.md
 - Run only the jest files you touched. Do not run the full suite while an emulator is up.
 - The window and feature definitions are a contract with the Python side: `docs/FEATURE_SPEC.md`, `spec/features_ref.py` and `spec/test_vectors.json`. Change them together, bump `SPEC_VERSION`, regenerate the vectors (`python3 spec/features_ref.py`) and keep `src/__tests__/features.test.ts` passing.
 - The app and the server agree on `docs/API_CONTRACT.md`. Only detection fields ever leave the phone, and only when "Send detections" is on.
+- `src/auto/` is Auto mode. `controller.ts` (when to start and stop) and `clips.ts` (clips around detections) are pure and tested. `service.ts` and `task.ts` use the native task manager, which older builds lack, so it is loaded defensively through `native.ts`. `task.ts` must stay the first import of the root layout. Mock detections are never saved, and Auto never uses the Mock.

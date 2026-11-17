@@ -34,6 +34,7 @@ Tokens live in `app/src/theme/index.ts`. Use them. Do not hard code colours, rad
 - The home screen has one big tile (`ActionTile`): Record. Everything else, including Detect, is behind the More menu.
 - Setup is one screen. Checks run by themselves and show a tick or a warning, and a single Start button does the rest.
 - Choices use pictures where they can. Sensitivity is three tiles with signal bars (Low, Medium, High). The technical options sit under Advanced.
+- **Auto** is one row under the Record tile: an icon, one word and a switch. The icon alone shows the state (watching, or a trip in progress with a live dot), and a small pin count shows today's automatic detections. A build without the background module shows a warning icon in place of the switch.
 - A status appears only when something needs attention (for example the server is offline), as an icon and a number.
 
 ## Type and labels

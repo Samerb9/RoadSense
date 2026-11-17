@@ -73,6 +73,10 @@ The app can evaluate a random forest dumped as plain JSON in scikit-learn's own 
 
 Keep the forest small (for example 50 trees, depth 8 or less) so it evaluates quickly on the phone. The app measures latency per window on the Performance screen.
 
+## Auto drives
+
+Drives made by Auto mode (`meta.json` has `"auto": true`, and the folder starts with `auto-`) are not continuous. They contain only short raw clips (about 5 s before and 5 s after each detection), and `labels.csv` holds the model's own labels, so they are pseudo-labels to be confirmed in the app's Review screen, not passenger taps. **Windows must not span a jump in `t_ms` of more than 100 ms**: split on every gap before cutting windows.
+
 ## Baseline
 
 The threshold baseline flags a window when `abs_max` passes `k` (default 3.0 m/s²). The speed-adjusted version uses `k · clamp(mean_speed / 8.33, 0.5, 2)`, and the plain `k` when no speed is available. Tune `k` on training drives only.
