@@ -1,0 +1,117 @@
+{
+  "classes": {
+    "macro_f1": 0.3319056271812177,
+    "per_class": {
+      "normal": {
+        "precision": 0.925,
+        "precision_ci": [
+          0.9061562954910022,
+          0.9403091591930043
+        ],
+        "recall": 0.9918414918414918,
+        "recall_ci": [
+          0.9832557315308219,
+          0.9960425525158056
+        ],
+        "f1": 0.9572553430821147,
+        "tp": 851,
+        "n_true": 858,
+        "n_pred": 920
+      },
+      "speed_bump": {
+        "precision": 1.0,
+        "precision_ci": [
+          0.20654329147389294,
+          1.0
+        ],
+        "recall": 0.0196078431372549,
+        "recall_ci": [
+          0.003469603253442248,
+          0.10304807675589372
+        ],
+        "f1": 0.038461538461538464,
+        "tp": 1,
+        "n_true": 51,
+        "n_pred": 1
+      },
+      "pothole": {
+        "precision": 0.0,
+        "precision_ci": [
+          0.0,
+          0.3244156195108769
+        ],
+        "recall": 0.0,
+        "recall_ci": [
+          0.0,
+          0.16113012549493322
+        ],
+        "f1": 0.0,
+        "tp": 0,
+        "n_true": 20,
+        "n_pred": 8
+      }
+    },
+    "confusion": [
+      [
+        851,
+        0,
+        7
+      ],
+      [
+        49,
+        1,
+        1
+      ],
+      [
+        20,
+        0,
+        0
+      ]
+    ],
+    "bump_as_pothole": 1,
+    "pothole_as_bump": 0,
+    "n": 929
+  },
+  "hit": {
+    "ap": 0.08349872118779302,
+    "roc_auc": 0.29150661545027745,
+    "chance_ap": 0.07642626480086114,
+    "n_hits": 71,
+    "n_normal": 858
+  },
+  "pothole_by_setup": {
+    "setup1": {
+      "caught": 0,
+      "n": 0,
+      "text": "0/0",
+      "recall": NaN,
+      "ci": [
+        NaN,
+        NaN
+      ]
+    },
+    "setup2": {
+      "caught": 0,
+      "n": 20,
+      "text": "0/20",
+      "recall": 0.0,
+      "ci": [
+        0.0,
+        0.16113012549493322
+      ]
+    }
+  },
+  "per_fold": [
+    {
+      "fold": 6,
+      "n": 929,
+      "macro_f1": 0.3319056271812177,
+      "normal_caught": 851,
+      "normal_n": 858,
+      "speed_bump_caught": 1,
+      "speed_bump_n": 51,
+      "pothole_caught": 0,
+      "pothole_n": 20
+    }
+  ]
+}

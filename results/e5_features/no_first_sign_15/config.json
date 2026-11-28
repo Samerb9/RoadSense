@@ -1,0 +1,133 @@
+{
+  "seed": 490,
+  "git_commit": "1c05346",
+  "experiment": "e5_features",
+  "variant": "all but v_first_sign (15)",
+  "features": [
+    "v_std",
+    "v_max",
+    "v_min",
+    "v_absmax",
+    "v_kurt",
+    "v_skew",
+    "v_jerk_max",
+    "v_e_0_3",
+    "v_e_3_10",
+    "v_e_10_25",
+    "peak_gap_s",
+    "h_std",
+    "h_max",
+    "gyro_std",
+    "gyro_max"
+  ],
+  "folds": [
+    {
+      "fold": 1,
+      "params": {
+        "learning_rate": 0.05,
+        "max_depth": null
+      },
+      "inner_macro_f1": [
+        0.4156,
+        0.4438,
+        0.4174,
+        0.4179
+      ],
+      "thr80": 9.725041414952807e-05,
+      "learned": null,
+      "n_train": 1938,
+      "n_test": 935,
+      "seconds": 29.2
+    },
+    {
+      "fold": 2,
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": null
+      },
+      "inner_macro_f1": [
+        0.4106,
+        0.3962,
+        0.4099,
+        0.4254
+      ],
+      "thr80": 3.390852467561943e-07,
+      "learned": null,
+      "n_train": 2605,
+      "n_test": 244,
+      "seconds": 29.0
+    },
+    {
+      "fold": 3,
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": null
+      },
+      "inner_macro_f1": [
+        0.4309,
+        0.4666,
+        0.4344,
+        0.4738
+      ],
+      "thr80": 2.3607111852610842e-07,
+      "learned": null,
+      "n_train": 2604,
+      "n_test": 230,
+      "seconds": 31.7
+    },
+    {
+      "fold": 4,
+      "params": {
+        "learning_rate": 0.05,
+        "max_depth": null
+      },
+      "inner_macro_f1": [
+        0.4006,
+        0.4346,
+        0.4048,
+        0.4297
+      ],
+      "thr80": 4.7131846839818396e-05,
+      "learned": null,
+      "n_train": 2611,
+      "n_test": 235,
+      "seconds": 30.7
+    },
+    {
+      "fold": 5,
+      "params": {
+        "learning_rate": 0.1,
+        "max_depth": null
+      },
+      "inner_macro_f1": [
+        0.4359,
+        0.4714,
+        0.4327,
+        0.4906
+      ],
+      "thr80": 2.1437100972932325e-07,
+      "learned": null,
+      "n_train": 2619,
+      "n_test": 248,
+      "seconds": 30.2
+    },
+    {
+      "fold": 6,
+      "params": {
+        "learning_rate": 0.05,
+        "max_depth": null
+      },
+      "inner_macro_f1": [
+        0.5496,
+        0.5679,
+        0.5477,
+        0.5457
+      ],
+      "thr80": 0.03201815261117809,
+      "learned": null,
+      "n_train": 1904,
+      "n_test": 929,
+      "seconds": 27.1
+    }
+  ]
+}

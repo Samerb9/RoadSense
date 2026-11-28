@@ -72,3 +72,28 @@ if __name__ == "__main__":
     for f, tr, te in folds(d):
         print(f"test fold {f}: train {len(tr):5d} rows (purged {(d.fold != f).sum() - len(tr):3d}), "
               f"test {len(te):4d} real rows {d.loc[te].label.value_counts().to_dict()}")
+
+
+# features that measure an amount of movement: divided by the setup's typical value in E8 (signed/shape features kept)
+SCALE_FEATURES = ["v_std", "v_max", "v_min", "v_absmax", "v_jerk_max", "v_e_0_3", "v_e_3_10", "v_e_10_25",
+                  "h_std", "h_max", "gyro_std", "gyro_max"]
+
+
+def setup_of(df):
+    """1 for folds 1-5 (Setup 1), 2 for fold 6 (Setup 2)."""
+    return np.where(df.fold == 6, 2, 1)
+
+
+def normalize_per_setup(df):
+    """
+    E8: divide each movement feature by its median over all real windows of the same setup (|median| for v_min).
+    Uses no labels: an app could compute the same medians from the first minutes of any drive ("calibration").
+    It does use the unlabeled feature values of the test setup, which is stated in the report.
+    """
+    out = df.copy()
+    setup = setup_of(df)
+    for s in (1, 2):
+        rows, real = setup == s, (setup == s) & (df.source == "real").to_numpy()
+        for c in SCALE_FEATURES:
+            out.loc[rows, c] = df.loc[rows, c] / abs(df.loc[real, c].median())
+    return out

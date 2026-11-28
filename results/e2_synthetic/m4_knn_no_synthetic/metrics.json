@@ -1,0 +1,197 @@
+{
+  "classes": {
+    "macro_f1": 0.43163653030429155,
+    "per_class": {
+      "normal": {
+        "precision": 0.9696969696969697,
+        "precision_ci": [
+          0.9626368432542077,
+          0.9754570306901843
+        ],
+        "recall": 0.9904200442151806,
+        "recall_ci": [
+          0.985999674414155,
+          0.9934540214892411
+        ],
+        "f1": 0.979948960991615,
+        "tp": 2688,
+        "n_true": 2714,
+        "n_pred": 2772
+      },
+      "speed_bump": {
+        "precision": 0.43478260869565216,
+        "precision_ci": [
+          0.30209045959190584,
+          0.5775281722337178
+        ],
+        "recall": 0.24691358024691357,
+        "recall_ci": [
+          0.16590187380267352,
+          0.3508446279134657
+        ],
+        "f1": 0.31496062992125984,
+        "tp": 20,
+        "n_true": 81,
+        "n_pred": 46
+      },
+      "pothole": {
+        "precision": 0.0,
+        "precision_ci": [
+          0.0,
+          0.5615060804490177
+        ],
+        "recall": 0.0,
+        "recall_ci": [
+          0.0,
+          0.12873304380462172
+        ],
+        "f1": 0.0,
+        "tp": 0,
+        "n_true": 26,
+        "n_pred": 3
+      }
+    },
+    "confusion": [
+      [
+        2688,
+        23,
+        3
+      ],
+      [
+        61,
+        20,
+        0
+      ],
+      [
+        23,
+        3,
+        0
+      ]
+    ],
+    "bump_as_pothole": 0,
+    "pothole_as_bump": 3,
+    "n": 2821
+  },
+  "hit": {
+    "ap": 0.25546481604783533,
+    "roc_auc": 0.788028843173851,
+    "chance_ap": 0.03792981212336051,
+    "n_hits": 107,
+    "n_normal": 2714
+  },
+  "pothole_by_setup": {
+    "setup1": {
+      "caught": 0,
+      "n": 6,
+      "text": "0/6",
+      "recall": 0.0,
+      "ci": [
+        0.0,
+        0.3903430336530645
+      ]
+    },
+    "setup2": {
+      "caught": 0,
+      "n": 20,
+      "text": "0/20",
+      "recall": 0.0,
+      "ci": [
+        0.0,
+        0.16113012549493322
+      ]
+    }
+  },
+  "at_80_recall": {
+    "hit_recall": 0.897196261682243,
+    "hit_recall_ci": [
+      0.8252386663134316,
+      0.9416214295350586
+    ],
+    "hits_caught": 96,
+    "n_hits": 107,
+    "precision": 0.06266318537859007,
+    "precision_ci": [
+      0.051586875935347706,
+      0.07592731563232437
+    ],
+    "n_alerts": 1532,
+    "false_alarms": 1436,
+    "n_normal": 2714,
+    "false_alarm_rate": 0.529108327192336,
+    "false_alarms_per_min": 63.49299926308032
+  },
+  "alert_events_80": {
+    "events": 101,
+    "false_events": 77,
+    "drive_minutes": 15.766666666666667,
+    "false_events_per_min": 4.883720930232558
+  },
+  "per_fold": [
+    {
+      "fold": 1,
+      "n": 935,
+      "macro_f1": 0.5931194749320897,
+      "normal_caught": 920,
+      "normal_n": 925,
+      "speed_bump_caught": 9,
+      "speed_bump_n": 10,
+      "pothole_caught": 0,
+      "pothole_n": 0
+    },
+    {
+      "fold": 2,
+      "n": 244,
+      "macro_f1": 0.4898989898989899,
+      "normal_caught": 224,
+      "normal_n": 228,
+      "speed_bump_caught": 6,
+      "speed_bump_n": 14,
+      "pothole_caught": 0,
+      "pothole_n": 2
+    },
+    {
+      "fold": 3,
+      "n": 230,
+      "macro_f1": 0.3318777292576419,
+      "normal_caught": 228,
+      "normal_n": 230,
+      "speed_bump_caught": 0,
+      "speed_bump_n": 0,
+      "pothole_caught": 0,
+      "pothole_n": 0
+    },
+    {
+      "fold": 4,
+      "n": 235,
+      "macro_f1": 0.4827886710239651,
+      "normal_caught": 220,
+      "normal_n": 226,
+      "speed_bump_caught": 4,
+      "speed_bump_n": 6,
+      "pothole_caught": 0,
+      "pothole_n": 3
+    },
+    {
+      "fold": 5,
+      "n": 248,
+      "macro_f1": 0.32647462277091904,
+      "normal_caught": 238,
+      "normal_n": 247,
+      "speed_bump_caught": 0,
+      "speed_bump_n": 0,
+      "pothole_caught": 0,
+      "pothole_n": 1
+    },
+    {
+      "fold": 6,
+      "n": 929,
+      "macro_f1": 0.3329734817029286,
+      "normal_caught": 858,
+      "normal_n": 858,
+      "speed_bump_caught": 1,
+      "speed_bump_n": 51,
+      "pothole_caught": 0,
+      "pothole_n": 20
+    }
+  ]
+}

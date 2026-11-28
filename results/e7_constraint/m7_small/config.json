@@ -1,0 +1,80 @@
+{
+  "seed": 490,
+  "git_commit": "1c05346",
+  "experiment": "e7_constraint",
+  "method": "M7 small (depth 3, 50 rounds)",
+  "folds": [
+    {
+      "fold": 1,
+      "params": {},
+      "inner_macro_f1": [
+        0.4183
+      ],
+      "thr80": 0.00024645957697452293,
+      "learned": null,
+      "n_train": 1938,
+      "n_test": 935,
+      "seconds": 6.8
+    },
+    {
+      "fold": 2,
+      "params": {},
+      "inner_macro_f1": [
+        0.3992
+      ],
+      "thr80": 0.0002102801523872606,
+      "learned": null,
+      "n_train": 2605,
+      "n_test": 244,
+      "seconds": 7.0
+    },
+    {
+      "fold": 3,
+      "params": {},
+      "inner_macro_f1": [
+        0.4295
+      ],
+      "thr80": 0.00031765861886251425,
+      "learned": null,
+      "n_train": 2604,
+      "n_test": 230,
+      "seconds": 7.2
+    },
+    {
+      "fold": 4,
+      "params": {},
+      "inner_macro_f1": [
+        0.4167
+      ],
+      "thr80": 5.30640618432721e-05,
+      "learned": null,
+      "n_train": 2611,
+      "n_test": 235,
+      "seconds": 7.0
+    },
+    {
+      "fold": 5,
+      "params": {},
+      "inner_macro_f1": [
+        0.4323
+      ],
+      "thr80": 5.656705643057391e-05,
+      "learned": null,
+      "n_train": 2619,
+      "n_test": 248,
+      "seconds": 8.1
+    },
+    {
+      "fold": 6,
+      "params": {},
+      "inner_macro_f1": [
+        0.5239
+      ],
+      "thr80": 0.004969256538604443,
+      "learned": null,
+      "n_train": 1904,
+      "n_test": 929,
+      "seconds": 7.1
+    }
+  ]
+}

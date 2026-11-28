@@ -18,7 +18,9 @@ eda/                       exploratory data analysis report (PDF)
 src/prepare.py             loading, feature lists, leak-free cross-validation folds
 src/models.py              the ML models M1–M8 (decision trees, SVM, KNN, random forest, logistic regression, gradient boosting, small neural network)
 src/baselines.py           the non-ML threshold rules B0–B4 (Z-THRESH, Z-DIFF, STDEV(Z), G-ZERO)
-src/experiments/           one script per experiment (e1_main: baselines vs models)
+src/experiments/           one script per experiment: e1 main comparison, e2 synthetic rows, e4 other car and phone,
+                           e5 features, e6 evaluation mistakes, e7 size and speed, e8 per-setup normalization
+src/run_all.py             runs every experiment in order
 src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/
 src/metrics.py             macro-F1, per-class recall with counts and 95% intervals, precision at 80% hit recall, false alarms
 src/plots.py               confusion matrix, precision-recall curves, per-fold recall, grouped feature importance
@@ -28,9 +30,10 @@ tests/                     safety tests for loading and splitting, and checks of
 
 ## Reproduce
 ```bash
-python -m src.experiments.e1_main      # E1: baselines vs models -> results/e1_main/ (~15 min on 2 CPU cores)
+python -m src.run_all                          # every experiment, in order (~1 h on 2 CPU cores)
+python -m src.experiments.e4_cross_setup       # or one experiment (E1 must exist first)
 ```
-Every table and figure in `results/` is written by code; `python -m src.run_all` will regenerate all of them once every experiment is in place.
+Each experiment writes `results/<experiment>/table.md` (question, answer, tables) plus predictions and figures. Every number in `results/` is written by code.
 
 ## Data
 `data/pothole_dataset.csv` is the cleaned dataset (2,873 windows): 78 potentially mislabeled normal windows, one redundant feature and the speed column were removed after the exploratory analysis (see the EDA report). The real data comes from two recording setups, each with a different car and phone:

@@ -230,7 +230,7 @@ def markdown_table(rows):
     """List of dicts -> markdown table string."""
     if not rows:
         return ""
-    cols = list(rows[0])
+    cols = list(dict.fromkeys(c for r in rows for c in r))     # every column, in first-seen order
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     lines += ["| " + " | ".join(str(r.get(c, "")) for c in cols) + " |" for r in rows]
     return "\n".join(lines)

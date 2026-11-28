@@ -144,6 +144,11 @@ def write_table(df):
                         f"{tag} bumps": f"{pc['speed_bump']['tp']}/{pc['speed_bump']['n_true']}",
                         f"{tag} potholes": f"{pc['pothole']['tp']}/{pc['pothole']['n_true']}",
                         f"{tag} false alarms": f"{pc['normal']['n_true'] - pc['normal']['tp']}/{pc['normal']['n_true']}"})
+            if b3 is not None and k in MODELS:
+                mb = o.merge(b3["oof"][["row_id", "pred"]], on="row_id", suffixes=("", "_b3"))
+                mb = mb[(mb.fold != 6) if tag == "Setup 1" else (mb.fold == 6)]
+                d = bootstrap_diff(mb.label, mb.pred, mb.pred_b3)
+                row[f"{tag} minus B3 [95%]"] = f"{d['diff']:+.3f} [{d['ci'][0]:+.3f}, {d['ci'][1]:+.3f}]"
         split.append(row)
     text += ["## The same predictions split by setup", "",
              "Setup 1 = folds 1-5: when one of them is tested, the training rows include the other Setup-1 folds and "
