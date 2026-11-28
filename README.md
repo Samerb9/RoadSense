@@ -13,7 +13,7 @@ pytest -q                                              # safety tests for loadin
 
 ## Repository structure
 ```
-data/pothole_dataset.csv   the dataset (one row per 2.5 s window: 18 features + label), never edited
+data/pothole_dataset.csv   the cleaned dataset (one row per 2.5 s window: 16 features + label), never edited
 eda/                       exploratory data analysis report (PDF)
 src/prepare.py             loading, feature lists, leak-free cross-validation folds
 src/config.py              constants (seed, classes, paths)
@@ -24,7 +24,7 @@ tests/                     safety tests for loading and splitting
 Coming with the experiments: `python -m src.run_all` will regenerate every result table and figure into `results/`.
 
 ## Data
-The real data comes from two recording setups, each with a different car and phone:
+`data/pothole_dataset.csv` is the cleaned dataset (2,873 windows): 78 potentially mislabeled normal windows, one redundant feature and the speed column were removed after the exploratory analysis (see the EDA report). The real data comes from two recording setups, each with a different car and phone:
 - **Setup 1:** folds 1–5.
 - **Setup 2:** fold 6.
 

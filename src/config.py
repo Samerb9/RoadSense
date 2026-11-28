@@ -2,7 +2,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data" / "pothole_dataset.csv"   # frozen input: never edit
+DATA = ROOT / "data" / "pothole_dataset.csv"   # cleaned dataset: never edit by hand
 RAW = ROOT / "data" / "raw"                    # optional raw recordings for error-analysis traces
 RESULTS = ROOT / "results"
 MODELS = ROOT / "models"
@@ -17,6 +17,6 @@ SAMPLE_HZ = 50
 RECALL_TARGET = 0.8            # operating point for the "same recall" comparison
 
 # columns that must never be model inputs
-FORBIDDEN = ["row_id", "source", "fold", "t_start", "t_end", "label", "kmh", "v_p2p", "recording", "ambiguous"]
+FORBIDDEN = ["row_id", "source", "fold", "t_start", "t_end", "label", "recording"]
 
 COLORS = {"normal": "#2a78d6", "speed_bump": "#1baf7a", "pothole": "#eb6834"}
