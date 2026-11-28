@@ -5,13 +5,15 @@ E1 must run first: the other experiments reuse its saved predictions and chosen 
 """
 import time
 
+from src import error_analysis
 from src.experiments import (e1_main, e2_synthetic, e4_cross_setup, e5_features, e6_leakage, e7_constraint,
                              e8_normalization)
 
 STEPS = [("E1 main comparison", e1_main.main), ("E2 synthetic ablation", e2_synthetic.main),
          ("E4 cross-setup", e4_cross_setup.main), ("E5 features", e5_features.main),
          ("E6 leakage demonstration", e6_leakage.main), ("E7 constraint", e7_constraint.main),
-         ("E8 per-setup normalization", e8_normalization.main)]
+         ("E8 per-setup normalization", e8_normalization.main),
+         ("Error analysis (raw traces only if data/raw/ holds the recordings)", error_analysis.main)]
 
 
 def main():

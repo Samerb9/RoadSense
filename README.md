@@ -20,7 +20,8 @@ src/models.py              the ML models M1–M8 (decision trees, SVM, KNN, rand
 src/baselines.py           the non-ML threshold rules B0–B4 (Z-THRESH, Z-DIFF, STDEV(Z), G-ZERO)
 src/experiments/           one script per experiment: e1 main comparison, e2 synthetic rows, e4 other car and phone,
                            e5 features, e6 evaluation mistakes, e7 size and speed, e8 per-setup normalization
-src/run_all.py             runs every experiment in order
+src/error_analysis.py      sorts the chosen model's mistakes into groups, with likely causes
+src/run_all.py             runs every experiment and the error analysis in order
 src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/
 src/metrics.py             macro-F1, per-class recall with counts and 95% intervals, precision at 80% hit recall, false alarms
 src/plots.py               confusion matrix, precision-recall curves, per-fold recall, grouped feature importance
