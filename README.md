@@ -16,6 +16,8 @@ python -m pytest -q                                    # safety and metric tests
 data/pothole_dataset.csv   the cleaned dataset (one row per 2.5 s window: 16 features + label), never edited
 eda/                       exploratory data analysis report (PDF)
 src/prepare.py             loading, feature lists, leak-free cross-validation folds
+src/baselines.py           the non-ML threshold rules B0–B4 (Z-THRESH, Z-DIFF, STDEV(Z), G-ZERO)
+src/experiments/           one script per experiment (e1_main: baselines vs models)
 src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/
 src/metrics.py             macro-F1, per-class recall with counts and 95% intervals, precision at 80% hit recall, false alarms
 src/plots.py               confusion matrix, precision-recall curves, per-fold recall, grouped feature importance
@@ -24,7 +26,10 @@ tests/                     safety tests for loading and splitting, and checks of
 ```
 
 ## Reproduce
-Coming with the experiments: `python -m src.run_all` will regenerate every result table and figure into `results/`.
+```bash
+python -m src.experiments.e1_main      # E1: baselines (models added next) -> results/e1_main/
+```
+Every table and figure in `results/` is written by code; `python -m src.run_all` will regenerate all of them once every experiment is in place.
 
 ## Data
 `data/pothole_dataset.csv` is the cleaned dataset (2,873 windows): 78 potentially mislabeled normal windows, one redundant feature and the speed column were removed after the exploratory analysis (see the EDA report). The real data comes from two recording setups, each with a different car and phone:

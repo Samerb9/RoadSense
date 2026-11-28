@@ -97,14 +97,14 @@ def plot_pr_curves(curves, path, baseline=None, title="Hit vs normal: precision-
     chance = float(h.mean())
     ax.axhline(chance, color=MUTED, lw=1, ls=":", label=f"chance  {chance:.2f}")
     ax.axvline(recall_target, color=MUTED, lw=1, ls=(0, (1, 3)))
-    ax.text(recall_target - 0.01, 0.12, f"{recall_target:.0%} recall", ha="right", fontsize=8, color=MUTED)
+    ax.text(recall_target, 1.065, f"{recall_target:.0%} recall", ha="center", fontsize=8, color=MUTED)
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.05)
+    ax.set_title(title, loc="left", fontsize=11, color=INK, pad=16)
     ax.set_xlabel("Hit recall (share of bumps and potholes caught)")
     ax.set_ylabel("Precision (share of alerts that are real hits)")
-    ax.set_title(title, loc="left", fontsize=11, color=INK)
     _style(ax)
-    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    ax.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
     return _save(fig, path)
 
 
@@ -130,7 +130,7 @@ def plot_per_fold(rows, title, path, classes=("speed_bump", "pothole")):
     _style(ax)
     ax.grid(axis="x", visible=False)
     handles = [matplotlib.patches.Patch(color=COLORS[c], label=LABELS[c]) for c in classes]
-    ax.legend(handles=handles, frameon=False, fontsize=8, loc="upper left", ncol=len(classes))
+    ax.legend(handles=handles, frameon=False, fontsize=8, loc="lower right", bbox_to_anchor=(1, 1.0), ncol=len(classes))
     return _save(fig, path)
 
 

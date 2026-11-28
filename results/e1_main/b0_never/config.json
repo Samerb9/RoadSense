@@ -1,0 +1,96 @@
+{
+  "seed": 490,
+  "git_commit": "65f0770",
+  "experiment": "e1_main",
+  "method": "B0 never",
+  "features": [
+    "v_std"
+  ],
+  "grid": null,
+  "folds": [
+    {
+      "fold": 1,
+      "params": {},
+      "inner_macro_f1": [
+        0.3245
+      ],
+      "thr80": 0.0,
+      "learned": {
+        "rule": "always normal"
+      },
+      "n_train": 1938,
+      "n_test": 935,
+      "seconds": 0.0
+    },
+    {
+      "fold": 2,
+      "params": {},
+      "inner_macro_f1": [
+        0.3273
+      ],
+      "thr80": 0.0,
+      "learned": {
+        "rule": "always normal"
+      },
+      "n_train": 2605,
+      "n_test": 244,
+      "seconds": 0.0
+    },
+    {
+      "fold": 3,
+      "params": {},
+      "inner_macro_f1": [
+        0.3267
+      ],
+      "thr80": 0.0,
+      "learned": {
+        "rule": "always normal"
+      },
+      "n_train": 2604,
+      "n_test": 230,
+      "seconds": 0.0
+    },
+    {
+      "fold": 4,
+      "params": {},
+      "inner_macro_f1": [
+        0.3268
+      ],
+      "thr80": 0.0,
+      "learned": {
+        "rule": "always normal"
+      },
+      "n_train": 2611,
+      "n_test": 235,
+      "seconds": 0.0
+    },
+    {
+      "fold": 5,
+      "params": {},
+      "inner_macro_f1": [
+        0.3263
+      ],
+      "thr80": 0.0,
+      "learned": {
+        "rule": "always normal"
+      },
+      "n_train": 2619,
+      "n_test": 248,
+      "seconds": 0.1
+    },
+    {
+      "fold": 6,
+      "params": {},
+      "inner_macro_f1": [
+        0.3301
+      ],
+      "thr80": 0.0,
+      "learned": {
+        "rule": "always normal"
+      },
+      "n_train": 1904,
+      "n_test": 929,
+      "seconds": 0.0
+    }
+  ]
+}

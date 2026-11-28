@@ -1,0 +1,121 @@
+{
+  "seed": 490,
+  "git_commit": "65f0770",
+  "experiment": "e1_main",
+  "method": "B3 STDEV(Z)",
+  "features": [
+    "v_std",
+    "h_max"
+  ],
+  "grid": null,
+  "folds": [
+    {
+      "fold": 1,
+      "params": {},
+      "inner_macro_f1": [
+        0.4771
+      ],
+      "thr80": 0.6382,
+      "learned": {
+        "tau": 0.7336,
+        "rule": "v_std >= 0.7336",
+        "tau2_h_max": 3.2273,
+        "train_hit_f1": 0.5201,
+        "train_bump_vs_pothole_bal_acc": 0.6439
+      },
+      "n_train": 1938,
+      "n_test": 935,
+      "seconds": 0.1
+    },
+    {
+      "fold": 2,
+      "params": {},
+      "inner_macro_f1": [
+        0.4488
+      ],
+      "thr80": 0.6382,
+      "learned": {
+        "tau": 0.7375,
+        "rule": "v_std >= 0.7375",
+        "tau2_h_max": 3.2273,
+        "train_hit_f1": 0.4463,
+        "train_bump_vs_pothole_bal_acc": 0.6411
+      },
+      "n_train": 2605,
+      "n_test": 244,
+      "seconds": 0.0
+    },
+    {
+      "fold": 3,
+      "params": {},
+      "inner_macro_f1": [
+        0.4925
+      ],
+      "thr80": 0.6435,
+      "learned": {
+        "tau": 0.7336,
+        "rule": "v_std >= 0.7336",
+        "tau2_h_max": 3.2273,
+        "train_hit_f1": 0.4894,
+        "train_bump_vs_pothole_bal_acc": 0.6729
+      },
+      "n_train": 2604,
+      "n_test": 230,
+      "seconds": 0.0
+    },
+    {
+      "fold": 4,
+      "params": {},
+      "inner_macro_f1": [
+        0.4675
+      ],
+      "thr80": 0.6442,
+      "learned": {
+        "tau": 0.7336,
+        "rule": "v_std >= 0.7336",
+        "tau2_h_max": 3.2273,
+        "train_hit_f1": 0.4652,
+        "train_bump_vs_pothole_bal_acc": 0.6875
+      },
+      "n_train": 2611,
+      "n_test": 235,
+      "seconds": 0.1
+    },
+    {
+      "fold": 5,
+      "params": {},
+      "inner_macro_f1": [
+        0.4882
+      ],
+      "thr80": 0.6435,
+      "learned": {
+        "tau": 0.7336,
+        "rule": "v_std >= 0.7336",
+        "tau2_h_max": 3.2273,
+        "train_hit_f1": 0.4883,
+        "train_bump_vs_pothole_bal_acc": 0.6911
+      },
+      "n_train": 2619,
+      "n_test": 248,
+      "seconds": 0.1
+    },
+    {
+      "fold": 6,
+      "params": {},
+      "inner_macro_f1": [
+        0.5748
+      ],
+      "thr80": 0.678,
+      "learned": {
+        "tau": 0.8569,
+        "rule": "v_std >= 0.8569",
+        "tau2_h_max": 2.4919,
+        "train_hit_f1": 0.48,
+        "train_bump_vs_pothole_bal_acc": 0.7444
+      },
+      "n_train": 1904,
+      "n_test": 929,
+      "seconds": 0.1
+    }
+  ]
+}

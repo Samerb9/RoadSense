@@ -89,11 +89,12 @@ def run_lofo(df, make_model, feats, grid=None, inner=True, prep_train=None, purg
             b = int(np.argmax(scores))                 # first best on ties
             best = points[b]
             thr = threshold_for_recall(inner_preds[b].label, inner_preds[b].score, RECALL_TARGET)
-        pred, _ = _fit_predict(make_model, best, train, test, feats, prep_train)
+        pred, model = _fit_predict(make_model, best, train, test, feats, prep_train)
         pred["thr80"] = thr
         parts.append(pred)
         info.append({"fold": int(f), "params": best, "inner_macro_f1": [round(s, 4) for s in scores],
-                     "thr80": thr, "n_train": len(train), "n_test": len(test), "seconds": round(time.time() - t0, 1)})
+                     "thr80": thr, "learned": getattr(model, "learned_", None),   # e.g. a baseline's cut-offs
+                     "n_train": len(train), "n_test": len(test), "seconds": round(time.time() - t0, 1)})
         if verbose:
             inner_txt = f"inner macro-F1 {max(scores):.3f}, " if scores else ""
             print(f"  fold {f}: {inner_txt}params {best}, test macro-F1 {macro_f1(test.label, pred.pred):.3f}")
