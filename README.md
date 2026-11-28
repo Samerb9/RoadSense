@@ -8,7 +8,7 @@ EECE 490, Fall 2026–27, Path A. This repository holds the machine-learning wor
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -q                                              # safety tests for loading and splitting
+python -m pytest -q                                    # safety and metric tests
 ```
 
 ## Repository structure
@@ -16,8 +16,11 @@ pytest -q                                              # safety tests for loadin
 data/pothole_dataset.csv   the cleaned dataset (one row per 2.5 s window: 16 features + label), never edited
 eda/                       exploratory data analysis report (PDF)
 src/prepare.py             loading, feature lists, leak-free cross-validation folds
+src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/
+src/metrics.py             macro-F1, per-class recall with counts and 95% intervals, precision at 80% hit recall, false alarms
+src/plots.py               confusion matrix, precision-recall curves, per-fold recall, grouped feature importance
 src/config.py              constants (seed, classes, paths)
-tests/                     safety tests for loading and splitting
+tests/                     safety tests for loading and splitting, and checks of the metrics and the evaluation loop
 ```
 
 ## Reproduce
