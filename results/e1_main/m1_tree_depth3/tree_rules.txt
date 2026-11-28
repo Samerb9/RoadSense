@@ -1,0 +1,25 @@
+M1 decision tree, depth 3, min_samples_leaf=10, fit on all rows (for explanation only).
+Class order in 'value' and 'class': ['normal', 'pothole', 'speed_bump']
+
+|--- v_max <= 1.467
+|   |--- v_e_0_3 <= 4.941
+|   |   |--- gyro_max <= 0.462
+|   |   |   |--- weights: [599.159, 0.000, 0.000] class: normal
+|   |   |--- gyro_max >  0.462
+|   |   |   |--- weights: [38.109, 36.833, 0.000] class: normal
+|   |--- v_e_0_3 >  4.941
+|   |   |--- v_kurt <= -0.372
+|   |   |   |--- weights: [8.822, 0.000, 0.000] class: normal
+|   |   |--- v_kurt >  -0.372
+|   |   |   |--- weights: [19.055, 110.500, 0.000] class: pothole
+|--- v_max >  1.467
+|   |--- gyro_std <= 0.072
+|   |   |--- v_e_0_3 <= 22.441
+|   |   |   |--- weights: [162.316, 73.667, 224.638] class: speed_bump
+|   |   |--- v_e_0_3 >  22.441
+|   |   |   |--- weights: [0.000, 0.000, 342.868] class: speed_bump
+|   |--- gyro_std >  0.072
+|   |   |--- v_std <= 1.180
+|   |   |   |--- weights: [127.736, 736.667, 307.399] class: pothole
+|   |   |--- v_std >  1.180
+|   |   |   |--- weights: [2.470, 0.000, 82.761] class: speed_bump

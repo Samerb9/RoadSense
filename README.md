@@ -16,6 +16,7 @@ python -m pytest -q                                    # safety and metric tests
 data/pothole_dataset.csv   the cleaned dataset (one row per 2.5 s window: 16 features + label), never edited
 eda/                       exploratory data analysis report (PDF)
 src/prepare.py             loading, feature lists, leak-free cross-validation folds
+src/models.py              the ML models M1–M7 (decision trees, SVM, KNN, random forest, logistic regression, gradient boosting)
 src/baselines.py           the non-ML threshold rules B0–B4 (Z-THRESH, Z-DIFF, STDEV(Z), G-ZERO)
 src/experiments/           one script per experiment (e1_main: baselines vs models)
 src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/
@@ -27,7 +28,7 @@ tests/                     safety tests for loading and splitting, and checks of
 
 ## Reproduce
 ```bash
-python -m src.experiments.e1_main      # E1: baselines (models added next) -> results/e1_main/
+python -m src.experiments.e1_main      # E1: baselines vs models -> results/e1_main/ (~15 min on 2 CPU cores)
 ```
 Every table and figure in `results/` is written by code; `python -m src.run_all` will regenerate all of them once every experiment is in place.
 

@@ -1,6 +1,6 @@
 {
   "seed": 490,
-  "git_commit": "65f0770",
+  "git_commit": "1c05346",
   "experiment": "e1_main",
   "method": "B4 G-ZERO",
   "features": [
@@ -8,6 +8,7 @@
     "h_max"
   ],
   "grid": null,
+  "prep_train": null,
   "folds": [
     {
       "fold": 1,
@@ -25,7 +26,7 @@
       },
       "n_train": 1938,
       "n_test": 935,
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "fold": 2,
@@ -43,7 +44,7 @@
       },
       "n_train": 2605,
       "n_test": 244,
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "fold": 3,
@@ -61,7 +62,7 @@
       },
       "n_train": 2604,
       "n_test": 230,
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "fold": 4,
@@ -79,7 +80,7 @@
       },
       "n_train": 2611,
       "n_test": 235,
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "fold": 5,
@@ -115,7 +116,7 @@
       },
       "n_train": 1904,
       "n_test": 929,
-      "seconds": 0.1
+      "seconds": 0.0
     }
   ]
 }

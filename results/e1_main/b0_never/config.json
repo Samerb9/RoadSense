@@ -1,12 +1,13 @@
 {
   "seed": 490,
-  "git_commit": "65f0770",
+  "git_commit": "1c05346",
   "experiment": "e1_main",
   "method": "B0 never",
   "features": [
     "v_std"
   ],
   "grid": null,
+  "prep_train": null,
   "folds": [
     {
       "fold": 1,
@@ -76,7 +77,7 @@
       },
       "n_train": 2619,
       "n_test": 248,
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "fold": 6,

@@ -1,6 +1,6 @@
 {
   "seed": 490,
-  "git_commit": "65f0770",
+  "git_commit": "1c05346",
   "experiment": "e1_main",
   "method": "B1 Z-THRESH",
   "features": [
@@ -8,6 +8,7 @@
     "h_max"
   ],
   "grid": null,
+  "prep_train": null,
   "folds": [
     {
       "fold": 1,
@@ -79,7 +80,7 @@
       },
       "n_train": 2611,
       "n_test": 235,
-      "seconds": 0.1
+      "seconds": 0.0
     },
     {
       "fold": 5,

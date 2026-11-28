@@ -1,0 +1,204 @@
+{
+  "seed": 490,
+  "git_commit": "1c05346",
+  "experiment": "e1_main",
+  "method": "M5 random forest",
+  "features": [
+    "v_std",
+    "v_max",
+    "v_min",
+    "v_absmax",
+    "v_kurt",
+    "v_skew",
+    "v_jerk_max",
+    "v_first_sign",
+    "v_e_0_3",
+    "v_e_3_10",
+    "v_e_10_25",
+    "peak_gap_s",
+    "h_std",
+    "h_max",
+    "gyro_std",
+    "gyro_max"
+  ],
+  "grid": {
+    "max_depth": [
+      8,
+      null
+    ],
+    "min_samples_leaf": [
+      5,
+      3,
+      1
+    ],
+    "max_features": [
+      "sqrt",
+      0.5
+    ]
+  },
+  "prep_train": null,
+  "folds": [
+    {
+      "fold": 1,
+      "params": {
+        "max_depth": null,
+        "max_features": 0.5,
+        "min_samples_leaf": 3
+      },
+      "inner_macro_f1": [
+        0.3855,
+        0.3977,
+        0.3881,
+        0.392,
+        0.3867,
+        0.387,
+        0.3946,
+        0.3965,
+        0.3861,
+        0.3895,
+        0.3998,
+        0.366
+      ],
+      "thr80": 0.00624911627915479,
+      "learned": null,
+      "n_train": 1938,
+      "n_test": 935,
+      "seconds": 60.2
+    },
+    {
+      "fold": 2,
+      "params": {
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 5
+      },
+      "inner_macro_f1": [
+        0.3741,
+        0.36,
+        0.3353,
+        0.3558,
+        0.3328,
+        0.3251,
+        0.3943,
+        0.3448,
+        0.3268,
+        0.3424,
+        0.3249,
+        0.3265
+      ],
+      "thr80": 0.012463325385734412,
+      "learned": null,
+      "n_train": 2605,
+      "n_test": 244,
+      "seconds": 63.6
+    },
+    {
+      "fold": 3,
+      "params": {
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 3
+      },
+      "inner_macro_f1": [
+        0.4369,
+        0.4399,
+        0.4461,
+        0.4252,
+        0.4342,
+        0.449,
+        0.4436,
+        0.4604,
+        0.4346,
+        0.4324,
+        0.4556,
+        0.4209
+      ],
+      "thr80": 0.006573993907327241,
+      "learned": null,
+      "n_train": 2604,
+      "n_test": 230,
+      "seconds": 65.8
+    },
+    {
+      "fold": 4,
+      "params": {
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 3
+      },
+      "inner_macro_f1": [
+        0.4161,
+        0.4259,
+        0.4221,
+        0.4195,
+        0.4218,
+        0.4336,
+        0.4202,
+        0.4351,
+        0.4245,
+        0.4226,
+        0.4339,
+        0.4111
+      ],
+      "thr80": 0.0,
+      "learned": null,
+      "n_train": 2611,
+      "n_test": 235,
+      "seconds": 66.0
+    },
+    {
+      "fold": 5,
+      "params": {
+        "max_depth": null,
+        "max_features": "sqrt",
+        "min_samples_leaf": 1
+      },
+      "inner_macro_f1": [
+        0.4346,
+        0.4532,
+        0.4583,
+        0.4471,
+        0.4366,
+        0.4507,
+        0.4402,
+        0.4583,
+        0.4783,
+        0.4533,
+        0.4591,
+        0.4734
+      ],
+      "thr80": 0.0,
+      "learned": null,
+      "n_train": 2619,
+      "n_test": 248,
+      "seconds": 64.1
+    },
+    {
+      "fold": 6,
+      "params": {
+        "max_depth": 8,
+        "max_features": "sqrt",
+        "min_samples_leaf": 3
+      },
+      "inner_macro_f1": [
+        0.5371,
+        0.5558,
+        0.4973,
+        0.487,
+        0.5138,
+        0.493,
+        0.5394,
+        0.5558,
+        0.45,
+        0.4895,
+        0.5285,
+        0.4698
+      ],
+      "thr80": 0.1048114165883887,
+      "learned": null,
+      "n_train": 1904,
+      "n_test": 929,
+      "seconds": 56.7
+    }
+  ]
+}
