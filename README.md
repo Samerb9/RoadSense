@@ -16,7 +16,7 @@ python -m pytest -q                                    # safety and metric tests
 data/pothole_dataset.csv   the cleaned dataset (one row per 2.5 s window: 16 features + label), never edited
 eda/                       exploratory data analysis report (PDF)
 src/prepare.py             loading, feature lists, leak-free cross-validation folds
-src/models.py              the ML models M1–M7 (decision trees, SVM, KNN, random forest, logistic regression, gradient boosting)
+src/models.py              the ML models M1–M8 (decision trees, SVM, KNN, random forest, logistic regression, gradient boosting, small neural network)
 src/baselines.py           the non-ML threshold rules B0–B4 (Z-THRESH, Z-DIFF, STDEV(Z), G-ZERO)
 src/experiments/           one script per experiment (e1_main: baselines vs models)
 src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/

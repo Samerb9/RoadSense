@@ -20,6 +20,9 @@ Pooled out-of-fold results on the 2,821 real windows (2,714 normal, 81 speed bum
 | M5 random forest | 0.47 | 0.98 (2673/2714) | 0.23 (19/81) | 0.08 (2/26) | 2/6 | 0/20 | 0.18 | 0.46 (49/107) | 0.04 | 1143/2714 | 50.54 |
 | M6 logistic regression | 0.398 | 0.89 (2419/2714) | 0.31 (25/81) | 0.23 (6/26) | 5/6 | 1/20 | 0.245 | 0.49 (52/107) | 0.06 | 815/2714 | 36.04 |
 | M7 gradient boosting | 0.482 | 0.98 (2655/2714) | 0.28 (23/81) | 0.12 (3/26) | 3/6 | 0/20 | 0.262 | 0.44 (47/107) | 0.04 | 1032/2714 | 45.63 |
+| M8 small neural network (MLP) | 0.402 | 0.97 (2643/2714) | 0.11 (9/81) | 0.12 (3/26) | 2/6 | 1/20 | 0.073 | 0.36 (39/107) | 0.06 | 608/2714 | 26.88 |
+
+**Why the `@80` columns look broken for the models.** Each method learns its 80% threshold from predictions on its own training folds. For test folds 1-5 those training predictions include fold 6, where a model trained only on Setup 1 gives most hits a probability near 0, and fold 6 holds about 70% of the training hits. To still reach 80% the threshold falls to about 0, so the model flags almost every window. The `@80` numbers of the models therefore show the cross-setup problem, not their ranking quality (see hit AP and the Setup 1 / Setup 2 table). Kept as pre-specified; no extra threshold-free column was added (decision 2026-11-28).
 
 ## Models vs B3 STDEV(Z): paired bootstrap of the macro-F1 difference
 
@@ -34,6 +37,7 @@ Pooled out-of-fold results on the 2,821 real windows (2,714 normal, 81 speed bum
 | M5 random forest | -0.013 | [-0.055, +0.025] | no |
 | M6 logistic regression | -0.086 | [-0.123, -0.049] | yes |
 | M7 gradient boosting | -0.001 | [-0.044, +0.041] | no |
+| M8 small neural network (MLP) | -0.082 | [-0.130, -0.034] | yes |
 
 ## The same predictions split by setup
 
@@ -53,6 +57,7 @@ Setup 1 = folds 1-5: when one of them is tested, the training rows include the o
 | M5 random forest | 0.601 | 0.340 | 18/30 | 2/6 | 41/1856 | 0.333 | 0.401 | 1/51 | 0/20 | 0/858 |
 | M6 logistic regression | 0.406 | 0.486 | 24/30 | 5/6 | 295/1856 | 0.361 | 0.253 | 1/51 | 1/20 | 0/858 |
 | M7 gradient boosting | 0.582 | 0.568 | 21/30 | 3/6 | 59/1856 | 0.346 | 0.435 | 2/51 | 0/20 | 0/858 |
+| M8 small neural network (MLP) | 0.434 | 0.096 | 8/30 | 2/6 | 71/1856 | 0.365 | 0.186 | 1/51 | 1/20 | 0/858 |
 
 ## Hyperparameters chosen in each outer fold (nested tuning)
 
@@ -65,6 +70,7 @@ Setup 1 = folds 1-5: when one of them is tested, the training rows include the o
 | M5 random forest | max_depth=None, max_features=0.5, min_samples_leaf=3 | max_depth=None, max_features=sqrt, min_samples_leaf=5 | max_depth=None, max_features=sqrt, min_samples_leaf=3 | max_depth=None, max_features=sqrt, min_samples_leaf=3 | max_depth=None, max_features=sqrt, min_samples_leaf=1 | max_depth=8, max_features=sqrt, min_samples_leaf=3 |
 | M6 logistic regression | C=0.01 | C=0.01 | C=0.01 | C=0.01 | C=0.01 | C=10 |
 | M7 gradient boosting | learning_rate=0.1, max_depth=None | learning_rate=0.1, max_depth=3 | learning_rate=0.05, max_depth=None | learning_rate=0.1, max_depth=None | learning_rate=0.1, max_depth=None | learning_rate=0.1, max_depth=None |
+| M8 small neural network (MLP) | alpha=0.1, hidden_layer_sizes=[32] | alpha=0.01, hidden_layer_sizes=[32, 16] | alpha=0.1, hidden_layer_sizes=[16] | alpha=0.1, hidden_layer_sizes=[32] | alpha=0.01, hidden_layer_sizes=[32] | alpha=0.1, hidden_layer_sizes=[32, 16] |
 
 ## Cut-offs learned by each rule (training folds only)
 

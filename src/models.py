@@ -1,5 +1,5 @@
 """
-The ML models M1-M7 (CLAUDE.md section 8). Each entry gives what src.cv.run_lofo needs:
+The ML models M1-M8 (CLAUDE.md section 8; M8, a small neural network, was added after E1). Each entry gives what src.cv.run_lofo needs:
 
     MODELS[id] = (name, make_model, features, grid, prep_train)
 
@@ -14,6 +14,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
+from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.svm import SVC
@@ -78,6 +79,17 @@ def m7_hgb(max_depth=3, learning_rate=0.05):
                                                             class_weight="balanced", random_state=SEED))])
 
 
+def m8_mlp(hidden_layer_sizes=(16,), alpha=0.1):
+    """
+    Small neural network (multi-layer perceptron), added after E1 on request ("did you try a neural network?").
+    MLPClassifier has no class weights, so normal rows are undersampled like KNN. Early stopping holds out 15% of
+    the training rows (never test rows) to decide when to stop.
+    """
+    return _scaled(MLPClassifier(hidden_layer_sizes=hidden_layer_sizes, alpha=alpha, early_stopping=True,
+                                 validation_fraction=0.15, n_iter_no_change=20, max_iter=2000,
+                                 random_state=SEED), FEATURES_COMPACT)
+
+
 MODELS = {
     "m1_tree_depth3": ("M1 decision tree (depth 3)", m1_tree3, FEATURES,
                        {"min_samples_leaf": [20, 10, 5]}, None),
@@ -93,4 +105,6 @@ MODELS = {
                   {"C": [0.01, 0.1, 1, 10]}, None),
     "m7_hgb": ("M7 gradient boosting", m7_hgb, FEATURES,
                {"max_depth": [3, None], "learning_rate": [0.05, 0.1]}, None),
+    "m8_mlp": ("M8 small neural network (MLP)", m8_mlp, FEATURES_COMPACT,
+               {"alpha": [0.1, 0.01, 0.001], "hidden_layer_sizes": [(16,), (32,), (32, 16)]}, undersample_normals),
 }

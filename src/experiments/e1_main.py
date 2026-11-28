@@ -108,7 +108,14 @@ def write_table(df):
     text += ["Pooled out-of-fold results on the 2,821 real windows (2,714 normal, 81 speed bumps, 26 potholes). "
              "Recall is written as recall (caught/total). Pothole recall by setup: Setup 1 = folds 1-5 (6 potholes), "
              "Setup 2 = fold 6 (20 potholes). `@80` = at the threshold learned on the training folds to catch 80% "
-             "of hits; on the test folds recall can land above or below 80%.", "", markdown_table(rows), ""]
+             "of hits; on the test folds recall can land above or below 80%.", "", markdown_table(rows), "",
+             "**Why the `@80` columns look broken for the models.** Each method learns its 80% threshold from "
+             "predictions on its own training folds. For test folds 1-5 those training predictions include fold 6, "
+             "where a model trained only on Setup 1 gives most hits a probability near 0, and fold 6 holds about 70% "
+             "of the training hits. To still reach 80% the threshold falls to about 0, so the model flags almost every "
+             "window. The `@80` numbers of the models therefore show the cross-setup problem, not their ranking "
+             "quality (see hit AP and the Setup 1 / Setup 2 table). Kept as pre-specified; no extra threshold-free "
+             "column was added (decision 2026-11-28).", ""]
 
     if b3 is not None:
         comp = []
