@@ -1,0 +1,117 @@
+{
+  "model": "M7 gradient boosting",
+  "hyperparameters": {
+    "learning_rate": 0.1,
+    "max_depth": null
+  },
+  "selected_because": "highest pooled macro-F1 (0.482)",
+  "features": [
+    "v_std",
+    "v_max",
+    "v_min",
+    "v_absmax",
+    "v_kurt",
+    "v_skew",
+    "v_jerk_max",
+    "v_first_sign",
+    "v_e_0_3",
+    "v_e_3_10",
+    "v_e_10_25",
+    "peak_gap_s",
+    "h_std",
+    "h_max",
+    "gyro_std",
+    "gyro_max"
+  ],
+  "feature_units_and_definitions": {
+    "v_std": {
+      "unit": "m/s²",
+      "definition": "standard deviation of vertical acceleration"
+    },
+    "v_max": {
+      "unit": "m/s²",
+      "definition": "largest vertical acceleration (up)"
+    },
+    "v_min": {
+      "unit": "m/s²",
+      "definition": "smallest vertical acceleration (down, negative)"
+    },
+    "v_absmax": {
+      "unit": "m/s²",
+      "definition": "largest |vertical acceleration|"
+    },
+    "v_kurt": {
+      "unit": "-",
+      "definition": "excess kurtosis of vertical acceleration (peakedness)"
+    },
+    "v_skew": {
+      "unit": "-",
+      "definition": "skewness of vertical acceleration"
+    },
+    "v_jerk_max": {
+      "unit": "m/s³",
+      "definition": "largest |change of vertical acceleration| between samples x 50"
+    },
+    "v_first_sign": {
+      "unit": "-1 or +1",
+      "definition": "sign of the first sample above half the largest |vertical acceleration|"
+    },
+    "v_e_0_3": {
+      "unit": "(m/s²)²",
+      "definition": "vertical energy 0.3-3 Hz: sum of |FFT|² of the mean-removed window / 125"
+    },
+    "v_e_3_10": {
+      "unit": "(m/s²)²",
+      "definition": "vertical energy 3-10 Hz (same definition)"
+    },
+    "v_e_10_25": {
+      "unit": "(m/s²)²",
+      "definition": "vertical energy 10-25 Hz (same definition)"
+    },
+    "peak_gap_s": {
+      "unit": "s",
+      "definition": "time between the largest |vertical| peak and the next largest more than 0.25 s away"
+    },
+    "h_std": {
+      "unit": "m/s²",
+      "definition": "standard deviation of horizontal acceleration magnitude"
+    },
+    "h_max": {
+      "unit": "m/s²",
+      "definition": "largest horizontal acceleration magnitude"
+    },
+    "gyro_std": {
+      "unit": "rad/s",
+      "definition": "standard deviation of rotation-rate magnitude"
+    },
+    "gyro_max": {
+      "unit": "rad/s",
+      "definition": "largest rotation-rate magnitude"
+    }
+  },
+  "feature_reference_code": "src/features.py (phone_signals, window_features)",
+  "window_s": 2.5,
+  "step_s": 0.5,
+  "sample_hz": 50,
+  "signals": "vertical = acceleration (without gravity) projected on the unit gravity vector; horizontal = magnitude of the rest; gyro = rotation-rate magnitude; resampled to 100 Hz, then pairs averaged to 50 Hz",
+  "classes": [
+    "normal",
+    "speed_bump",
+    "pothole"
+  ],
+  "decision": "use the model's class prediction (predict); p_hit = p_speed_bump + p_pothole ranks windows",
+  "p_hit_threshold_80_recall": 2.6732508712326205e-07,
+  "p_hit_threshold_note": "learned on pooled out-of-fold predictions over all 6 folds, as planned; it is 2.673e-07, i.e. it flags 1411 of 2821 windows, because fold 6 (a car and phone unseen in training) gets p_hit near 0 for most hits. Not usable as an alert threshold; kept for transparency.",
+  "log1p_columns": [],
+  "scaling": "none (tree model)",
+  "training_rows": {
+    "total": 2873,
+    "real": 2821,
+    "synthetic": 52
+  },
+  "file_kb": 989.7,
+  "sklearn_version": "1.9.1",
+  "python_version": "3.13.18",
+  "seed": 490,
+  "git_commit": "1c05346"
+}

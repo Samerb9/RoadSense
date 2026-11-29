@@ -21,7 +21,11 @@ src/baselines.py           the non-ML threshold rules B0–B4 (Z-THRESH, Z-DIFF,
 src/experiments/           one script per experiment: e1 main comparison, e2 synthetic rows, e4 other car and phone,
                            e5 features, e6 evaluation mistakes, e7 size and speed, e8 per-setup normalization
 src/error_analysis.py      sorts the chosen model's mistakes into groups, with likely causes
-src/run_all.py             runs every experiment and the error analysis in order
+src/train_final.py         applies the selection rule, trains the final model on all data, writes the model card
+src/predict.py             load_model() and predict(features) for the final model
+src/features.py            reference code for the 16 window features from raw phone signals (for the app)
+src/run_all.py             runs every experiment, the error analysis and the final training in order
+models/                    final_model.joblib, feature_spec.json (inputs, units), model_card.md (use and limits)
 src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/
 src/metrics.py             macro-F1, per-class recall with counts and 95% intervals, precision at 80% hit recall, false alarms
 src/plots.py               confusion matrix, precision-recall curves, per-fold recall, grouped feature importance
@@ -33,6 +37,7 @@ tests/                     safety tests for loading and splitting, and checks of
 ```bash
 python -m src.run_all                          # every experiment, in order (~1 h on 2 CPU cores)
 python -m src.experiments.e4_cross_setup       # or one experiment (E1 must exist first)
+python -m src.predict                          # smoke test of the final model
 ```
 Each experiment writes `results/<experiment>/table.md` (question, answer, tables) plus predictions and figures. Every number in `results/` is written by code.
 
