@@ -24,7 +24,9 @@ src/error_analysis.py      sorts the chosen model's mistakes into groups, with l
 src/train_final.py         applies the selection rule, trains the final model on all data, writes the model card
 src/predict.py             load_model() and predict(features) for the final model
 src/features.py            reference code for the 16 window features from raw phone signals (for the app)
+src/report.py              builds results/final_tables.md and results/figures/ from the saved results
 src/run_all.py             runs every experiment, the error analysis and the final training in order
+REPORT_ML.md               the machine-learning sections of the report (data, methods, results, limits, recommendation)
 models/                    final_model.joblib, feature_spec.json (inputs, units), model_card.md (use and limits)
 src/cv.py                  leave-one-fold-out evaluation with nested tuning; writes results/<experiment>/
 src/metrics.py             macro-F1, per-class recall with counts and 95% intervals, precision at 80% hit recall, false alarms
@@ -35,11 +37,11 @@ tests/                     safety tests for loading and splitting, and checks of
 
 ## Reproduce
 ```bash
-python -m src.run_all                          # every experiment, in order (~1 h on 2 CPU cores)
+python -m src.run_all                          # every experiment, error analysis, final model, report tables (~1 h on 2 CPU cores)
 python -m src.experiments.e4_cross_setup       # or one experiment (E1 must exist first)
 python -m src.predict                          # smoke test of the final model
 ```
-Each experiment writes `results/<experiment>/table.md` (question, answer, tables) plus predictions and figures. Every number in `results/` is written by code.
+Each experiment writes `results/<experiment>/table.md` (question, answer, tables) plus predictions and figures. Every number in `results/` is written by code, and a test checks that every number in `REPORT_ML.md` appears there.
 
 ## Data
 `data/pothole_dataset.csv` is the cleaned dataset (2,873 windows): 78 potentially mislabeled normal windows, one redundant feature and the speed column were removed after the exploratory analysis (see the EDA report). The real data comes from two recording setups, each with a different car and phone:
@@ -49,3 +51,20 @@ Each experiment writes `results/<experiment>/table.md` (question, answer, tables
 **Synthetic rows:** 52 augmented copies of real pothole windows (time-stretch, amplitude change, small noise), used for training only and never for testing.
 
 See `eda/EDA_pothole_dataset.pdf` for the full data analysis.
+
+## Results
+Full write-up: `REPORT_ML.md`. All tables: `results/final_tables.md`. Figures: `results/figures/`. Model card: `models/model_card.md`.
+
+Pooled over the 2,821 real windows (leave-one-fold-out, nested tuning, macro-F1):
+
+| | all real windows | Setup 1 (seen car and phone) | Setup 2 (unseen car and phone) |
+|---|---|---|---|
+| B3 STDEV(Z) rule | 0.484 | 0.495 | 0.423 (potholes 10/20) |
+| M7 gradient boosting (final model) | 0.482 | 0.582 | 0.346 (potholes 0/20) |
+| M5 random forest | 0.470 | 0.601 | 0.333 (potholes 0/20) |
+
+- On the car and phone it was trained with, machine learning beats the simple rule with about half its false alarms.
+- On an unseen car and phone every model finds almost nothing, while the rule still finds half the potholes; a label-free calibration does not fix this.
+- A random train/test split would have reported macro-F1 0.857 instead of 0.493 for the same model.
+- The final model is 989.7 KB and needs 0.0116 ms per window.
+

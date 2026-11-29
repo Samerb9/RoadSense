@@ -77,34 +77,63 @@ def plot_confusion(cm, title, path, classes=CLASSES):
     return _save(fig, path)
 
 
-def plot_pr_curves(curves, path, baseline=None, title="Hit vs normal: precision-recall (pooled out-of-fold)",
-                   recall_target=RECALL_TARGET):
-    """
-    curves: {name: (y_labels, score)}. The baseline (e.g. "B3 STDEV(Z)") is drawn dashed and gray.
-    Average precision in the legend; the dotted line is chance (share of hit windows).
-    """
-    fig, ax = plt.subplots(figsize=(6.4, 4.4))
-    k = 0
+def _draw_pr(ax, curves, baseline=None, points=None, recall_target=RECALL_TARGET, legend=True):
+    """Draw PR curves on one axis. points: {name: (recall, precision, label)} markers (e.g. a learned threshold)."""
+    k, h = 0, None
+    colors = {}
     for name, (y, score) in curves.items():
         h = np.asarray(y) != "normal"
         p, r, _ = precision_recall_curve(h, score)
         ap = average_precision_score(h, score)
         if name == baseline:
+            colors[name] = BASELINE_COLOR
             ax.plot(r, p, color=BASELINE_COLOR, lw=2, ls="--", label=f"{name}  AP {ap:.2f}")
         else:
-            ax.plot(r, p, color=SERIES[k % len(SERIES)], lw=2, label=f"{name}  AP {ap:.2f}")
+            colors[name] = SERIES[k % len(SERIES)]
+            ax.plot(r, p, color=colors[name], lw=2, label=f"{name}  AP {ap:.2f}")
             k += 1
+    for name, (r, p, label) in (points or {}).items():
+        ax.plot([r], [p], "o", ms=8, color=colors.get(name, INK), markeredgecolor="white", markeredgewidth=2, zorder=5)
+        right = r > 0.6
+        ax.annotate(label, (r, p), xytext=(-10 if right else 10, 12), textcoords="offset points",
+                    ha="right" if right else "left", fontsize=7.5, color=INK,
+                    bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": "none", "alpha": 0.85})
     chance = float(h.mean())
     ax.axhline(chance, color=MUTED, lw=1, ls=":", label=f"chance  {chance:.2f}")
     ax.axvline(recall_target, color=MUTED, lw=1, ls=(0, (1, 3)))
     ax.text(recall_target, 1.065, f"{recall_target:.0%} recall", ha="center", fontsize=8, color=MUTED)
-    ax.set_xlim(0, 1)
+    ax.set_xlim(0, 1.02)
     ax.set_ylim(0, 1.05)
-    ax.set_title(title, loc="left", fontsize=11, color=INK, pad=16)
     ax.set_xlabel("Hit recall (share of bumps and potholes caught)")
-    ax.set_ylabel("Precision (share of alerts that are real hits)")
     _style(ax)
-    ax.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
+    if legend:
+        ax.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1))
+
+
+def plot_pr_curves(curves, path, baseline=None, title="Hit vs normal: precision-recall (pooled out-of-fold)",
+                   recall_target=RECALL_TARGET, points=None):
+    """
+    curves: {name: (y_labels, score)}. The baseline (e.g. "B3 STDEV(Z)") is drawn dashed and gray.
+    Average precision in the legend; the dotted line is chance (share of hit windows).
+    """
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    _draw_pr(ax, curves, baseline, points, recall_target)
+    ax.set_title(title, loc="left", fontsize=11, color=INK, pad=16)
+    ax.set_ylabel("Precision (share of alerts that are real hits)")
+    return _save(fig, path)
+
+
+def plot_pr_panels(panels, path, baseline=None, title=None, recall_target=RECALL_TARGET):
+    """Side-by-side PR panels: {panel title: curves}. Each panel has its own legend (AP differs per panel)."""
+    fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 4.4), sharey=True)
+    for ax, (t, curves) in zip(np.atleast_1d(axes), panels.items()):
+        _draw_pr(ax, curves, baseline, None, recall_target, legend=False)
+        ax.legend(frameon=False, fontsize=8, loc="upper right")
+        ax.set_title(t, loc="left", fontsize=10, color=INK, pad=16)
+    np.atleast_1d(axes)[0].set_ylabel("Precision (share of alerts that are real hits)")
+    if title:
+        fig.suptitle(title, x=0.01, ha="left", fontsize=11, color=INK)
+    fig.tight_layout()
     return _save(fig, path)
 
 
