@@ -42,6 +42,8 @@ slowly ("slow = hit"). A model would have learned those shortcuts instead of the
 ### 2.1 Evaluation protocol
 - **Leave one fold out** over the 6 folds: train on 5, test on the 6th, rotate, then pool the out-of-fold
   predictions of all 2,821 real windows. Pooling is necessary: some folds contain one pothole or none.
+- **Folds are road sections.** Every crossing of the same bump or pothole (several passes over a route) falls in
+  the same fold, checked with the phone's GPS, so a physical bump in a test fold is never in training.
 - **Purging.** Windows overlap by 2 s, and folds 2-5 come from one recording, so training windows that overlap a
   test window in time are removed.
 - **Real test windows only.** Synthetic copies never reach a test set, and a copy is in the same fold as its parent.

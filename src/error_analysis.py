@@ -210,6 +210,11 @@ def feature_contrast(o):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    if not raw_available() and "Setup-1 hits: caught vs missed" in ((OUT / "summary.md").read_text()
+                                                                     if (OUT / "summary.md").exists() else ""):
+        print("data/raw/ not found (the raw recordings stay private: they contain GPS). Keeping the committed error "
+              "analysis, which was made with them.")
+        return
     df = load().set_index("row_id")
     o = pd.read_csv(OOF)
     o = o.join(df[KEY_FEATURES], on="row_id")

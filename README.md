@@ -8,8 +8,9 @@ EECE 490, Fall 2026–27, Path A. This repository holds the machine-learning wor
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest -q                                    # safety and metric tests
+python -m pytest -q                                    # safety, metric, model and report tests
 ```
+The results in `results/` were produced with Python 3.13 and scikit-learn 1.9.1 (exact versions in `requirements.txt`). The error analysis needs the raw phone recordings, which are not in the repository because they contain GPS traces; without them, `run_all` keeps the committed error analysis.
 
 ## Repository structure
 ```
@@ -66,5 +67,5 @@ Pooled over the 2,821 real windows (leave-one-fold-out, nested tuning, macro-F1)
 - On the car and phone it was trained with, machine learning beats the simple rule with about half its false alarms.
 - On an unseen car and phone every model finds almost nothing, while the rule still finds half the potholes; a label-free calibration does not fix this.
 - A random train/test split would have reported macro-F1 0.857 instead of 0.493 for the same model.
-- The final model is 989.7 KB and needs 0.0116 ms per window.
+- The final model is 989.7 KB and needs about 0.01 ms per window on a laptop (a new window arrives every 500 ms).
 
