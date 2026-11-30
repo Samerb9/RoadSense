@@ -36,7 +36,7 @@ python -m pytest -q ml/tests                       # includes the replay regress
 cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
 ```
 
-The full training and evaluation (all experiments, tables, figures) is `python run_all.py` in Samer's repository, which also holds the training data pipeline. `ml/data/Dataset.csv` is the feature table it produces: 4,857 rows, of which 4,751 are unique (106 exact duplicates are removed first, as in all the reported numbers). Samer's code is in `ml/src`.
+The full training and evaluation (all experiments, tables, figures) is `python ml/run_all.py` (about an hour; run it in a copy because it rewrites `ml/results`). It was run end to end on 30 November 2026 and reproduced the committed results, with small differences listed in `docs/evidence/full_rerun.md`. Samer's repository also holds the training data pipeline. `ml/data/Dataset.csv` is the feature table it produces: 4,857 rows, of which 4,751 are unique (106 exact duplicates are removed first, as in all the reported numbers). Samer's code is in `ml/src`.
 
 The phone app computes the same 16 features and the same probabilities in TypeScript, checked against the reference windows (`app/src/__tests__/roadsense.test.ts`, within 1e-6):
 
