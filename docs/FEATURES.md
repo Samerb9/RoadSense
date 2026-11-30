@@ -10,7 +10,7 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Sensor check:** live Hz, longest gap, gravity size and GPS, used before a drive.
 - **Map:** native tab bar and native Liquid Glass header buttons, a native Filters menu (type, source, 70% confidence), clustering, glass detail card with "False alarm" and "Fixed", ranked list over the map, locate button. Points come from your own labels, your detections and, when a server is set, merged potholes from it. There are no sample points.
 - **Motion:** shared motion values, native-driver press, sheet and fade animations, Reduce Motion respected.
-- **Brand:** road mark and icon generated from one mask (`app/scripts`), light blue accent.
+- **Brand:** amber pin with a pothole and signal arcs over a navy road (`app/scripts/icon-source/make-pin-icons.py` writes the icon, splash and in-app mark), light blue accent in the UI.
 
 - **Detection (threshold baseline):** live detection from the 50 Hz stream with 1 s windows every 0.5 s, 13 features per `docs/FEATURE_SPEC.md`, threshold or speed-adjusted threshold or mock detector, adjustable threshold, a forest evaluator for the exported model (stub until Samer's model exists), a local queue of detections, shown on the map as "Detected".
 - **Performance screen:** latency of features plus prediction over 2000 windows (mean, 95th percentile, max), and a 10 minute battery run reported as percent per hour. Results can be shared as text for the report.

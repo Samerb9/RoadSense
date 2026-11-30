@@ -6,7 +6,8 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 - The built-in RoadSense model is now the default detector, with the training signal rebuilt on the phone, rotation rate (`wx, wy, wz`) recorded in drives, and an automatic trip log with latency, Hz and battery. Made-up data removed from release builds: no sample points on the map, and the Mock detector is development only. Needs a new build (the gyroscope columns and trip log only exist in builds made after this).
 - Checked on an iPhone 15 Pro (dev build): the model ran at 50 Hz with GPS and no errors, 0.8 ms per window on the Performance screen. Not measured yet: a real drive, battery per hour, a second phone or car.
-- Device build 7 started with `eas build --profile device`. Build 6 was cancelled because it still had sample map points.
+- New app icon, splash and in-app mark: an amber pin with a pothole in it and signal arcs over a navy road, on dark navy. Sources and the generator are in `app/scripts/icon-source/` (`make-pin-icons.py`). Splash background is now navy.
+- Device build 7 started with `eas build --profile device`. Builds 6 and 7 were cancelled before finishing: 6 still had sample map points, and 7 was replaced to include the new logo.
 
 ## 2026-11-17
 
