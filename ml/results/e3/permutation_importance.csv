@@ -1,0 +1,9 @@
+group,mean,min,max
+vertical energy bands (v_e_*),0.0731,0.0391,0.1131
+"vertical size (v_std, v_max, v_min, v_absmax)",0.0603,0.0069,0.1162
+"horizontal (h_std, h_max)",0.0362,0.012,0.0556
+v_jerk_max,0.0267,0.0019,0.0876
+"rotation (gyro_std, gyro_max)",0.0188,0.0055,0.0357
+"shape (v_kurt, v_skew)",0.0106,-0.019,0.0261
+peak_gap_s,-0.0006,-0.0075,0.0023
+v_first_sign,-0.001,-0.0116,0.0053

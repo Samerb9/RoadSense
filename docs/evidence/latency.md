@@ -1,0 +1,31 @@
+# Evidence for the on-device figures
+
+How each phone figure in `docs/REPORT.md` was obtained. Written so a reviewer knows which are transcribed from the
+screen and which a command reproduces.
+
+## Latency on the phone
+
+- **What:** features plus prediction per window for the RoadSense detector, over 2,000 synthetic windows (125 samples each).
+- **Where read:** Performance screen, "Measure latency" (`app/src/app/performance.tsx`, `app/src/perf/benchmark.ts`).
+- **Device and build:** iPhone 15 Pro, iOS 27.0, the development client "RoadSense Dev", 30 November 2026.
+- **Values read from the screen:** mean 0.800 ms, 95th percentile 0.822 ms.
+- **How it was captured:** the values were read from the screen's text by an automated helper and written down. A screenshot was not saved at that time. **To add:** a screenshot of the same screen from the installed release build (build 8) once the phone is connected.
+
+## Latency on a development machine (reproducible)
+
+```bash
+cd app && npx jest src/__tests__/latency_bench
+```
+
+Prints the mean, 95th percentile and maximum over 2,000 windows on the machine that runs it. On the team's laptop it printed
+a mean of about 2.5 ms and a 95th percentile of about 3 ms. That is slower than the phone because the test runs under jest with a 1 ms timer resolution, so it overstates the cost. It is a check that the work per window is small next to the 500 ms between windows, not the phone's figure.
+
+## Sampling rate with recording and detection at once
+
+- **What:** the phone recorded a drive while the detector ran, for about 3 minutes, sitting still.
+- **Observed:** Hz 50 and gaps 0 on the drive's detail screen (duration 2:58). A second run with Auto armed: Hz 49.9, gaps 0 (duration 1:29).
+- **Where the data is:** each drive's `meta.json` on the phone (`measured_hz`, `n_gaps`). **To add:** export those two test drives with Share and add their `meta.json` here.
+
+## Not measured yet
+
+Battery per hour (the trip log writes it for Auto trips over 10 minutes), and any run while driving.

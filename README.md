@@ -124,10 +124,10 @@ Open RoadSense Dev on the phone (or scan the QR code with the camera). The phone
 
 Before the first real drive, open **Drives → Sensor check** with the phone in its mount. It should show **≥ 45 Hz**, a max gap under ~100 ms, |g| ≈ 9.8, and a GPS fix.
 
-Tests (pure logic only):
+Tests (pure logic only, for example the model and signal tests):
 
 ```bash
-cd app && npx jest src/__tests__/csv.test.ts
+cd app && npx jest src/__tests__/csv.test.ts src/__tests__/roadsense
 ```
 
 ## Recording flow

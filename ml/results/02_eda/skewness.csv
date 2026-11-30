@@ -1,0 +1,17 @@
+,skew,skew_after_log1p
+v_e_0_3,6.63,1.23
+v_e_10_25,5.33,-0.01
+v_e_3_10,4.79,0.76
+v_kurt,4.22,
+gyro_std,2.64,2.3
+h_max,2.39,0.69
+gyro_max,2.35,1.49
+h_std,2.33,1.37
+v_max,2.27,0.91
+v_jerk_max,2.26,-0.02
+v_absmax,1.96,0.77
+v_std,1.5,0.83
+peak_gap_s,0.75,
+v_skew,0.17,
+v_first_sign,0.08,
+v_min,-1.82,

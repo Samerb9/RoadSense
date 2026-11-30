@@ -2,7 +2,7 @@
 
 EECE 490, Fall 2026-27. Samer Bannout (data and ML) and Christopher Ferzli (app, API, dashboard).
 
-This report follows the order of the grading rubric. Each section says what we claim, where to check it (a file or a command), and what is still open. Nothing here is a number we did not measure or a source we did not read. Items marked **Pending the drive** are filled in after the test drive and are empty until then.
+This report follows the order of the grading rubric. Each section says what we claim, where to check it (a file or a command), and what is still open. Every number comes from a file or command named next to it, and every source was opened and read. A few figures were read off the phone's screen, and `docs/evidence/` says exactly how each was obtained. Items marked **Pending the drive** are filled in after the test drive and are empty until then.
 
 Start here: `README.md` (problem, reproduction commands, failure table), then `ml/results/SUMMARY.md` (the evaluation in one page).
 
@@ -39,7 +39,11 @@ The proposal's baseline is a threshold rule (flag a pothole when the vertical ac
 
 Result (`ml/results/e1/table.md`): the rule scores macro-F1 0.484 and finds 80 of 254 potholes; the final model scores 0.502 and finds 136 of 254. The model wins in 5 of 5 folds, but the overall difference is not statistically established (McNemar p = 0.67). We report that honestly and do not claim a clear win.
 
-Check it: `python ml/reproduce.py` reproduces the rule's numbers exactly and the model's within 0.011 (see the script header for why it is not identical).
+B1 is the rule named in the proposal, fixed before any results were seen (`ml/DECISIONS.md`); the other three variants were run as additional controls, not used to pick the baseline.
+
+Current practice is a different alternative: complaints and occasional surveys, which produce no measurement we can score. The threshold rule is the closest measurable stand-in, with the same inputs as the model (the same windows and the same 16 features available to it).
+
+Check it: `python ml/reproduce.py` reproduces the rule's numbers exactly (0.484, 80 of 254 potholes). It reproduces the model's macro-F1 within 0.011 but finds more potholes (156 of 254 against the published 136), because it fixes the regularisation that the published run tuned inside each fold. The headline figures in this report (0.502, 136 of 254, 54%) are the published ones from `run_all.py` in Samer's repository.
 
 ## 4. ML design decision
 
@@ -50,7 +54,7 @@ The final model is the simplest one that did as well as any: a regularised logis
 - Feature choices and scaling change little (all variants 0.486 to 0.519), so extra complexity there is not justified.
 - Random splits would have inflated the forest from 0.410 to 0.659, which is why every split is by recording.
 
-The decision: logistic regression, because more complex models did not beat it on held-out recordings and it fits on the phone in 2.5 KB at about 0.001 ms per window in Python.
+The decision: logistic regression. No more complex model was clearly better: its macro-F1 (0.502) is within noise of the SVM (0.491), naive Bayes (0.485) and the small network (0.500), and the bootstrap intervals of its differences from them all include zero (`ml/results/e7/table.md`; McNemar p-values on overlapping windows are too optimistic, as that file notes). The linear model is the smallest and easiest to explain: 2.5 KB, each class score a weighted sum of 16 features (`ml/models/coefficients.csv`). We do not claim it is the best model, only that nothing more complex justified its cost.
 
 ## 5. Data and test validity
 
@@ -58,6 +62,7 @@ The decision: logistic regression, because more complex models did not beat it o
 - **Split by the right unit:** leave-one-fold-out over 5 folds of whole recordings, so a test window never shares a road trip with a training window. Hyperparameters and thresholds are chosen on training folds only (nested), and the final model was trained on everything only after selection.
 - **Leakage checked directly:** the random-split comparison above is the direct check of the main leakage risk (neighbouring windows from the same trip). No GPS, speed or identifiers are used as features.
 - **Same inputs at the point of use:** the phone computes the same 16 features from its own sensors and was checked against the reference windows to 1e-6 (`app/src/__tests__/roadsense.test.ts`). It also rebuilds the training signal (100 Hz grid, pairs averaged to 50 Hz), which reproduces Samer's 186 predictions on his example recording to 1e-12 (`roadsense_signal.test.ts`).
+- **Unresolved count:** the model card counts 97 recordings, while the bootstrap in `e7` resamples 88 contiguous segments, and we find 94 breaks in the window sequence. We did not reconcile these; it does not change the fold-based results, and we are asking Samer which count is the unit.
 - **Limit:** the training data came from one data collection (one car and phone). **Pending the drive:** results on recordings made with the app on a different phone and day.
 
 ## 6. Measured user outcome
@@ -79,7 +84,8 @@ Report counts with the percentages. With only a few real events the margin is wi
 - **False alarms on strong normal-road jolts:** 74% of the strongest fifth of normal windows are flagged, many of which look like real unlabelled jolts (manholes, joints), because the data has no "other event" class. About 3.9 separate false alerts per minute of driving.
 - **Missed potholes:** weak jolts (median peak 2.06 m/s2 against 2.42 for potholes that were found).
 - **Consequence and human action:** a false alert wastes a crew visit. Detections are therefore a ranked list for a person to inspect, shown with a Review step, and never an automatic action.
-- **Not yet tested:** a mitigation on new cases (for example requiring two overlapping windows to agree). **Pending the drive.**
+- **Mitigation tested on held-out recordings** (`ml/mitigation.py`, `ml/results/e9_followup.md`): alert only when two overlapping windows both flag. It cut false alerts per minute for the model from 2.30 to 1.79 (about 22% fewer) but cut hit recall from 0.83 to 0.53 and window precision from 0.42 to 0.32, so we did not adopt it. The remaining failure is not fixed by filtering: false alerts per minute stay high either way.
+- **Two false-alert figures, and why:** the model card's 3.9 alerts per minute and the 2.30 above count differently (the model card merges overlapping windows into separate alerts by its own rule in Samer's evaluation code; `mitigation.py` counts runs of flagged windows, gaps up to 1.5 s merged, in which every window is labelled normal). The raw rate is 23.5 flagged normal windows per minute. The threshold rule is no better (22.4 flagged windows per minute), so false alarms are a property of the task and data, not a weakness the model adds.
 
 ## 8. Approved constraint
 
@@ -89,7 +95,8 @@ The constraint approved in the proposal: the model must run on the phone in real
 - **Size:** the model is 2.5 KB.
 - **Rate:** the phone sampled at a steady 50 Hz with no gaps while recording and detecting at the same time, tested for about 3 minutes.
 - **Battery per hour:** **Pending the drive.** The trip log writes it for Auto trips over 10 minutes while not charging: ___ % per hour (Record keeps the screen on, so use an Auto-only trip for the screen-off figure).
-- **Operating limit:** the app skips windows when the car is below 2 km/h, as in training. **Pending the drive:** how the result changes at different speeds.
+- **Operating limit:** the app skips windows when the car is below 2 km/h, as in training. Sensitivity to weaker or stronger jolts is simulated in section 9.
+- **Evidence:** the phone figures are written up in `docs/evidence/latency.md`, with a development-machine timing from `app/src/__tests__/latency_bench.test.ts` (about 2.5 ms mean under jest, which overstates the phone's cost).
 
 ## 9. Responsible ML
 
@@ -97,10 +104,11 @@ Four topics, each tied to the system:
 
 - **Privacy:** GPS reveals where people drive. Only the detection (id, drive, time, position, class, confidence) is sent, and the server refuses anything else; the check is `api/scripts/check_failures.py` (raw samples get a 422). Raw sensor traces stay on the phone, and sending is off by default.
 - **Human oversight and error consequences:** about 3.9 false alerts a minute, so a person confirms or rejects each one in Review, and the output is a ranked inspection list. It should not be used for driver warnings.
-- **Robustness and distribution shift:** only one car and phone are in the training data. Flipping the vertical signal changes probabilities by at most 0.09 over the reference windows, so the gravity-direction convention is not a risk. Mount, speed and suspension are not tested. **Pending:** any second phone or car, or a simulated change in signal scale (to be labelled as a simulation if done).
+- **Robustness and distribution shift:** only one car and phone are in the training data. Flipping the vertical signal changes probabilities by at most 0.09 over the reference windows, so the gravity-direction convention is not a risk. A simulated change in jolt strength (`ml/results/e9_followup.md`, a simulation and not a second phone or car): scaling the vertical signal by 0.7 to 1.3 moves the model's macro-F1 between 0.469 and 0.513 (0.513 unscaled) and its false alerts per minute between 1.74 and 3.01 (2.30 unscaled), and the model stays at or above the threshold rule at every scale tested. Hit recall moves most for the rule (0.34 at 0.7 to 0.93 at 1.3) and less for the model (0.62 to 0.93). Mount noise, other phones' sensors and other roads are untested.
+- **Fairness:** rougher roads produce more strong jolts and so more false alarms, so some neighbourhoods could be flooded with alerts or start being ignored (`ml/models/model_card.md`). The data has no "other event" class (manholes, joints), which makes this worse. Before any deployment the alert rate would have to be checked per area, and the ranked list uses several drives agreeing, not single detections.
 - **Safety:** the driver never touches the phone. Labels come from a passenger or are added afterwards.
 
-The most consequential risk is false alerts sending crews to empty places. The protection that works is the human review and the requirement that several drives agree before a place is listed. The remaining risk is a systematic bias when the road, car or phone differs from the training data.
+The most consequential risk is false alerts sending crews to empty places. We tested one protection on held-out data, filtering single-window blips, and it costs too much recall (section 7). The protections we keep are the human review of every alert and the requirement that several drives agree before a place is listed (verified in the API, `README.md` five-minute workflow). What remains is a systematic bias when the road, car or phone differs from the training data. The model card allows "possibly" warning drivers; this project does not: the app and the report limit use to a ranked inspection list.
 
 ## 10. Working application
 
@@ -116,7 +124,12 @@ Checked cases with expected and observed results are in the README table. Reprod
 
 Use it to build a ranked inspection list that a person checks, in places where several drives pass. Do not use it for driver warnings: about 3.9 false alerts a minute, and it finds about half of potholes. Keep the current method (complaints and surveys) as the source of truth. Withdraw the recommendation if confirmed precision on new roads falls below the 40% target.
 
-A traced decision: the first result was that logistic regression only barely beats the threshold rule overall. The follow-up was to check by fold and by pothole recall, which showed it wins every fold and finds more potholes, and a random-split check showed why the more complex models looked better than they are. That led us to keep the simplest model. **Pending the drive:** the same trace on our own recording.
+Two traced decisions:
+
+1. **Model choice.** First result: logistic regression only barely beats the threshold rule overall (p = 0.67). Follow-up: by fold and by pothole recall it wins all five folds and finds 136 against 80 potholes, and a random-split check showed why the complex models looked better than they are. Effect: we keep the simplest model and do not claim a clear overall win.
+2. **How to reduce false alerts.** First result: about 3.9 false alerts per minute. Candidate fix: alert only when two overlapping windows agree. Follow-up test on held-out recordings (`ml/results/e9_followup.md`): 22% fewer false alerts, but hit recall falls from 0.83 to 0.53. Effect on the recommendation: we do not filter single windows, and the recommendation depends on human review and on several drives agreeing before a place is listed, with the 40% top-20 target as the check.
+
+**Pending the drive:** the same trace on our own recording.
 
 ## 13. Independent reproduction
 
@@ -127,7 +140,9 @@ python ml/reproduce.py                 # threshold rule vs logistic regression, 
 cd app && npm install && npx jest src/__tests__/roadsense
 ```
 
-Inputs: `ml/data/Dataset.csv` and `ml/models/`. Settings are in `ml/models/feature_spec.json`. Full training (nested tuning, all 13 models) is `run_all.py` in Samer's repository.
+Inputs: `ml/data/Dataset.csv` and `ml/models/`. Settings are in `ml/models/feature_spec.json`. Full training (nested tuning, all 13 models) is `run_all.py` in Samer's repository; its result tables (`ml/results/e1` to `e9`, `01_data`, `02_eda`, `07_errors`) are included here so every figure cited in this report can be opened. `python ml/mitigation.py` regenerates `ml/results/e9_followup.md`.
+
+What a rerun recovers: the rule exactly, the model's macro-F1 within 0.011 and the 5-of-5 fold result. The exact published model figures need Samer's `run_all.py`.
 
 Contributions:
 

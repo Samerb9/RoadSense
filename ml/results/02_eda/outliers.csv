@@ -1,0 +1,5 @@
+,any |Z|>3,any IQR outlier
+normal,0.05,0.188
+speed_bump,0.326,0.722
+pothole,0.26,0.76
+all,0.087,0.268

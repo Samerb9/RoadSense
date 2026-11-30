@@ -1,0 +1,73 @@
+{
+ "mode_v_first_sign": {
+  "normal": -1,
+  "pothole": -1,
+  "speed_bump": -1
+ },
+ "correlated_pairs_ge_0.85": [
+  [
+   "h_std",
+   "h_max",
+   0.97
+  ],
+  [
+   "gyro_std",
+   "gyro_max",
+   0.967
+  ],
+  [
+   "v_max",
+   "v_absmax",
+   0.941
+  ],
+  [
+   "v_min",
+   "v_absmax",
+   -0.93
+  ],
+  [
+   "v_std",
+   "v_absmax",
+   0.912
+  ],
+  [
+   "v_std",
+   "v_max",
+   0.895
+  ],
+  [
+   "v_std",
+   "v_min",
+   -0.891
+  ],
+  [
+   "h_std",
+   "gyro_std",
+   0.867
+  ],
+  [
+   "v_absmax",
+   "v_jerk_max",
+   0.863
+  ]
+ ],
+ "pca_explained_variance": [
+  0.591,
+  0.078,
+  0.067,
+  0.06,
+  0.057,
+  0.05,
+  0.04,
+  0.021,
+  0.017,
+  0.007,
+  0.004,
+  0.003,
+  0.003,
+  0.001,
+  0.001,
+  0.001
+ ],
+ "pca_components_for_95pct": 8
+}
