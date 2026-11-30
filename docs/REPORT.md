@@ -25,14 +25,19 @@ Start here: `README.md` (problem, reproduction commands, failure table), then `m
 
 ## 2. Definition of success
 
-The tool is worth using if **both** hold on the drives we collect:
+**No outside source sets an acceptable precision for this task.** We searched for a published acceptance threshold for crowdsourced pothole detection and found none; the published work reports detector performance on its own data, with different definitions, not what a crew should require. For context only:
 
-1. **A crew inspecting the top 20 places on the merged list finds a real pothole or speed bump at 40% or more of them.** Break-even argument: a crew visit pays off when the share p of visits that find a real defect, times the value V of fixing one, exceeds the cost C of a visit, that is p > C / V. A 40% target assumes a found defect is worth at least 2.5 visits. We have no crew figures for C and V, so this is an assumption the crew should replace with their own numbers; the list is worth using when p exceeds their C / V.
-2. **The merged list is more precise than single-drive detections on the same drives.** Merging is the part of the system that justifies the server and the extra drives, so it has to earn its place: precision of the merged top 20 must exceed the precision of the model's detections from one drive alone, measured on the same data. In the simulation (`ml/results/e12_merge_simulation.md`, made-up roads) one drive alone is right about 40% of the time, so condition 1 alone would not show that merging helps.
+- A 2020 *Sensors* paper reports 88.5% precision and 75% recall for potholes with a random forest, on a phone placed loose on a back seat, in Hangzhou, at about 30 km/h. As we read its methods (we could read only part of the page), the figures come from repeated random splits of windows, which our own check shows inflates scores (random vs by-recording split, `ml/results/e5`). [Wu et al., Sensors 20(19), 5564, 2020](https://www.mdpi.com/1424-8220/20/19/5564)
+- The MIT Pothole Patrol project reports detecting 75% of surface conditions that a human observer called bad, with a false positive rate under 5%, in a taxi fleet in Boston, calibrated against human perception. The page does not define how either figure was counted, and it notes the false positives are often manholes, drains and tiled roads, the same cause we suspect in our false alarms. [Pothole Patrol project page, 2007](https://people.csail.mit.edu/hari/nmsweb/projects.ia/cartel/doku.php@id=p2_pothole_patrol.html)
 
-Both are the team's proposal. Precision matters more than recall here because sending a crew to an empty street costs more than missing one pothole.
+Because there is no external number, we do not invent one. The tool is worth using if, on the drives we collect:
 
-How it is measured after the drive: detections confirmed in the Review screen for single drives, and the share of merged places that hold a real defect when we check them. **Pending the drive:** ___ of ___ single-drive detections confirmed; ___ of the top ___ merged places real.
+1. **The merged list is clearly more precise than single-drive detections on the same drives**, by at least a factor of 1.5. Merging is the part of the system that justifies the server and the extra drives, so it has to earn its place. In the simulation (`ml/results/e12_merge_simulation.md`, made-up roads) one drive alone is right about 40% of the time and two merged drives between 48% and 89%, so a clear gain is the expected result and an absent one would count against the design.
+2. **The share of the top 20 merged places that hold a real defect is reported with counts and an interval**, and a crew can compare it with their own break-even: a visit pays off when the share p of visits that find a real defect, times the value V of fixing one, exceeds the cost C of a visit, that is p > C / V. We do not have crew figures for C and V, so we state the rule and do not set a threshold for them.
+
+Both are the team's proposal. Precision matters more than recall because sending a crew to an empty street costs more than missing one pothole.
+
+How it is measured after the drive: detections confirmed in the Review screen for single drives, and the share of merged places that hold a real defect when we check them. **Pending the drive:** ___ of ___ single-drive detections confirmed; ___ of the top ___ merged places real; ratio ___.
 
 ## 3. Current alternative
 
@@ -74,7 +79,7 @@ The decision: logistic regression. No more complex model was clearly better: its
 
 ## 6. Measured user outcome
 
-Offline, on held-out recordings (`ml/results/e1/table.md`, `e7`, `e11_proxy.md`): the model finds 136 of 254 potholes (recall 0.54, precision 0.22) and the threshold rule finds 80 (recall 0.31, precision 0.20); the 95% intervals for pothole recall in the published run (`ml/results/e1/M2/metrics.json`, `B1/metrics.json`) are 0.47 to 0.60 for the model (0.54) and 0.26 to 0.37 for the rule (0.31), which do not overlap. The faster fixed-regularisation rerun in `e11_proxy.md` has its own bootstrap intervals (model 0.61, 0.54 to 0.68; rule 0.31, 0.24 to 0.39), a slightly different model, so the two sets of figures are not interchangeable. A different measure, hit recall (pothole or bump, any single window) is 0.83 for the model in `e10_followup.md`; do not mix the two. Ranked-list proxy: in each held-out fold the 20 highest-scoring windows (kept 3 s apart) contain real hits 72 of 100 times for the model (95% interval 0.63 to 0.80) and 69 of 100 for the rule, above the 40% target but not separating the model from the rule, and taken from one recording set per fold, not from drives merged. The overall macro-F1 difference between model and rule is not statistically established (e7).
+Offline, on held-out recordings (`ml/results/e1/table.md`, `e7`, `e11_proxy.md`): the model finds 136 of 254 potholes (recall 0.54, precision 0.22) and the threshold rule finds 80 (recall 0.31, precision 0.20); the 95% intervals for pothole recall in the published run (`ml/results/e1/M2/metrics.json`, `B1/metrics.json`) are 0.47 to 0.60 for the model (0.54) and 0.26 to 0.37 for the rule (0.31), which do not overlap. The faster fixed-regularisation rerun in `e11_proxy.md` has its own bootstrap intervals (model 0.61, 0.54 to 0.68; rule 0.31, 0.24 to 0.39), a slightly different model, so the two sets of figures are not interchangeable. A different measure, hit recall (pothole or bump, any single window) is 0.83 for the model in `e10_followup.md`; do not mix the two. Ranked-list proxy: in each held-out fold the 20 highest-scoring windows (kept 3 s apart) contain real hits 72 of 100 times for the model (95% interval 0.63 to 0.80) and 69 of 100 for the rule, a high share but not separating the model from the rule, and taken from one recording set per fold, not from drives merged. The overall macro-F1 difference between model and rule is not statistically established (e7).
 
 Per fold (macro-F1, `ml/results/e1/table.md`):
 
@@ -145,12 +150,12 @@ Checked cases with expected and observed results are in the README table. Reprod
 
 ## 12. Recommendation
 
-Use it to build a ranked inspection list that a person checks, in places where several drives pass. Do not use it for driver warnings: about 3.9 false alerts a minute, and it finds about half of potholes. Keep the current method (complaints and surveys) as the source of truth. Withdraw the recommendation if confirmed precision on new roads falls below the 40% target.
+Use it to build a ranked inspection list that a person checks, in places where several drives pass. Do not use it for driver warnings: about 3.9 false alerts a minute, and it finds about half of potholes. Keep the current method (complaints and surveys) as the source of truth. Withdraw the recommendation if, on new roads, the merged list is not clearly more precise than single-drive detections, or if a crew's own break-even (section 2) says the confirmed share is too low to justify a visit.
 
 Two traced decisions:
 
 1. **Model choice.** First result: logistic regression only barely beats the threshold rule overall (p = 0.67). Follow-up: by fold and by pothole recall it wins all five folds and finds 136 against 80 potholes, and a random-split check showed why the complex models looked better than they are. Effect: we keep the simplest model and do not claim a clear overall win.
-2. **How to reduce false alerts.** First result: about 3.9 false alerts per minute. Candidate fix: alert only when two overlapping windows agree. Follow-up test on held-out recordings (`ml/results/e10_followup.md`): 22% fewer false alerts, but hit recall falls from 0.83 to 0.53. Effect on the recommendation: we do not filter single windows, and the recommendation depends on human review and on several drives agreeing before a place is listed, with the 40% top-20 target as the check.
+2. **How to reduce false alerts.** First result: about 3.9 false alerts per minute. Candidate fix: alert only when two overlapping windows agree. Follow-up test on held-out recordings (`ml/results/e10_followup.md`): 22% fewer false alerts, but hit recall falls from 0.83 to 0.53. Effect on the recommendation: we do not filter single windows, and the recommendation depends on human review and on several drives agreeing before a place is listed, with merged-versus-single-drive precision as the check.
 
 **Pending the drive:** the same trace on our own recording.
 
@@ -178,5 +183,5 @@ Contributions:
 
 These need an answer from Samer, not more code (the recording count was checked from the data, see section 5):
 
-- **Success condition:** is a share of at least 40% of the top 20 places, justified by the break-even argument in section 2, the target you want to defend?
+- **Success condition:** do you agree with the relative condition in section 2 (merged precision at least 1.5 times single-drive precision, with the top-20 share reported and compared with a crew's own break-even), given that no published threshold exists?
 - **Label refinement:** are the raw observer presses available, so the effect of refining labels to individual jolts can be measured?
