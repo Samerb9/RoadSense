@@ -1,0 +1,55 @@
+{
+ "model": "M2 Logistic regression",
+ "params": {
+  "C": 0.01,
+  "l1_ratio": 0
+ },
+ "inner_macro_f1_all_folds": 0.513,
+ "features_in_order": [
+  "v_std",
+  "v_max",
+  "v_min",
+  "v_absmax",
+  "v_kurt",
+  "v_skew",
+  "v_jerk_max",
+  "v_first_sign",
+  "v_e_0_3",
+  "v_e_3_10",
+  "v_e_10_25",
+  "peak_gap_s",
+  "h_std",
+  "h_max",
+  "gyro_std",
+  "gyro_max"
+ ],
+ "log1p_features": [
+  "v_std",
+  "v_max",
+  "v_absmax",
+  "v_jerk_max",
+  "v_e_0_3",
+  "v_e_3_10",
+  "v_e_10_25",
+  "h_std",
+  "h_max",
+  "gyro_std",
+  "gyro_max"
+ ],
+ "then": "StandardScaler (fitted, inside the joblib pipeline)",
+ "classes": [
+  "normal",
+  "pothole",
+  "speed_bump"
+ ],
+ "hit_score": "p(pothole) + p(speed_bump)",
+ "threshold_80pct_hit_recall": 0.6576604264115782,
+ "window": "2.5 s at 50 Hz (125 samples), new window every 0.5 s",
+ "seed": 490,
+ "versions": {
+  "python": "3.13.18",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5"
+ }
+}

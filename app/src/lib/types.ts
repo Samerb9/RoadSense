@@ -12,6 +12,10 @@ export type Sample = {
   gx: number;
   gy: number;
   gz: number;
+  /** Rotation rate, rad/s (DeviceMotion alpha, beta, gamma). Absent in drives recorded before this was added. */
+  wx?: number | null;
+  wy?: number | null;
+  wz?: number | null;
 };
 
 export type GpsFix = {

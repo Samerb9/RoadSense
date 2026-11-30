@@ -1,6 +1,6 @@
 import { LABEL_CLASSES, type LabelClass, type LabelEvent, type Row } from '@/lib/types';
 
-export const DATA_HEADER = 't_ms,ax,ay,az,gx,gy,gz,lat,lon,speed_mps,gps_acc_m,label';
+export const DATA_HEADER = 't_ms,ax,ay,az,gx,gy,gz,lat,lon,speed_mps,gps_acc_m,label,wx,wy,wz';
 export const LABELS_HEADER = 't_ms,label,lat,lon';
 
 const num = (v: number | null, digits: number) => (v == null || !Number.isFinite(v) ? '' : v.toFixed(digits));
@@ -19,6 +19,9 @@ export function rowToCsv(r: Row): string {
     num(r.speed_mps, 2),
     num(r.gps_acc_m, 1),
     r.label,
+    num(r.wx ?? null, 5),
+    num(r.wy ?? null, 5),
+    num(r.wz ?? null, 5),
   ].join(',');
 }
 
@@ -51,7 +54,8 @@ export function parseDataCsv(text: string): Row[] {
   const n = (s: string) => (s === '' ? null : Number(s));
   for (let i = 1; i < lines.length; i++) {
     const c = lines[i].split(',');
-    if (c.length !== 12 || c[0] === '') continue;
+    // 12 columns before rotation rate was recorded, 15 after.
+    if ((c.length !== 12 && c.length !== 15) || c[0] === '') continue;
     const t = Number(c[0]);
     if (!Number.isFinite(t)) continue;
     rows.push({
@@ -67,6 +71,7 @@ export function parseDataCsv(text: string): Row[] {
       speed_mps: n(c[9]),
       gps_acc_m: n(c[10]),
       label: (c[11] as LabelClass) || '',
+      ...(c.length === 15 ? { wx: n(c[12]), wy: n(c[13]), wz: n(c[14]) } : {}),
     });
   }
   return rows;

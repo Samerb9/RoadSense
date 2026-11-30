@@ -6,7 +6,9 @@ import { RateMeter, SensorClock } from '@/recording/align';
 import { watchGps } from '@/sensors/location';
 import { subscribeMotion, toSample } from '@/sensors/motion';
 import { newDriveId } from '@/storage/drives';
-import { computeFeatures, FEATURE_INDEX } from './features';
+import * as Application from 'expo-application';
+import { appendTrip, batteryNow, drainPerHourOrNull, MIN_LOGGED_MS } from '@/perf/triplog';
+import { computeFeatures } from './features';
 import { passesSpeedGate } from './gate';
 import { verticalOne } from './vertical';
 import { WaveBuffer } from './wave';
@@ -14,6 +16,8 @@ import { addDetection } from './queue';
 import { summarize } from './stats';
 import type { Detection, Detector, WindowSample } from './types';
 import { SlidingWindow } from './windowing';
+import { STRIDE, WINDOW_SIZE } from './types';
+import { Resampler } from './roadsense/resample';
 
 /** Two windows overlap by half, so one pothole shows up twice. Skip repeats inside this time. */
 const COOLDOWN_MS = 1500;
@@ -53,6 +57,19 @@ export type StartOptions = {
   onClip?: (clip: Clip<Row, ClipMark>) => void;
 };
 
+/** Mean of the known speeds in a window, or null when none is known. */
+function meanSpeed(w: WindowSample[]): number | null {
+  let sum = 0;
+  let n = 0;
+  for (const s of w) {
+    if (s.speed_mps != null && !Number.isNaN(s.speed_mps)) {
+      sum += s.speed_mps;
+      n++;
+    }
+  }
+  return n ? sum / n : null;
+}
+
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /**
@@ -61,7 +78,8 @@ const now = () => (typeof performance !== 'undefined' ? performance.now() : Date
  */
 class DetectionRunner {
   private detector: Detector | null = null;
-  private window = new SlidingWindow();
+  private window = new SlidingWindow(WINDOW_SIZE, STRIDE);
+  private resampler = new Resampler();
   private clock = new SensorClock();
   private rate = new RateMeter(5000);
   private motionSub: EventSubscription | null = null;
@@ -80,12 +98,16 @@ class DetectionRunner {
   private onDetect: ((d: Detection) => void) | null = null;
   private opts: StartOptions = {};
   private clips: ClipRecorder<Row, ClipMark> | null = null;
+  private batteryStart: { pct: number; charging: boolean } | null = null;
   running = false;
   /** The last few seconds of shaking, for the live line. */
   readonly wave = new WaveBuffer();
 
   setDetector(d: Detector) {
     this.detector = d;
+    // A detector with its own window length needs a fresh window.
+    this.window = new SlidingWindow(d.windowSize ?? WINDOW_SIZE, STRIDE);
+    this.resampler.reset();
   }
 
   /** Position and speed from outside, used with `gpsFeed`. */
@@ -95,11 +117,10 @@ class DetectionRunner {
 
   async start(detector: Detector, onDetect?: (d: Detection) => void, opts: StartOptions = {}) {
     if (this.running) return;
-    this.detector = detector;
+    this.setDetector(detector);
     this.onDetect = onDetect ?? null;
     this.opts = opts;
     this.clips = opts.onClip ? new ClipRecorder<Row, ClipMark>({ onClip: opts.onClip }) : null;
-    this.window.reset();
     this.wave.clear();
     this.clock = new SensorClock();
     this.rate = new RateMeter(5000);
@@ -113,6 +134,8 @@ class DetectionRunner {
     this.skippedNoGps = 0;
     this.last = null;
     this.running = true;
+    this.batteryStart = null;
+    batteryNow().then((b) => (this.batteryStart = this.running ? b : this.batteryStart)).catch(() => undefined);
 
     this.motionSub = subscribeMotion((m) => {
       const s = toSample(m, this.clock, Date.now());
@@ -120,10 +143,20 @@ class DetectionRunner {
       this.rate.tick(s.t_ms);
       this.wave.push(verticalOne(s));
       const fresh = this.fix && s.t_ms - this.fix.t_ms <= MAX_SPEED_AGE_MS;
-      const ws: WindowSample = { ...s, speed_mps: fresh ? (this.fix?.speed_mps ?? null) : null };
+      const gyro = s.wx != null && s.wy != null && s.wz != null ? Math.hypot(s.wx, s.wy, s.wz) : null;
+      const ws: WindowSample = { ...s, speed_mps: fresh ? (this.fix?.speed_mps ?? null) : null, gyro_rads: gyro };
       if (this.clips) {
         const f = fresh ? this.fix : null;
         this.clips.push({ ...s, lat: f?.lat ?? null, lon: f?.lon ?? null, speed_mps: f?.speed_mps ?? null, gps_acc_m: f?.acc_m ?? null, label: '' });
+      }
+      if (this.detector?.resample) {
+        const r = this.resampler.push(ws);
+        if (r.restarted) this.window.reset();
+        for (const o of r.out) {
+          const w = this.window.push(o);
+          if (w) this.process(w);
+        }
+        return;
       }
       const w = this.window.push(ws);
       if (w) this.process(w);
@@ -137,7 +170,7 @@ class DetectionRunner {
     const detector = this.detector;
     if (!detector) return;
     const t0 = now();
-    const features = computeFeatures(w);
+    const features = detector.features ? detector.features(w) : computeFeatures(w);
     const out = detector.predict(w, features);
     const ms = now() - t0;
     this.latencies.push(ms);
@@ -145,7 +178,9 @@ class DetectionRunner {
     this.windows++;
 
     if (out.class === 'normal' || out.class === 'other') return;
-    if (!passesSpeedGate(features[FEATURE_INDEX.mean_speed], this.opts.speedGateMps)) return;
+    const speed = meanSpeed(w);
+    if (!passesSpeedGate(speed ?? 0, this.opts.speedGateMps)) return;
+    if (detector.minSpeedMps != null && speed != null && speed < detector.minSpeedMps) return;
     const t = w[w.length - 1].t_ms;
     if (t - this.lastDetectionAt < COOLDOWN_MS) return;
     const fix = this.fix;
@@ -186,7 +221,44 @@ class DetectionRunner {
     this.clips?.flush();
     this.clips = null;
     this.running = false;
+    this.logTrip();
     this.emit();
+  }
+
+  /** Writes one line to the trip log when a run ends, so a test drive documents itself. */
+  private logTrip() {
+    const ms = Date.now() - this.startedAt;
+    if (ms < MIN_LOGGED_MS || !this.detector || this.detector.id === 'mock') return;
+    const s = this.stats();
+    const l = summarize(this.latencies);
+    const start = this.batteryStart;
+    const entry = {
+      started_at: new Date(this.startedAt).toISOString(),
+      ended_at: new Date().toISOString(),
+      source: this.opts.source ?? 'manual',
+      detector: this.detector.id,
+      minutes: Math.round(ms / 600) / 100,
+      hz: Math.round(this.rate.hz() * 10) / 10,
+      windows: s.windows,
+      detections: s.detections,
+      skipped_no_gps: s.skippedNoGps,
+      latency_mean_ms: Math.round(l.mean * 1000) / 1000,
+      latency_p95_ms: Math.round(l.p95 * 1000) / 1000,
+      latency_max_ms: Math.round(l.max * 1000) / 1000,
+      app_version: Application.nativeApplicationVersion ?? 'dev',
+    } as const;
+    batteryNow()
+      .then((end) => {
+        const charging = !!(start?.charging || end?.charging);
+        return appendTrip({
+          ...entry,
+          battery_start_pct: start?.pct ?? null,
+          battery_end_pct: end?.pct ?? null,
+          battery_per_hour: drainPerHourOrNull(start?.pct ?? null, end?.pct ?? null, ms, charging),
+          charging,
+        });
+      })
+      .catch((e) => console.warn('trip log failed', e));
   }
 
   /** Latency of the last windows, for the Performance screen. */

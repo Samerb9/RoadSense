@@ -15,6 +15,11 @@ export type WindowSample = {
   gy: number;
   gz: number;
   speed_mps: number | null;
+  /** Rotation rate magnitude in rad/s, for detectors that use the gyroscope. */
+  gyro_rads?: number | null;
+  /** Vertical and horizontal acceleration already worked out (set by the resampler, which averages them like training). */
+  vert?: number;
+  horiz?: number;
 };
 
 /** Feature vector, in FEATURE_NAMES order. */
@@ -25,6 +30,14 @@ export type DetectorOutput = { class: LabelClass | 'normal'; confidence: number 
 export interface Detector {
   id: string;
   name: string;
+  /** Samples per window when the detector was trained on something other than the default 50. */
+  windowSize?: number;
+  /** Own feature extraction, when the detector does not use the 13 shared features. */
+  features?(window: WindowSample[]): Features;
+  /** Rebuild the training signal (100 Hz grid, pairs averaged to 50 Hz) before windowing. */
+  resample?: boolean;
+  /** Skip windows known to be slower than this (m/s): the detector was trained without them. */
+  minSpeedMps?: number;
   predict(window: WindowSample[], features: Features): DetectorOutput;
 }
 

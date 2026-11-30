@@ -80,3 +80,15 @@ Drives made by Auto mode (`meta.json` has `"auto": true`, and the folder starts 
 ## Baseline
 
 The threshold baseline flags a window when `abs_max` passes `k` (default 3.0 m/s²). The speed-adjusted version uses `k · clamp(mean_speed / 8.33, 0.5, 2)`, and the plain `k` when no speed is available. Tune `k` on training drives only.
+
+## RoadSense model (built-in detector)
+
+Samer's final model (`ml/`, from github.com/Samerb9/RoadSense) is the default detector `roadsense`. It does **not** use the 13 features above: it has its own geometry and features, computed by `app/src/detection/roadsense/features.ts` and checked against `ml/inference/examples/windows_50hz.json` by `roadsense.test.ts` (within 1e-6).
+
+- Window 125 samples (2.5 s) at 50 Hz, new window every 25 samples. The first detection comes 2.5 s after start.
+- 16 features per window from vertical acceleration, horizontal acceleration and gyro magnitude. Vertical is user acceleration along gravity, which is the same `v` as above. Gyro magnitude comes from DeviceMotion `rotationRate` converted from deg/s to rad/s (`WindowSample.gyro_rads`). It is not stored in `data.csv`.
+- Multinomial logistic regression (log1p, standardise, softmax) over `normal`, `pothole`, `speed_bump`. Weights in `app/src/detection/roadsense/model.json`.
+- Windows with a known mean speed under 2 km/h are skipped, as in training.
+- Known differences from training: the training pipeline resampled to 100 Hz and averaged pairs, the app uses DeviceMotion's native 50 Hz samples. The feature code matches exactly, but accuracy on the phone is not yet measured. Samer's evaluation: finds about half of pothole windows, about 4 false alerts per minute, so treat detections as candidates for review.
+- Auto mode uses this model unless an imported forest exists or a threshold detector is chosen.
+- Signal matching: for this detector the runner resamples like training (`roadsense/resample.ts`): samples go onto a steady grid with linear interpolation and each pair 10 ms apart is averaged to 50 Hz, with vertical and horizontal worked out before averaging. Fed Samer's original 100 Hz example recording it reproduces his 186 predictions to 1e-12. Fed that recording thinned to 50 Hz with timing jitter (a stand-in for the phone), the mean error in p(pothole)+p(speed bump) falls from 0.115 to 0.081 compared with using the raw samples. The remaining gap is information the phone never delivers; the real figure needs a drive recorded at 100 Hz and at 50 Hz side by side.

@@ -17,6 +17,8 @@ export function toSample(m: DeviceMotionMeasurement, clock: SensorClock, nowMs: 
   const g = m.accelerationIncludingGravity;
   if (!g) return null;
   const u = m.acceleration ?? { x: 0, y: 0, z: 0 };
+  const rr = m.rotationRate;
+  const rad = Math.PI / 180; // DeviceMotion reports degrees per second
   return {
     t_ms: clock.toWallMs(g.timestamp, nowMs),
     ax: g.x,
@@ -25,6 +27,9 @@ export function toSample(m: DeviceMotionMeasurement, clock: SensorClock, nowMs: 
     gx: g.x - u.x,
     gy: g.y - u.y,
     gz: g.z - u.z,
+    wx: rr ? rr.alpha * rad : null,
+    wy: rr ? rr.beta * rad : null,
+    wz: rr ? rr.gamma * rad : null,
   };
 }
 

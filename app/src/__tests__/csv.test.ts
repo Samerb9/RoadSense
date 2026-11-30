@@ -28,12 +28,28 @@ describe('data csv', () => {
     expect(b.lat).toBeNull();
     expect(b.label).toBe('');
   });
-  it('has 12 columns matching the header', () => {
+  it('has 15 columns matching the header', () => {
     expect(rowsToCsv([row]).trim().split(',')).toHaveLength(DATA_HEADER.split(',').length);
   });
   it('skips a torn last line after a crash', () => {
     const text = DATA_HEADER + '\n' + rowsToCsv([row]) + '1731830400143,0.1,0.2';
     expect(parseDataCsv(text)).toHaveLength(1);
+  });
+});
+
+describe('rotation rate columns', () => {
+  it('round-trips wx, wy, wz', () => {
+    const [a] = parseDataCsv(DATA_HEADER + '\n' + rowsToCsv([{ ...row, wx: 0.01234, wy: -0.5, wz: 2 }]));
+    expect(a.wx).toBeCloseTo(0.01234, 5);
+    expect(a.wy).toBeCloseTo(-0.5, 5);
+    expect(a.wz).toBeCloseTo(2, 5);
+  });
+  it('still reads drives recorded before rotation rate existed (12 columns)', () => {
+    const old = '1731830400123,0.1235,-0.5,9.81,0,0,9.8,33.8999123,35.4781456,12.35,4.6,pothole\n';
+    const [a] = parseDataCsv('header\n' + old);
+    expect(a.ax).toBeCloseTo(0.1235, 4);
+    expect(a.label).toBe('pothole');
+    expect(a.wx).toBeUndefined();
   });
 });
 

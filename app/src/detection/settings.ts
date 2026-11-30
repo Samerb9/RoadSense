@@ -2,23 +2,25 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { createForestDetector } from './detectors/forest';
 import { createMockDetector } from './detectors/mock';
+import { createRoadsenseDetector } from './roadsense/detector';
 import { getModel } from './model';
 import { createThresholdDetector, DEFAULT_THRESHOLD } from './detectors/threshold';
 import type { Detector } from './types';
 
-export type DetectorId = 'threshold' | 'threshold-speed' | 'model' | 'mock';
+export type DetectorId = 'roadsense' | 'threshold' | 'threshold-speed' | 'model' | 'mock';
 export type DetectorSettings = { id: DetectorId; k: number };
 
 const KEY = 'roadsense.detector.v1';
-export const DEFAULT_SETTINGS: DetectorSettings = { id: 'threshold', k: DEFAULT_THRESHOLD };
+export const DEFAULT_SETTINGS: DetectorSettings = { id: 'roadsense', k: DEFAULT_THRESHOLD };
 
 const BASE_CHOICES: { id: DetectorId; title: string }[] = [
+  { id: 'roadsense', title: 'RoadSense model' },
   { id: 'threshold', title: 'Threshold' },
   { id: 'threshold-speed', title: 'Speed adjusted' },
   { id: 'mock', title: 'Mock' },
 ];
 
-/** The detectors to offer. "Model" appears only once a model has been imported. */
+/** The detectors to offer. The built-in RoadSense model is always there; "Model" (a random forest) appears once one has been imported. */
 export const detectorChoices = (): { id: DetectorId; title: string }[] =>
   getModel() ? [{ id: 'model', title: 'Model' }, ...BASE_CHOICES] : BASE_CHOICES;
 
@@ -33,19 +35,21 @@ export const presetOf = (k: number) => SENSITIVITY.find((p) => p.k === k)?.id ??
 
 export function buildDetector(s: DetectorSettings): Detector {
   if (s.id === 'mock') return createMockDetector();
+  if (s.id === 'roadsense') return createRoadsenseDetector();
   const model = getModel();
   if (s.id === 'model' && model) return createForestDetector(model.model);
   return createThresholdDetector({ k: s.k, speedAdjusted: s.id === 'threshold-speed' });
 }
 
 /**
- * The detector Auto mode uses: the imported model when there is one, otherwise the threshold
- * detector scaled by speed at the chosen sensitivity. Never the Mock.
+ * The detector Auto mode uses: an imported forest when there is one, the threshold detector when the
+ * user picked a threshold one, otherwise the built-in RoadSense model. Never the Mock.
  */
 export function autoDetector(s: DetectorSettings): Detector {
   const model = getModel();
   if (model) return createForestDetector(model.model);
-  return createThresholdDetector({ k: s.k, speedAdjusted: true });
+  if (s.id === 'threshold' || s.id === 'threshold-speed') return createThresholdDetector({ k: s.k, speedAdjusted: true });
+  return createRoadsenseDetector();
 }
 
 /** Measurements are for a real detector, so Mock falls back to the plain threshold. */

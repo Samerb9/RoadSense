@@ -16,6 +16,7 @@ import { detection } from '@/detection/runner';
 import { buildDetector, loadDetectorSettings, measuredSettings } from '@/detection/settings';
 import { benchmarkLatency, drainPerHour } from '@/perf/benchmark';
 import { loadResults, resultsText, saveResults, type PerfResults } from '@/perf/results';
+import { clearTrips, loadTrips, tripsToCsv, type TripLogEntry } from '@/perf/triplog';
 import { ensureLocationPermission } from '@/sensors/location';
 import { ensureMotionPermission } from '@/sensors/motion';
 
@@ -28,10 +29,12 @@ export default function PerformanceScreen() {
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState<{ startedAt: number; startPct: number; elapsed: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [trips, setTrips] = useState<TripLogEntry[]>([]);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const resultsRef = useRef(results);
 
   useEffect(() => {
+    loadTrips().then(setTrips);
     loadResults().then((r) => {
       setResults(r);
       resultsRef.current = r;
@@ -111,6 +114,8 @@ export default function PerformanceScreen() {
     setRun(null);
   };
 
+  const shareTrips = () => Share.share({ message: tripsToCsv(trips) });
+  const wipeTrips = () => clearTrips().then(() => setTrips([]));
   const share = () => Share.share({ message: resultsText(results, Device.modelName ?? 'this phone') });
   const l = results.latency;
   const b = results.battery;
@@ -161,6 +166,26 @@ export default function PerformanceScreen() {
           {error}
         </Text>
       ) : null}
+
+      <View style={{ gap: 8 }}>
+        <SectionLabel>Trip log</SectionLabel>
+        <Card style={{ paddingVertical: 0 }}>
+          <SettingsRow title="Logged runs" value={String(trips.length)} />
+          {trips.slice(-3).reverse().map((t) => (
+            <SettingsRow
+              key={t.started_at}
+              divider
+              title={`${t.source === 'auto' ? 'Auto' : 'Detect'}, ${t.minutes.toFixed(0)} min`}
+              value={`${t.detections} found${t.battery_per_hour != null ? `, ${t.battery_per_hour}%/h` : ''}`}
+            />
+          ))}
+        </Card>
+        <Text variant="caption" tone="muted">
+          Every Auto trip and Detect run over a minute adds a line here by itself: detector, time, windows, detections, latency, Hz and battery. Battery per hour appears for runs over 10 minutes while not charging.
+        </Text>
+        <Button title="Share trip log (CSV)" kind="secondary" onPress={shareTrips} disabled={!trips.length} />
+        {trips.length ? <Button title="Clear trip log" kind="secondary" onPress={wipeTrips} /> : null}
+      </View>
 
       <Button title="Share results" kind="secondary" onPress={share} disabled={!l && !b} />
     </ScrollView>

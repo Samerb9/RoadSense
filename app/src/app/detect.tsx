@@ -1,20 +1,20 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useKeepAwake } from 'expo-keep-awake';
-import { useEffect, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useKeepAwake } from "expo-keep-awake";
+import { useEffect, useRef, useState } from "react";
+import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useServerStatus } from '@/api/status';
-import { uploadPending } from '@/api/upload';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { LiveWave } from '@/components/LiveWave';
-import { PressableScale } from '@/components/PressableScale';
-import { ServerNotice } from '@/components/ServerNotice';
-import { SettingsRow } from '@/components/SettingsRow';
-import { fmtDuration, Stat } from '@/components/Stat';
-import { Text } from '@/components/Text';
-import { detection, type DetectionStats } from '@/detection/runner';
+import { useServerStatus } from "@/api/status";
+import { uploadPending } from "@/api/upload";
+import { Button } from "@/components/Button";
+import { Card } from "@/components/Card";
+import { LiveWave } from "@/components/LiveWave";
+import { PressableScale } from "@/components/PressableScale";
+import { ServerNotice } from "@/components/ServerNotice";
+import { SettingsRow } from "@/components/SettingsRow";
+import { fmtDuration, Stat } from "@/components/Stat";
+import { Text } from "@/components/Text";
+import { detection, type DetectionStats } from "@/detection/runner";
 import {
   buildDetector,
   DEFAULT_SETTINGS,
@@ -24,12 +24,12 @@ import {
   saveDetectorSettings,
   SENSITIVITY,
   type DetectorSettings,
-} from '@/detection/settings';
-import { CLASS_INFO } from '@/labeling/classes';
-import * as Haptics from '@/haptics';
-import { ensureLocationPermission } from '@/sensors/location';
-import { ensureMotionPermission } from '@/sensors/motion';
-import { MIN_TOUCH, radii, useTheme } from '@/theme';
+} from "@/detection/settings";
+import { CLASS_INFO } from "@/labeling/classes";
+import * as Haptics from "@/haptics";
+import { ensureLocationPermission } from "@/sensors/location";
+import { ensureMotionPermission } from "@/sensors/motion";
+import { MIN_TOUCH, radii, useTheme } from "@/theme";
 
 const K_MIN = 1;
 const K_MAX = 10;
@@ -37,9 +37,25 @@ const K_MAX = 10;
 /** Signal-bar icon: more bars means more sensitive. */
 function Bars({ count, color }: { count: number; color: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 22 }}>
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "flex-end",
+        gap: 3,
+        height: 22,
+      }}
+    >
       {[1, 2, 3].map((i) => (
-        <View key={i} style={{ width: 6, height: 6 + i * 5, borderRadius: 2, backgroundColor: color, opacity: i <= count ? 1 : 0.28 }} />
+        <View
+          key={i}
+          style={{
+            width: 6,
+            height: 6 + i * 5,
+            borderRadius: 2,
+            backgroundColor: color,
+            opacity: i <= count ? 1 : 0.28,
+          }}
+        />
       ))}
     </View>
   );
@@ -79,14 +95,16 @@ export default function DetectScreen() {
     const okGps = await ensureLocationPermission();
     if (!okMotion || !okGps) {
       setNeedsSettings(true);
-      setError(!okMotion ? 'Motion access is off.' : 'Location access is off.');
+      setError(!okMotion ? "Motion access is off." : "Location access is off.");
       return;
     }
     setNeedsSettings(false);
     try {
-      await detection.start(buildDetector(settings), () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning));
+      await detection.start(buildDetector(settings), () =>
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning),
+      );
     } catch {
-      setError('Couldn’t start. Try again.');
+      setError("Couldn’t start. Try again.");
     }
   };
 
@@ -98,24 +116,52 @@ export default function DetectScreen() {
   };
 
   const last = stats.lastDetection;
-  const usesThreshold = settings.id !== 'mock';
+  const usesThreshold =
+    settings.id === "threshold" || settings.id === "threshold-speed";
+  // The learned models decide for themselves, so the jolt-size tiles only apply to the threshold detectors.
+  const showSensitivity = usesThreshold || settings.id === "mock";
   const preset = presetOf(settings.k);
 
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 24, gap: 16 }}>
-      <Card style={{ alignItems: 'center', gap: 4, paddingTop: 24, paddingBottom: 12 }}>
-        <Text variant="title" tabular style={{ fontSize: 64, lineHeight: 70 }} accessibilityLiveRegion="polite">
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{
+        padding: 16,
+        paddingBottom: insets.bottom + 24,
+        gap: 16,
+      }}
+    >
+      <Card
+        style={{
+          alignItems: "center",
+          gap: 4,
+          paddingTop: 24,
+          paddingBottom: 12,
+        }}
+      >
+        <Text
+          variant="title"
+          tabular
+          style={{ fontSize: 64, lineHeight: 70 }}
+          accessibilityLiveRegion="polite"
+        >
           {stats.detections}
         </Text>
         <View style={styles.lastRow} accessibilityLiveRegion="polite">
           {last ? (
             <>
-              <Ionicons name={CLASS_INFO[last.class].icon} size={20} color={colors.accentText} />
-              <Text variant="caption">{Math.round(last.confidence * 100)}%</Text>
+              <Ionicons
+                name={CLASS_INFO[last.class].icon}
+                size={20}
+                color={colors.accentText}
+              />
+              <Text variant="caption">
+                {Math.round(last.confidence * 100)}%
+              </Text>
             </>
           ) : null}
         </View>
-        <View style={{ alignSelf: 'stretch', marginTop: 8 }}>
+        <View style={{ alignSelf: "stretch", marginTop: 8 }}>
           <LiveWave source={() => detection.wave.values()} height={64} />
         </View>
       </Card>
@@ -123,38 +169,66 @@ export default function DetectScreen() {
       {stats.running ? (
         <Card style={styles.stats}>
           <Stat label="time" value={fmtDuration(stats.elapsedMs)} />
-          <Stat label="Hz" value={stats.hz.toFixed(0)} tone={stats.hz >= 45 ? 'accent' : 'danger'} />
-          <Stat label="GPS ±m" value={stats.gpsAccM != null ? stats.gpsAccM.toFixed(0) : '–'} tone={stats.gpsAccM == null ? 'danger' : undefined} />
+          <Stat
+            label="Hz"
+            value={stats.hz.toFixed(0)}
+            tone={stats.hz >= 45 ? "accent" : "danger"}
+          />
+          <Stat
+            label="GPS ±m"
+            value={stats.gpsAccM != null ? stats.gpsAccM.toFixed(0) : "–"}
+            tone={stats.gpsAccM == null ? "danger" : undefined}
+          />
         </Card>
       ) : null}
 
-      <View style={styles.tiles}>
-        {SENSITIVITY.map((p) => {
-          const on = preset === p.id;
-          return (
-            <PressableScale
-              key={p.id}
-              scaleTo={0.96}
-              accessibilityRole="radio"
-              accessibilityLabel={`${p.title} sensitivity`}
-              accessibilityState={{ selected: on }}
-              onPress={() => {
-                Haptics.selectionAsync();
-                change({ ...settings, k: p.k, id: settings.id === 'mock' ? 'threshold' : settings.id });
-              }}
-              style={[styles.tile, { backgroundColor: on ? colors.accent : colors.surface }]}
-            >
-              <Bars count={p.bars} color={on ? colors.onAccent : colors.accentText} />
-              <Text variant="bodyStrong" style={{ color: on ? colors.onAccent : colors.text }}>
-                {p.title}
-              </Text>
-            </PressableScale>
-          );
-        })}
-      </View>
+      {showSensitivity ? (
+        <View style={styles.tiles}>
+          {SENSITIVITY.map((p) => {
+            const on = preset === p.id;
+            return (
+              <PressableScale
+                key={p.id}
+                scaleTo={0.96}
+                accessibilityRole="radio"
+                accessibilityLabel={`${p.title} sensitivity`}
+                accessibilityState={{ selected: on }}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  change({
+                    ...settings,
+                    k: p.k,
+                    id: settings.id === "mock" ? "threshold" : settings.id,
+                  });
+                }}
+                style={[
+                  styles.tile,
+                  { backgroundColor: on ? colors.accent : colors.surface },
+                ]}
+              >
+                <Bars
+                  count={p.bars}
+                  color={on ? colors.onAccent : colors.accentText}
+                />
+                <Text
+                  variant="bodyStrong"
+                  style={{ color: on ? colors.onAccent : colors.text }}
+                >
+                  {p.title}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      ) : null}
 
       <Card style={{ paddingVertical: 0 }}>
-        <SettingsRow title="Advanced" icon="options-outline" value={advanced ? '' : undefined} onPress={() => setAdvanced((a) => !a)} />
+        <SettingsRow
+          title="Advanced"
+          icon="options-outline"
+          value={advanced ? "" : undefined}
+          onPress={() => setAdvanced((a) => !a)}
+        />
         {advanced ? (
           <View style={{ gap: 12, paddingBottom: 16 }}>
             <View style={styles.chips}>
@@ -170,9 +244,18 @@ export default function DetectScreen() {
                       Haptics.selectionAsync();
                       change({ ...settings, id: c.id });
                     }}
-                    style={[styles.chip, { backgroundColor: on ? colors.accent : colors.page }]}
+                    style={[
+                      styles.chip,
+                      { backgroundColor: on ? colors.accent : colors.page },
+                    ]}
                   >
-                    <Text variant="caption" style={{ color: on ? colors.onAccent : colors.text, fontWeight: '600' }}>
+                    <Text
+                      variant="caption"
+                      style={{
+                        color: on ? colors.onAccent : colors.text,
+                        fontWeight: "600",
+                      }}
+                    >
                       {c.title}
                     </Text>
                   </PressableScale>
@@ -188,13 +271,23 @@ export default function DetectScreen() {
                   disabled={settings.k <= K_MIN}
                   onPress={() => {
                     Haptics.selectionAsync();
-                    change({ ...settings, k: Math.max(K_MIN, Math.round((settings.k - 0.5) * 10) / 10) });
+                    change({
+                      ...settings,
+                      k: Math.max(
+                        K_MIN,
+                        Math.round((settings.k - 0.5) * 10) / 10,
+                      ),
+                    });
                   }}
                   style={[styles.step, { backgroundColor: colors.page }]}
                 >
                   <Ionicons name="remove" size={20} color={colors.text} />
                 </PressableScale>
-                <Text variant="bodyStrong" tabular style={{ minWidth: 76, textAlign: 'center' }}>
+                <Text
+                  variant="bodyStrong"
+                  tabular
+                  style={{ minWidth: 76, textAlign: "center" }}
+                >
                   {settings.k.toFixed(1)} m/s²
                 </Text>
                 <PressableScale
@@ -203,7 +296,13 @@ export default function DetectScreen() {
                   disabled={settings.k >= K_MAX}
                   onPress={() => {
                     Haptics.selectionAsync();
-                    change({ ...settings, k: Math.min(K_MAX, Math.round((settings.k + 0.5) * 10) / 10) });
+                    change({
+                      ...settings,
+                      k: Math.min(
+                        K_MAX,
+                        Math.round((settings.k + 0.5) * 10) / 10,
+                      ),
+                    });
                   }}
                   style={[styles.step, { backgroundColor: colors.page }]}
                 >
@@ -215,7 +314,7 @@ export default function DetectScreen() {
         ) : null}
       </Card>
 
-      <View style={{ alignItems: 'center' }}>
+      <View style={{ alignItems: "center" }}>
         <ServerNotice status={server} />
       </View>
 
@@ -224,12 +323,18 @@ export default function DetectScreen() {
           {error}
         </Text>
       ) : null}
-      {needsSettings ? <Button title="Open Settings" kind="secondary" onPress={() => Linking.openSettings()} /> : null}
+      {needsSettings ? (
+        <Button
+          title="Open Settings"
+          kind="secondary"
+          onPress={() => Linking.openSettings()}
+        />
+      ) : null}
 
       {stats.running ? (
         <Button
           key="stop"
-          title={hint ? 'Keep holding' : 'Hold to stop'}
+          title={hint ? "Keep holding" : "Hold to stop"}
           kind="danger"
           onPress={() => {
             setHint(true);
@@ -242,20 +347,58 @@ export default function DetectScreen() {
         />
       ) : (
         // A separate key from the stop button, so releasing a long press never counts as a tap on Start.
-        <Button key="start" title="Start" haptic onPress={start} style={styles.big} />
+        <Button
+          key="start"
+          title="Start"
+          haptic
+          onPress={start}
+          style={styles.big}
+        />
       )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  lastRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 24 },
-  stats: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 14 },
-  tiles: { flexDirection: 'row', gap: 12 },
-  tile: { flex: 1, minHeight: 92, borderRadius: radii.lg, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: MIN_TOUCH, justifyContent: 'center', borderRadius: radii.pill, paddingHorizontal: 16 },
-  stepper: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  step: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
+  lastRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 24,
+  },
+  stats: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: 14,
+  },
+  tiles: { flexDirection: "row", gap: 12 },
+  tile: {
+    flex: 1,
+    minHeight: 92,
+    borderRadius: radii.lg,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: {
+    minHeight: MIN_TOUCH,
+    justifyContent: "center",
+    borderRadius: radii.pill,
+    paddingHorizontal: 16,
+  },
+  stepper: {
+    minHeight: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  step: {
+    width: MIN_TOUCH,
+    height: MIN_TOUCH,
+    borderRadius: MIN_TOUCH / 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   big: { minHeight: 64 },
 });

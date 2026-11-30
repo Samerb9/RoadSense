@@ -6,7 +6,7 @@ import { WINDOW_SIZE } from '@/detection/types';
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /** A deterministic synthetic window: a phone in a random orientation on a bumpy road with the odd spike. */
-export function syntheticWindow(seed: number): WindowSample[] {
+export function syntheticWindow(seed: number, size = WINDOW_SIZE): WindowSample[] {
   let x = seed * 2654435761 + 1;
   const rnd = () => {
     x = (x * 1664525 + 1013904223) % 4294967296;
@@ -17,11 +17,11 @@ export function syntheticWindow(seed: number): WindowSample[] {
   const gx = (g[0] / gn) * 9.80665;
   const gy = (g[1] / gn) * 9.80665;
   const gz = (g[2] / gn) * 9.80665;
-  const spikeAt = rnd() < 0.2 ? Math.floor(rnd() * WINDOW_SIZE) : -1;
+  const spikeAt = rnd() < 0.2 ? Math.floor(rnd() * size) : -1;
   const speed = rnd() < 0.15 ? null : 2 + rnd() * 20;
-  return Array.from({ length: WINDOW_SIZE }, (_, i) => {
+  return Array.from({ length: size }, (_, i) => {
     const v = (rnd() - 0.5) * 0.6 + (i === spikeAt ? 6 : 0);
-    return { t_ms: i * 20, ax: gx + (v * gx) / 9.80665, ay: gy + (v * gy) / 9.80665, az: gz + (v * gz) / 9.80665, gx, gy, gz, speed_mps: speed };
+    return { t_ms: i * 20, ax: gx + (v * gx) / 9.80665, ay: gy + (v * gy) / 9.80665, az: gz + (v * gz) / 9.80665, gx, gy, gz, speed_mps: speed, gyro_rads: rnd() * 0.3 };
   });
 }
 
@@ -33,15 +33,17 @@ export type LatencyResult = { detector: string; windows: number; meanMs: number;
  */
 export async function benchmarkLatency(detector: Detector, n = 2000): Promise<LatencyResult> {
   const times: number[] = [];
+  const size = detector.windowSize ?? WINDOW_SIZE;
+  const featuresOf = (w: WindowSample[]) => (detector.features ? detector.features(w) : computeFeatures(w));
   // Warm up so the first calls do not skew the numbers.
   for (let i = 0; i < 50; i++) {
-    const w = syntheticWindow(i);
-    detector.predict(w, computeFeatures(w));
+    const w = syntheticWindow(i, size);
+    detector.predict(w, featuresOf(w));
   }
   for (let i = 0; i < n; i++) {
-    const w = syntheticWindow(1000 + i);
+    const w = syntheticWindow(1000 + i, size);
     const t0 = now();
-    detector.predict(w, computeFeatures(w));
+    detector.predict(w, featuresOf(w));
     times.push(now() - t0);
     if (i % 200 === 199) await new Promise((r) => setTimeout(r, 0));
   }
