@@ -26,6 +26,7 @@ Python 3.13 with the pinned versions in `ml/requirements.txt` (scikit-learn must
 ```bash
 pip install -r ml/requirements.txt
 python ml/inference/test_parity.py                 # model, features and exported weights agree: prints ALL PARITY TESTS PASSED
+python ml/reproduce.py                             # threshold rule vs logistic regression, fold by fold: prints PASS
 cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
 ```
 
@@ -49,9 +50,23 @@ python ml/score_drive.py <drive_folder>
 docker build -t roadsense-api api
 docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api
 python3 api/scripts/check_failures.py             # expected vs observed for bad inputs (all must say ok)
+bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
 ```
 
 Details, merging rules and endpoints are in `api/README.md`.
+
+## Try the whole workflow in five minutes
+
+One server, two drives that hit the same pothole, and the merged result. No phone needed (the phone does the same through the Server screen):
+
+```bash
+docker build -t roadsense-api api && docker run -d --name roadsense -p 8000:8000 roadsense-api
+for d in a b; do curl -s -X POST localhost:8000/detections -H 'Content-Type: application/json' \
+  -d "{\"detections\":[{\"id\":\"try-$d\",\"drive_id\":\"drive-$d\",\"t_ms\":1731830400000,\"lat\":33.8999,\"lon\":35.4781,\"class\":\"pothole\",\"confidence\":0.8}]}"; done
+curl -s localhost:8000/potholes
+```
+
+Expected: one pothole `p-1` with `confirmations: 2` and confidence 0.96 (two independent drives agree). One drive alone is not listed, by design. Open `http://localhost:8000` for the same list on the map. On the phone: Settings, Server, enter `http://<laptop-ip>:8000` and switch on "Send detections"; Auto trips and Detect runs then upload on their own.
 
 ## Reliability: what happens when things go wrong
 
@@ -64,7 +79,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Same detection id sent twice | 200, counted as a duplicate, stored once |
 | Missing or wrong API key (when a key is set) | 401 |
 | Unknown pothole id | 404 |
-| Container restarted | Same 271 detections, 13 drives and 32 merged potholes afterwards (data is on a Docker volume) |
+| Container restarted or killed without warning | Same detections afterwards, and re-sending them stores nothing twice (`check_recovery.sh`, data is on a Docker volume) |
 | Server unreachable while driving | Detections stay in the phone's queue, the error is reported, and they are sent when the server is back (`upload.test.ts`) |
 | No GPS fix for a detection | Skipped and counted as "skipped, no GPS", never uploaded with a made-up position |
 | Phone sensors drop out for over 100 ms | The RoadSense detector restarts its window, nothing is invented across the gap |
