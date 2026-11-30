@@ -118,9 +118,9 @@ Report counts with the percentages. With only a few real events the margin is wi
 
 The constraint approved in the proposal: the model must run on the phone in real time, with a measured latency and battery budget per hour of driving.
 
-- **Latency (transcribed from the phone's screen, not independently verified; see `docs/evidence/latency.md`):** 0.8 ms mean per window, 0.82 ms at the 95th percentile, over 2,000 windows on an iPhone 15 Pro (Performance screen). A new window arrives every 500 ms, so it uses about 0.16% of the available time.
+- **Latency (screenshot of the release build, `docs/evidence/screenshots/performance.png`):** 0.544 ms mean per window, 0.562 ms at the 95th percentile, 0.711 ms slowest, over 2,000 synthetic windows on an iPhone 15 Pro, version 1.0.0 (build 8). An earlier reading on the development build (0.8 ms mean, 0.82 ms at the 95th percentile) was transcribed from the screen with no screenshot (`docs/evidence/latency.md`). A new window arrives every 500 ms, so it uses about 0.16% of the available time.
 - **Size:** the model is 2.5 KB.
-- **Rate (also read from the app's drive detail screen, not independently verified):** the phone sampled at a steady 50 Hz with no gaps while recording and detecting at the same time, tested for about 3 minutes.
+- **Rate (screenshot of the drive detail screen, `docs/evidence/screenshots/drive-detail.png`: 2:58 at 50 Hz, 0 gaps):** the phone sampled at a steady 50 Hz with no gaps while recording and detecting at the same time, tested for about 3 minutes.
 - **Battery per hour:** **Pending the drive.** The trip log writes it for Auto trips over 10 minutes while not charging: ___ % per hour (Record keeps the screen on, so use an Auto-only trip for the screen-off figure).
 - **Operating limit:** the app skips windows when the car is below 2 km/h, as in training. Sensitivity to weaker or stronger jolts is simulated in section 9.
 - **Evidence:** the phone figures are written up in `docs/evidence/latency.md`, with a development-machine timing from `app/src/__tests__/latency_bench.test.ts` (about 2.5 ms mean under jest, which overstates the phone's cost).
@@ -141,7 +141,7 @@ The most consequential risk is false alerts sending crews to empty places. A sim
 
 ## 10. Working application
 
-A complete workflow runs end to end: the phone records or detects, detections queue locally and upload to a Dockerized FastAPI service that merges drives with DBSCAN and shows them on a map.
+A walkthrough of the app's screens with screenshots is in `docs/SHOWCASE.md`. A complete workflow runs end to end: the phone records or detects, detections queue locally and upload to a Dockerized FastAPI service that merges drives with DBSCAN and shows them on a map.
 
 Try it in five minutes with the commands in `README.md` ("Try the whole workflow"). It posts the same pothole from two drives and expects one merged pothole with 2 confirmations.
 

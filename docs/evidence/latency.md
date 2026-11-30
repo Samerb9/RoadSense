@@ -3,7 +3,11 @@
 How each phone figure in `docs/REPORT.md` was obtained. Written so a reviewer knows which are transcribed from the
 screen and which a command reproduces.
 
-## Latency on the phone
+## Latency on the phone (release build, screenshot)
+
+On the installed release build (version 1.0.0, build 8), 30 November 2026, iPhone 15 Pro: Performance screen, "Measure latency", detector RoadSense model, 2,000 synthetic windows: **mean 0.544 ms, 95th percentile 0.562 ms, slowest 0.711 ms.** Screenshot: `screenshots/performance.png`. The version is confirmed on `screenshots/settings.png`.
+
+## Latency on the phone (earlier reading, development build, transcribed)
 
 - **What:** features plus prediction per window for the RoadSense detector, over 2,000 synthetic windows (125 samples each).
 - **Where read:** Performance screen, "Measure latency" (`app/src/app/performance.tsx`, `app/src/perf/benchmark.ts`).

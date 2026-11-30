@@ -1,0 +1,23 @@
+# App walkthrough (screenshots)
+
+For a reader who cannot run the iPhone app. These are screenshots of the release build (version 1.0.0, build 8) on an iPhone 15 Pro, taken on 30 November 2026 while the phone sat on a desk. They show the screens and the figures the report cites, not a drive: screens that need a real drive (a drive with labelled events, detections on the map, an Auto trip) are added after the test drive. The drives shown are two short test recordings with the phone sitting still.
+
+| Screen | What it shows | Supports |
+|---|---|---|
+| ![Home](evidence/screenshots/home.png) | **Home.** The Record tile, the **Auto** switch turned on, a count of drives, distance and labels, and the recent drives. | Working application (report section 10) |
+| ![Record setup](evidence/screenshots/record-setup.png) | **Record setup.** Live checks before a drive: sensor rate (50 Hz), GPS accuracy, battery, storage; route and car name; the mount. | Section 8 (rate), section 10 |
+| ![Detect running](evidence/screenshots/detect-running.png) | **Detect.** Live detection after 9 seconds: 50 Hz, GPS accuracy 2 m, and a live line of the vertical acceleration. The detector in use is the built-in RoadSense model (the default). | Sections 8 and 10 |
+| ![Performance](evidence/screenshots/performance.png) | **Performance, latency.** Features plus prediction for the RoadSense model over 2,000 synthetic windows on the phone: mean 0.544 ms, 95th percentile 0.562 ms, slowest 0.711 ms. A real window arrives every 500 ms. | Section 8 (latency) |
+| ![Trip log](evidence/screenshots/triplog.png) | **Performance, trip log and battery.** The automatic log of Auto trips and Detect runs, with the button to share it as CSV, and the 10 minute battery run. Empty here because no run over a minute has been logged since it was cleared. | Section 8 (battery, pending the drive) |
+| ![Drive detail](evidence/screenshots/drive-detail.png) | **A finished drive.** 2 minutes 58 seconds at 50 Hz with 0 gaps, recorded while the Detect screen was also running. The five label types are counted (all 0 here: no events, phone on a desk). | Section 8 (rate, recording and detection at once) |
+| ![Review](evidence/screenshots/review.png) | **Review.** The whole-drive chart of vertical acceleration and a 10 second zoom, where labels are moved, retyped or added. Flat here because the phone was still. | Success condition and failure analysis (confirming detections) |
+| ![Server](evidence/screenshots/server-sharing.png) | **Server sharing.** The "Send detections" switch (off by default) and the statement that only position, type and confidence leave the phone. Seven detections wait to send. The address field is cropped out. | Responsible ML, privacy (section 9) |
+| ![Settings](evidence/screenshots/settings.png) | **Settings.** Units, haptics, data on the phone and its deletion, and the version, 1.0.0 (8), confirming which build these screenshots come from. | Section 13 (version traceable) |
+
+## What is not shown yet
+
+- A drive with real events: the Review chart with spikes and labels, the Auto trip's clips and detections, the map with detected and merged points.
+- Battery per hour from a long Auto trip, and the shared trip-log CSV.
+- A second phone.
+
+The map is left out until the drive because it shows the phone's location; it will be cropped or shown on a test area before it is added.
