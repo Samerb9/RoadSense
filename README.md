@@ -59,7 +59,7 @@ python3 api/scripts/check_failures.py             # expected vs observed for bad
 bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
 ```
 
-Details, merging rules and endpoints are in `api/README.md`. The data `seed.py` posts is synthetic and only for demonstrating the dashboard.
+Details, merging rules and endpoints are in `api/README.md`. The API and the ML code are separate environments: the API pins scikit-learn 1.6.1 (it only uses DBSCAN), while `ml/requirements.txt` pins 1.9.1 because the saved model file must load in the version that wrote it. The data `seed.py` posts is synthetic and only for demonstrating the dashboard.
 
 Replay a recorded drive through the whole chain (sensor rows, model, detections, API, merged list) without a phone, using the sample drive in `ml/examples/sample_drive` (a real sensor recording with synthetic GPS positions):
 
@@ -80,7 +80,7 @@ for d in a b; do curl -s -X POST localhost:8000/detections -H 'Content-Type: app
 curl -s localhost:8000/potholes
 ```
 
-Expected: one pothole `p-1` with `confirmations: 2` and confidence 0.96 (two independent drives agree). One drive alone is not listed, by design. Open `http://localhost:8000` for the same list on the map. On the phone: Settings, Server, enter `http://<laptop-ip>:8000` and switch on "Send detections"; Auto trips and Detect runs then upload on their own.
+Expected, on a freshly started container: one pothole with `confirmations: 2` and confidence 0.96 (two independent drives agree). The pothole id (`p-1` on a fresh container) and the list differ if the container already holds other data. One drive alone is not listed, by design. Open `http://localhost:8000` for the same list on the map. On the phone: Settings, Server, enter `http://<laptop-ip>:8000` and switch on "Send detections"; Auto trips and Detect runs then upload on their own.
 
 ## Reliability: what happens when things go wrong
 
@@ -103,7 +103,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Topic | What the system does, and the evidence |
 |---|---|
 | Privacy | GPS reveals where people drive. Only detection fields (id, drive, time, position, class, confidence) are uploaded, and the server rejects anything else (422 case above). Raw sensor traces stay on the phone. |
-| Errors and human oversight | About 3.9 false alerts per minute of driving by the model card's count (2.3 by `ml/mitigation.py`'s stricter count; 23.5 flagged normal windows per minute), and the model finds 54% of pothole windows (Samer's out-of-fold results, `ml/results/SUMMARY.md`). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
+| Errors and human oversight | About 3.9 false alerts per minute of driving by the model card's count (2.3 by `ml/mitigation.py`'s count of runs of flagged windows with no real event; 23.5 flagged normal windows per minute in `ml/results/e1/table.md`, which counts every overlapping window), and the model finds 54% of pothole windows (Samer's out-of-fold results, `ml/results/SUMMARY.md`). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
 | Robustness | Only one car and phone were in the training data, so other cars and phones are untested. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
 | Safety | The passenger labels; the driver never uses the phone. |
 
@@ -178,14 +178,14 @@ sensors/     DeviceMotion at 50 Hz, GPS watcher
 recording/   session (singleton recorder), align (clock, rate meter, GPS forward-fill, label alignment)
 storage/     drive folders, CSV encode/parse, zip export, remembered setup
 map/         clustering, ranking, feedback, point sheet
-data/        map point sources (labels now; detections and API later; mock merged points)
+data/        map point sources (your labels, your detections, and merged potholes from the server)
 ```
 
 ## Map
 
 The map shows three sources, each with its own toggle:
 - **Mine:** labels from your own drives, drawn with a black outline.
-- **Detected:** the on-device model's detections (phase 3).
-- **Merged:** DBSCAN clusters from the API. Until the API exists, these come from `data/mockMerged.ts`.
+- **Detected:** the on-device model's detections.
+- **Merged:** DBSCAN clusters from the API, shown only when a server address is set in Settings. With no server there are no merged points (there are no sample points).
 
 Colors: pothole red, speed bump amber, manhole blue, rough purple. Opacity follows confidence, and the badge shows the number of confirmations. The List view ranks points by `confidence × ln(1 + confirmations)`.
