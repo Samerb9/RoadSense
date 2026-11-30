@@ -124,6 +124,25 @@ def main():
         vals.append(sm["false_alerts_per_min"])
         L.append(f"| {f} | {sm['false_alerts_per_min']:.2f} |")
     L += ["", f"Range {min(vals):.2f} to {max(vals):.2f}: how much the false-alert rate depends on which recordings are held out. Recordings are not tagged by area, so this is the nearest thing to a per-area check the data allows."]
+    # 5. Where do false alarms come from?
+    flagged = p_model != "normal"
+    fa = np.flatnonzero(flagged & ~hit)
+    t_all = d.t_start.to_numpy()
+    near = np.zeros(len(d), bool)
+    for i in fa:
+        same = np.flatnonzero((d.fold.to_numpy() == d.fold.iloc[i]) & hit & (np.abs(t_all - t_all[i]) <= 2.5))
+        near[i] = len(same) > 0
+    pot_median = float(np.median(d.loc[pot, "v_absmax"]))
+    strong = d["v_absmax"].to_numpy() >= pot_median
+    iso = np.array([i for i in fa if not near[i]])
+    L += ["", "## 5. Where the model's false alarms come from", "",
+          f"The model flags {len(fa)} windows that are labelled normal (leave-one-fold-out).", "",
+          "| group | windows | share of false alarms |", "|---|---|---|",
+          f"| overlap a labelled hit (within 2.5 s of one: label-boundary effect) | {int(near[fa].sum())} | {near[fa].mean():.2f} |",
+          f"| isolated, with a jolt at least as strong as the median pothole (`v_absmax` >= {pot_median:.2f}) | {int(strong[iso].sum())} | {strong[iso].sum() / len(fa):.2f} |",
+          f"| isolated, weaker jolt | {int((~strong[iso]).sum())} | {(~strong[iso]).sum() / len(fa):.2f} |", "",
+          "Isolated strong jolts with no labelled event nearby are the cases the error analysis suspects are unlabelled manholes, joints or potholes. They cannot be confirmed or ruled out from this data, because it has no \"other event\" label; the real drive's Review step is where they can be checked.",
+          "The false-alarm count shrinks only if either the labels are completed or those jolts are separated by shape, which is what the pothole-vs-bump confusion also needs."]
     out = os.path.join(HERE, "results", "e11_proxy.md")
     open(out, "w").write("\n".join(L) + "\n")
     print("\n".join(L))

@@ -71,7 +71,7 @@ The decision: logistic regression. No more complex model was clearly better: its
 
 ## 6. Measured user outcome
 
-Offline, on held-out recordings (`ml/results/e1/table.md`, `e7`, `e11_proxy.md`): the model finds 136 of 254 potholes (recall 0.54, precision 0.22) and the threshold rule finds 80 (recall 0.31, precision 0.20); the bootstrap 95% interval for pothole recall (resampling recording segments) is 0.54 to 0.68 for the model and 0.24 to 0.39 for the rule in `e11_proxy.md`. A different measure, hit recall (pothole or bump, any single window) is 0.83 for the model in `e10_followup.md`; do not mix the two. Ranked-list proxy: in each held-out fold the 20 highest-scoring windows (kept 3 s apart) contain real hits 72 of 100 times for the model (95% interval 0.63 to 0.80) and 69 of 100 for the rule, above the 40% target but not separating the model from the rule, and taken from one recording set per fold, not from drives merged. The overall macro-F1 difference between model and rule is not statistically established (e7).
+Offline, on held-out recordings (`ml/results/e1/table.md`, `e7`, `e11_proxy.md`): the model finds 136 of 254 potholes (recall 0.54, precision 0.22) and the threshold rule finds 80 (recall 0.31, precision 0.20); the 95% intervals for pothole recall in the published run (`ml/results/e1/M2/metrics.json`, `B1/metrics.json`) are 0.47 to 0.60 for the model (0.54) and 0.26 to 0.37 for the rule (0.31), which do not overlap. The faster fixed-regularisation rerun in `e11_proxy.md` has its own bootstrap intervals (model 0.61, 0.54 to 0.68; rule 0.31, 0.24 to 0.39), a slightly different model, so the two sets of figures are not interchangeable. A different measure, hit recall (pothole or bump, any single window) is 0.83 for the model in `e10_followup.md`; do not mix the two. Ranked-list proxy: in each held-out fold the 20 highest-scoring windows (kept 3 s apart) contain real hits 72 of 100 times for the model (95% interval 0.63 to 0.80) and 69 of 100 for the rule, above the 40% target but not separating the model from the rule, and taken from one recording set per fold, not from drives merged. The overall macro-F1 difference between model and rule is not statistically established (e7).
 
 **Pending the drive.** The outcome on our own phone. Fill in from `ml/score_drive.py` (model vs threshold, same windows) and from the Review screen:
 
@@ -91,6 +91,7 @@ Report counts with the percentages. With only a few real events the margin is wi
 - **Missed potholes:** weak jolts (median peak 2.06 m/s2 against 2.42 for potholes that were found).
 - **Consequence and human action:** a false alert wastes a crew visit. Detections are therefore a ranked list for a person to inspect, shown with a Review step, and never an automatic action.
 - **Mitigation tested on held-out recordings** (`ml/mitigation.py`, `ml/results/e10_followup.md`): alert only when two overlapping windows both flag. It cut false alerts per minute for the model from 2.30 to 1.79 (about 22% fewer) but cut hit recall from 0.83 to 0.53 and window precision from 0.42 to 0.32, so we did not adopt it. The remaining failure is not fixed by filtering: false alerts per minute stay high either way.
+- **Where the false alarms come from** (`ml/results/e11_proxy.md`, section 5): of the 802 windows the model flags that are labelled normal, 73% lie within 2.5 s of a labelled hit, so they are windows that catch the edge of a real event (an overlap and label-boundary effect, within a few tens of metres at driving speed, and they merge into the same alert), 19% are isolated windows with a jolt at least as strong as the median pothole, and 8% are isolated weaker jolts. The 19% are the cases the error analysis suspects are unlabelled manholes, joints or potholes; the data has no "other event" label so we cannot confirm that here. The real drive's Review step is where those can be checked.
 - **Two recall definitions, kept apart:** pothole recall 0.54 and precision 0.22 are per class (potholes only, `e1`); hit recall 0.83 with precision 0.42 treats pothole and speed bump as one "hit" (`e10`). The model finds about half of the potholes and about 0.8 of all hits.
 - **Two false-alert figures, and why:** the model card's 3.9 alerts per minute and the 2.30 above count differently (the model card merges overlapping windows into separate alerts by its own rule in Samer's evaluation code; `mitigation.py` counts runs of flagged windows, gaps up to 1.5 s merged, in which every window is labelled normal). The raw rate is 23.5 flagged normal windows per minute. The threshold rule is no better (22.4 flagged windows per minute), so false alarms are a property of the task and data, not a weakness the model adds.
 
@@ -107,7 +108,7 @@ The constraint approved in the proposal: the model must run on the phone in real
 
 ## 9. Responsible ML
 
-Five topics, each tied to the system:
+The topics below are each tied to the system:
 
 - **Privacy:** GPS reveals where people drive. Only the detection (id, drive, time, position, class, confidence) is sent, and the server refuses anything else; the check is `api/scripts/check_failures.py` (raw samples get a 422). Raw sensor traces stay on the phone, and sending is off by default.
 - **Location privacy, design audit:** the server stores for each detection only id, drive id, time, position, class and confidence (`api/app/models.py`, extra fields forbidden). It never receives a route or raw samples. Remaining risk: the first and last detections of a drive can sit near a home or workplace, and the drive id links one person's detections together. We did not implement trimming of detections near a trip's start and end; that would be the next protection.
@@ -117,7 +118,7 @@ Five topics, each tied to the system:
 - **Fairness:** rougher roads produce more strong jolts and so more false alarms, so some neighbourhoods could be flooded with alerts or start being ignored (`ml/models/model_card.md`). The data has no "other event" class (manholes, joints), which makes this worse. Before any deployment the alert rate would have to be checked per area, and the ranked list uses several drives agreeing, not single detections.
 - **Safety:** the driver never touches the phone. Labels come from a passenger or are added afterwards.
 
-The most consequential risk is false alerts sending crews to empty places. We tested one protection on held-out data, filtering single-window blips, and it costs too much recall (section 7). The protections we keep are the human review of every alert and the requirement that several drives agree before a place is listed (verified in the API, `README.md` five-minute workflow). What remains is a systematic bias when the road, car or phone differs from the training data. The model card allows "possibly" warning drivers; this project does not: the app and the report limit use to a ranked inspection list.
+The most consequential risk is false alerts sending crews to empty places. A simulation (`api/scripts/simulate_merge.py`, `ml/results/e12_merge_simulation.md`, made-up roads with measured error rates as inputs) shows the size of the protection we rely on: one drive alone would be right about 40% of the time, and with the API's own merge two drives agreeing give about 89% of the top 20 correct, three drives about 97%. That is a ceiling, because the simulation scatters false alerts at random while real ones repeat at fixed features such as manholes, which merging would confirm. We tested one protection on held-out data, filtering single-window blips, and it costs too much recall (section 7). The protections we keep are the human review of every alert and the requirement that several drives agree before a place is listed (verified in the API, `README.md` five-minute workflow). What remains is a systematic bias when the road, car or phone differs from the training data. The model card allows "possibly" warning drivers; this project does not: the app and the report limit use to a ranked inspection list.
 
 ## 10. Working application
 
@@ -142,6 +143,8 @@ Two traced decisions:
 
 ## 13. Independent reproduction
 
+One-line summary for a reviewer: `python ml/reproduce.py` (quick), `cd ml/src && python p3_run_model.py B1 M2` (Samer's own code, identical published numbers), `python -m pytest -q ml/tests` (7 pass, 1 skipped without prediction files), `python ml/replay_drive.py ml/examples/sample_drive ...` (sensor rows to merged list).
+
 ```bash
 pip install -r ml/requirements.txt
 python ml/inference/test_parity.py     # ALL PARITY TESTS PASSED
@@ -157,3 +160,11 @@ Contributions:
 
 - **Samer Bannout:** data collection and labelling, preprocessing, features, baselines, models, evaluation, error analysis, the final model and its inference code (`ml/`).
 - **Christopher Ferzli:** the iPhone app (recording, Review, detection, Auto mode, trip log, on-device model and signal matching), the FastAPI service and map dashboard, the Docker setup, the reliability checks, and the reproduction scripts.
+
+## Open questions for the team
+
+These need an answer from Samer, not more code:
+
+- **Recording count:** is the unit 97 recordings (model card), 88 segments (the `e7` bootstrap), or something else? We found 94 breaks in the window sequence and 755 gap-separated runs.
+- **Success condition:** is a share of at least 40% of the top 20 places, justified by the break-even argument in section 2, the target you want to defend?
+- **Label refinement:** are the raw observer presses available, so the effect of refining labels to individual jolts can be measured?

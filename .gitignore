@@ -2,3 +2,6 @@
 __pycache__/
 .venv/
 *.zip
+
+# logo drafts
+app/scripts/icon-source/options/

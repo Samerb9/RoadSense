@@ -86,14 +86,16 @@ export function AutoRow() {
         {unavailable ? (
           <Ionicons name="alert-circle" size={24} color={colors.danger} accessibilityLabel="Auto is not in this build" />
         ) : (
-          <Switch
-            value={on}
-            onValueChange={toggle}
-            disabled={busy}
-            trackColor={{ true: colors.accent, false: colors.border }}
-            ios_backgroundColor={colors.border}
-            accessibilityLabel="Auto"
-          />
+          <View style={{ height: 56, justifyContent: 'center' }}>
+            <Switch
+              value={on}
+              onValueChange={toggle}
+              disabled={busy}
+              trackColor={{ true: colors.accent, false: colors.border }}
+              ios_backgroundColor={colors.border}
+              accessibilityLabel="Auto"
+            />
+          </View>
         )}
       </View>
       {denied ? <Button title="Allow Always in Settings" kind="secondary" onPress={() => Linking.openSettings()} /> : null}

@@ -31,6 +31,8 @@ python ml/inference/test_parity.py                 # model, features and exporte
 python ml/reproduce.py                             # threshold rule vs logistic regression, fold by fold: prints PASS (quick, approximate)
 (cd ml/src && python p3_run_model.py B1 M2)        # Samer's own code: rewrites ml/results/e1/B1 and M2 metrics identically (0.484, 0.502)
 python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and follow-up tests: ml/results/e11_proxy.md, e10_followup.md
+(cd api && python scripts/simulate_merge.py)       # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
+python -m pytest -q ml/tests                       # includes the replay regression check
 cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
 ```
 

@@ -45,3 +45,16 @@ Segments are runs of consecutive windows (755 found); the model card counts 97 r
 | 10 | 1.98 |
 
 Range 1.97 to 2.82: how much the false-alert rate depends on which recordings are held out. Recordings are not tagged by area, so this is the nearest thing to a per-area check the data allows.
+
+## 5. Where the model's false alarms come from
+
+The model flags 802 windows that are labelled normal (leave-one-fold-out).
+
+| group | windows | share of false alarms |
+|---|---|---|
+| overlap a labelled hit (within 2.5 s of one: label-boundary effect) | 584 | 0.73 |
+| isolated, with a jolt at least as strong as the median pothole (`v_absmax` >= 2.54) | 155 | 0.19 |
+| isolated, weaker jolt | 63 | 0.08 |
+
+Isolated strong jolts with no labelled event nearby are the cases the error analysis suspects are unlabelled manholes, joints or potholes. They cannot be confirmed or ruled out from this data, because it has no "other event" label; the real drive's Review step is where they can be checked.
+The false-alarm count shrinks only if either the labels are completed or those jolts are separated by shape, which is what the pothole-vs-bump confusion also needs.
