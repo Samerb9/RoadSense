@@ -2,6 +2,8 @@
 
 EECE 490 (AUB) semester project: detecting and mapping potholes with smartphone sensors. Team: Samer Bannout (data and ML) and Christopher Ferzli (app, API, dashboard).
 
+The full write-up, organised by the grading rubric with a check for every claim, is `docs/REPORT.md`.
+
 **Problem.** Municipalities do not know which streets are worst, because road damage is reported ad hoc and manual surveys are slow and expensive. RoadSense turns phones in ordinary cars into a survey: each phone classifies 2.5 s windows of its motion sensors as normal, speed bump or pothole, and a server merges detections from many drives into a ranked list of places for a maintenance crew to inspect.
 
 **Intended user.** Municipal road-maintenance teams. The output is a ranked list for human inspection, not an automatic decision and not a driver warning.
