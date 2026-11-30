@@ -12,7 +12,7 @@ The full write-up, organised by the grading rubric with a check for every claim,
 
 **How it is handled today.** Potholes get fixed after drivers complain or a crew happens to see them. There is no continuous measurement, so the worst streets are not known and crews inspect by hearsay.
 
-**Definition of success** (proposed by Christopher, to be confirmed with Samer before the defense). The tool is worth using if a crew that inspects the top 20 places on the merged list finds a real pothole or speed bump at **at least 40%** of them, which is more than the roughly 22% pothole precision of single windows (ml/results/SUMMARY.md) because several drives must agree before a place is listed. Missing a pothole costs less than sending a crew to an empty street, so precision on the ranked list matters more than recall. The number is checked from the Review screen after the test drives.
+**Definition of success** (proposed by Christopher, to be confirmed with Samer before the defense). The tool is worth using if both hold on our drives: (1) a crew inspecting the top 20 places on the merged list finds a real pothole or speed bump at **40% or more** of them (break-even argument in `docs/REPORT.md`), and (2) the merged list is **more precise than single-drive detections** on the same drives, because merging is what justifies the server. Precision matters more than recall: an empty street costs more than a missed pothole. Checked from the Review screen after the test drives.
 
 | Folder | What | Owner |
 |---|---|---|

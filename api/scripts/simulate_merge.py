@@ -11,7 +11,7 @@ drives over a simulated road, using error rates measured on held-out recordings:
 
     python scripts/simulate_merge.py [--defects-per-km 3] [--km 10] [--reps 200]   (from the api folder)
 
-A listed place counts as correct when a simulated real defect lies within 20 m. Writes ../ml/results/e12_merge_simulation.md.
+A listed place counts as correct when a simulated real defect lies within 20 m. Also repeats it with a share of the false alerts placed at fixed sites that every drive hits (0, the measured 0.19, and 1.0 as a floor). Writes ../ml/results/e12_merge_simulation.md.
 The inputs are assumptions taken from other experiments, so this shows the direction and rough size of the effect of
 merging, not what a real road will give. The real figure needs real drives.
 """
@@ -28,15 +28,22 @@ from app.cluster import cluster_detections  # noqa: E402
 M_PER_DEG = 111320.0
 
 
-def one_run(rng, drives, km, per_km, detect, fa_km, noise):
+def one_run(rng, drives, km, per_km, detect, fa_km, noise, fixed_share=0.0):
     n_def = max(int(round(km * per_km)), 1)
     xs = rng.uniform(0, km * 1000, n_def)                      # defects along a straight road, metres
     rows, k = [], 0
+    # a share of the false alerts comes from fixed features (manholes, joints) that every drive hits the same way
+    n_fixed = int(round(fixed_share * fa_km * km / max(detect, 1e-9)))
+    fixed = rng.uniform(0, km * 1000, n_fixed)
+    for d in range(drives):
+        for x in fixed:
+            if rng.random() < detect:
+                rows.append((d, x + rng.normal(0, noise), rng.uniform(0.5, 0.95)))
     for d in range(drives):
         for x in xs:
             if rng.random() < detect:
                 rows.append((d, x + rng.normal(0, noise), rng.uniform(0.5, 0.95)))
-        for x in rng.uniform(0, km * 1000, rng.poisson(fa_km * km)):
+        for x in rng.uniform(0, km * 1000, rng.poisson((1 - fixed_share) * fa_km * km)):
             rows.append((d, x + rng.normal(0, noise), rng.uniform(0.5, 0.8)))
     dets = []
     for d, x, c in rows:
@@ -65,13 +72,15 @@ def main():
          "Inputs are assumptions from other experiments; this shows the direction of the effect, not a real road.", "",
          "| drives | places listed | share of the top 20 that are real | share of defects found |", "|---|---|---|---|"]
     single = (a.defects_per_km * a.detect) / (a.defects_per_km * a.detect + a.fa_km)
-    for drives in range(2, 7):
-        res = [one_run(rng, drives, a.km, a.defects_per_km, a.detect, a.fa_km, a.noise) for _ in range(a.reps)]
-        n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
-        L.append(f"| {drives} | {n:.0f} | {p:.2f} | {r:.2f} |")
+    L[-2:] = ["| fixed-site share of false alerts | drives | places listed | share of the top 20 that are real | share of defects found |", "|---|---|---|---|---|"]
+    for share, label in ((0.0, "0 (random, ceiling)"), (0.19, "0.19 (measured share of isolated strong jolts, e11)"), (1.0, "1.0 (every false alert repeats: floor)")):
+        for drives in range(2, 7):
+            res = [one_run(rng, drives, a.km, a.defects_per_km, a.detect, a.fa_km, a.noise, share) for _ in range(a.reps)]
+            n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
+            L.append(f"| {label} | {drives} | {n:.0f} | {p:.2f} | {r:.2f} |")
     L += ["", f"For comparison, one drive on its own (nothing merged) would be right about {single:.2f} of the time under the same assumptions "
           f"({a.defects_per_km * a.detect:.1f} real hits per km against {a.fa_km:g} false alerts per km); the API never lists a place seen by only one drive.", "",
-          "**Optimistic assumption:** here false alerts fall at random places, so two drives almost never agree on one. In reality the strongest false alarms come from fixed features (manholes, joints, patched strips; `ml/results/07_errors/summary.md`) that every drive hits the same way, and merging would confirm those. So the real precision of the merged list is lower than this table; it is a ceiling, and the drives decide how much lower."]
+          "**Reading the three blocks:** with random false alerts (share 0) two drives almost never agree on one, which is a ceiling. Real false alarms partly come from fixed features (manholes, joints, patched strips; `ml/results/07_errors/summary.md`) that every drive hits the same way, and merging confirms those. The 0.19 block uses the share of false alarms that are isolated strong jolts in `ml/results/e11_proxy.md`; the 1.0 block is the floor if every false alert repeated. The real merged precision lies somewhere between the floor and the ceiling, and the drives decide where."]
     out = os.path.join(os.path.dirname(os.path.dirname(HERE)), "ml", "results", "e12_merge_simulation.md")
     open(out, "w").write("\n".join(L) + "\n")
     print("\n".join(L))

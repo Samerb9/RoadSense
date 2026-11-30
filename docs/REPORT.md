@@ -14,7 +14,7 @@ Start here: `README.md` (problem, reproduction commands, failure table), then `m
 
 **Evidence that the problem exists and what it costs** (each source was opened and read; figures are as stated by the publisher):
 
-- A national agency estimate for Lebanon: the World Bank reports that about a third of Lebanon's main road network of 6,500 km is in poor condition (its text says "moderate to poor" in one place and "fair to poor" in another), after years of neglect and the financial crisis. Its Roads and Employment Project (US$200 million, launched 2017) rehabilitated more than 530 km and maintained about 1,000 km by mid-2025. [World Bank, 17 November 2025](https://www.worldbank.org/en/news/feature/2025/11/17/lebanon-road-repairs-improve-connectivity-and-create-jobs)
+- A national agency estimate for Lebanon: the World Bank reports that about a third of Lebanon's main road network of 6,500 km is in poor condition (its text says "moderate to poor" in one place and "fair to poor" in another), after years of neglect and the financial crisis. Its Roads and Employment Project (US$200 million, launched 2017) rehabilitated more than 530 km and maintained about 1,000 km by mid-2025. [World Bank, 17 November 2025](https://www.worldbank.org/en/news/feature/2025/11/17/lebanon-road-repairs-improve-connectivity-and-create-jobs). As an order of magnitude for what road repair costs there: US$200 million over about 530 km rehabilitated plus about 1,000 km maintained is roughly US$130,000 per kilometre treated. That is an upper bound, not a unit cost, because the money also paid for equipment, drainage and short-term jobs.
 - How repair works in Beirut today: an AFP report describes Beirut's roads as riddled with potholes, and says municipal tenders for road and pavement maintenance drew no bidders because contractors would not accept payment in Lebanese pounds. It is from April 2021, so it describes that moment and not today. [AFP via Gulf News, 19 April 2021](https://gulfnews.com/amp/story/world%2Fmena%2Fpotholes-graffiti-broken-streetlights-beirut-is-crumbling-1.78605943)
 - Repair is done by hand in selected places: an ILO programme funded by Germany patches potholes with local labour in chosen clusters (Mount Lebanon, South, Akkar), from March to December 2024. [ILO, 13 May 2024](https://www.ilo.org/resource/news/ilo-leads-initiative-rehabilitate-key-road-networks-and-create-decent-jobs)
 - The cost to drivers, from the one large published survey we found: AAA reported that pothole damage cost US drivers about $15 billion over five years (about $3 billion a year), that about 16 million drivers were affected, and that an average repair was about $300. This is a US figure, so it shows that the cost is real and large, not what it is in Lebanon. The AAA page itself carries no date; news coverage of the release dates it to 2016. [AAA press release](https://info.oregon.aaa.com/pothole-damage-costs-u-s-drivers-3-billion-annually)
@@ -25,11 +25,14 @@ Start here: `README.md` (problem, reproduction commands, failure table), then `m
 
 ## 2. Definition of success
 
-The tool is worth using if a crew that inspects the top 20 places on the merged list finds a real pothole or speed bump at **at least 40%** of them. Why 40%: a single window is right only about 22% of the time for potholes (precision in `ml/results/SUMMARY.md`), so the merge across drives has to raise that; sending a crew to an empty street costs more than missing one pothole, so precision on the ranked list matters more than recall. This is the team's proposal and the threshold is our judgement, not a published standard.
+The tool is worth using if **both** hold on the drives we collect:
 
-Break-even argument: a crew visit pays off when the share p of visits that find a real defect times the value V of fixing one exceeds the cost C of a visit, that is p > C / V. A 40% target means we assume a found defect is worth at least 2.5 visits. We do not have crew figures for C and V, so this is an assumption for the crew to replace with their own numbers; the rule is that the list is worth using when p exceeds their C / V.
+1. **A crew inspecting the top 20 places on the merged list finds a real pothole or speed bump at 40% or more of them.** Break-even argument: a crew visit pays off when the share p of visits that find a real defect, times the value V of fixing one, exceeds the cost C of a visit, that is p > C / V. A 40% target assumes a found defect is worth at least 2.5 visits. We have no crew figures for C and V, so this is an assumption the crew should replace with their own numbers; the list is worth using when p exceeds their C / V.
+2. **The merged list is more precise than single-drive detections on the same drives.** Merging is the part of the system that justifies the server and the extra drives, so it has to earn its place: precision of the merged top 20 must exceed the precision of the model's detections from one drive alone, measured on the same data. In the simulation (`ml/results/e12_merge_simulation.md`, made-up roads) one drive alone is right about 40% of the time, so condition 1 alone would not show that merging helps.
 
-How it is measured: confirmed detections over total detections in the Review screen, and by the merged list after several drives. **Pending the drive:** ___ of ___ detections confirmed.
+Both are the team's proposal. Precision matters more than recall here because sending a crew to an empty street costs more than missing one pothole.
+
+How it is measured after the drive: detections confirmed in the Review screen for single drives, and the share of merged places that hold a real defect when we check them. **Pending the drive:** ___ of ___ single-drive detections confirmed; ___ of the top ___ merged places real.
 
 ## 3. Current alternative
 
@@ -73,6 +76,16 @@ The decision: logistic regression. No more complex model was clearly better: its
 
 Offline, on held-out recordings (`ml/results/e1/table.md`, `e7`, `e11_proxy.md`): the model finds 136 of 254 potholes (recall 0.54, precision 0.22) and the threshold rule finds 80 (recall 0.31, precision 0.20); the 95% intervals for pothole recall in the published run (`ml/results/e1/M2/metrics.json`, `B1/metrics.json`) are 0.47 to 0.60 for the model (0.54) and 0.26 to 0.37 for the rule (0.31), which do not overlap. The faster fixed-regularisation rerun in `e11_proxy.md` has its own bootstrap intervals (model 0.61, 0.54 to 0.68; rule 0.31, 0.24 to 0.39), a slightly different model, so the two sets of figures are not interchangeable. A different measure, hit recall (pothole or bump, any single window) is 0.83 for the model in `e10_followup.md`; do not mix the two. Ranked-list proxy: in each held-out fold the 20 highest-scoring windows (kept 3 s apart) contain real hits 72 of 100 times for the model (95% interval 0.63 to 0.80) and 69 of 100 for the rule, above the 40% target but not separating the model from the rule, and taken from one recording set per fold, not from drives merged. The overall macro-F1 difference between model and rule is not statistically established (e7).
 
+Per fold (macro-F1, `ml/results/e1/table.md`):
+
+| fold | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|
+| threshold rule B1 | 0.500 | 0.496 | 0.477 | 0.434 | 0.495 |
+| logistic regression M2 | 0.502 | 0.515 | 0.478 | 0.477 | 0.521 |
+| difference | +0.002 | +0.019 | +0.001 | +0.043 | +0.026 |
+
+The model is ahead in all five folds, but folds 6 and 8 are ties (differences of 0.002 and 0.001). On all windows McNemar counts the rule right and the model wrong 275 times against 264 the other way (p = 0.67), and the rule has the better speed-bump recall (0.50 against 0.43). The model's clear advantage is on potholes (136 against 80 found).
+
 **Pending the drive.** The outcome on our own phone. Fill in from `ml/score_drive.py` (model vs threshold, same windows) and from the Review screen:
 
 | | Model | Threshold rule |
@@ -93,15 +106,15 @@ Report counts with the percentages. With only a few real events the margin is wi
 - **Mitigation tested on held-out recordings** (`ml/mitigation.py`, `ml/results/e10_followup.md`): alert only when two overlapping windows both flag. It cut false alerts per minute for the model from 2.30 to 1.79 (about 22% fewer) but cut hit recall from 0.83 to 0.53 and window precision from 0.42 to 0.32, so we did not adopt it. The remaining failure is not fixed by filtering: false alerts per minute stay high either way.
 - **Where the false alarms come from** (`ml/results/e11_proxy.md`, section 5): of the 802 windows the model flags that are labelled normal, 73% lie within 2.5 s of a labelled hit, so they are windows that catch the edge of a real event (an overlap and label-boundary effect, within a few tens of metres at driving speed, and they merge into the same alert), 19% are isolated windows with a jolt at least as strong as the median pothole, and 8% are isolated weaker jolts. The 19% are the cases the error analysis suspects are unlabelled manholes, joints or potholes; the data has no "other event" label so we cannot confirm that here. The real drive's Review step is where those can be checked.
 - **Two recall definitions, kept apart:** pothole recall 0.54 and precision 0.22 are per class (potholes only, `e1`); hit recall 0.83 with precision 0.42 treats pothole and speed bump as one "hit" (`e10`). The model finds about half of the potholes and about 0.8 of all hits.
-- **Two false-alert figures, and why:** the model card's 3.9 alerts per minute and the 2.30 above count differently (the model card merges overlapping windows into separate alerts by its own rule in Samer's evaluation code; `mitigation.py` counts runs of flagged windows, gaps up to 1.5 s merged, in which every window is labelled normal). The raw rate is 23.5 flagged normal windows per minute. The threshold rule is no better (22.4 flagged windows per minute), so false alarms are a property of the task and data, not a weakness the model adds.
+- **Two false-alert figures, and why:** the model card's 3.9 alerts per minute and the 2.30 above count differently (the model card merges overlapping windows into separate alerts by its own rule in Samer's evaluation code; `mitigation.py` counts runs of flagged windows, gaps up to 1.5 s merged, in which every window is labelled normal). The raw rate is 23.5 flagged normal windows per minute. The threshold rule is slightly lower (22.4 flagged normal windows per minute against the model's 23.5), so false alarms are mostly a property of the task and data, though the model adds a little.
 
 ## 8. Approved constraint
 
 The constraint approved in the proposal: the model must run on the phone in real time, with a measured latency and battery budget per hour of driving.
 
-- **Latency:** 0.8 ms mean per window, 0.82 ms at the 95th percentile, over 2,000 windows on an iPhone 15 Pro (Performance screen). A new window arrives every 500 ms, so it uses about 0.16% of the available time.
+- **Latency (transcribed from the phone's screen, not independently verified; see `docs/evidence/latency.md`):** 0.8 ms mean per window, 0.82 ms at the 95th percentile, over 2,000 windows on an iPhone 15 Pro (Performance screen). A new window arrives every 500 ms, so it uses about 0.16% of the available time.
 - **Size:** the model is 2.5 KB.
-- **Rate:** the phone sampled at a steady 50 Hz with no gaps while recording and detecting at the same time, tested for about 3 minutes.
+- **Rate (also read from the app's drive detail screen, not independently verified):** the phone sampled at a steady 50 Hz with no gaps while recording and detecting at the same time, tested for about 3 minutes.
 - **Battery per hour:** **Pending the drive.** The trip log writes it for Auto trips over 10 minutes while not charging: ___ % per hour (Record keeps the screen on, so use an Auto-only trip for the screen-off figure).
 - **Operating limit:** the app skips windows when the car is below 2 km/h, as in training. Sensitivity to weaker or stronger jolts is simulated in section 9.
 - **Evidence:** the phone figures are written up in `docs/evidence/latency.md`, with a development-machine timing from `app/src/__tests__/latency_bench.test.ts` (about 2.5 ms mean under jest, which overstates the phone's cost).
@@ -118,7 +131,7 @@ The topics below are each tied to the system:
 - **Fairness:** rougher roads produce more strong jolts and so more false alarms, so some neighbourhoods could be flooded with alerts or start being ignored (`ml/models/model_card.md`). The data has no "other event" class (manholes, joints), which makes this worse. Before any deployment the alert rate would have to be checked per area, and the ranked list uses several drives agreeing, not single detections.
 - **Safety:** the driver never touches the phone. Labels come from a passenger or are added afterwards.
 
-The most consequential risk is false alerts sending crews to empty places. A simulation (`api/scripts/simulate_merge.py`, `ml/results/e12_merge_simulation.md`, made-up roads with measured error rates as inputs) shows the size of the protection we rely on: one drive alone would be right about 40% of the time, and with the API's own merge two drives agreeing give about 89% of the top 20 correct, three drives about 97%. That is a ceiling, because the simulation scatters false alerts at random while real ones repeat at fixed features such as manholes, which merging would confirm. We tested one protection on held-out data, filtering single-window blips, and it costs too much recall (section 7). The protections we keep are the human review of every alert and the requirement that several drives agree before a place is listed (verified in the API, `README.md` five-minute workflow). What remains is a systematic bias when the road, car or phone differs from the training data. The model card allows "possibly" warning drivers; this project does not: the app and the report limit use to a ranked inspection list.
+The most consequential risk is false alerts sending crews to empty places. A simulation (`api/scripts/simulate_merge.py`, `ml/results/e12_merge_simulation.md`, made-up roads with measured error rates as inputs) bounds the protection we rely on. One drive alone would be right about 40% of the time. With the API's own merge and two drives, the top 20 are right about 89% of the time if false alerts fall at random places (a ceiling), about 76% if the measured 19% of them repeat at fixed sites, and about 48% if every false alert repeats at a fixed site (a floor). So merging is predicted to help even in the worst case, by an amount between 8 and 49 percentage points, and the drives decide where in that range we are. We tested one protection on held-out data, filtering single-window blips, and it costs too much recall (section 7). The protections we keep are the human review of every alert and the requirement that several drives agree before a place is listed (verified in the API, `README.md` five-minute workflow). What remains is a systematic bias when the road, car or phone differs from the training data. The model card allows "possibly" warning drivers; this project does not: the app and the report limit use to a ranked inspection list.
 
 ## 10. Working application
 
@@ -143,7 +156,7 @@ Two traced decisions:
 
 ## 13. Independent reproduction
 
-One-line summary for a reviewer: `python ml/reproduce.py` (quick), `cd ml/src && python p3_run_model.py B1 M2` (Samer's own code, identical published numbers), `python -m pytest -q ml/tests` (7 pass, 1 skipped without prediction files), `python ml/replay_drive.py ml/examples/sample_drive ...` (sensor rows to merged list).
+One-line summary for a reviewer: `python ml/reproduce.py` (quick), `cd ml/src && python p3_run_model.py B1 M2` (Samer's own code, identical published numbers), `python -m pytest -q ml/tests` (7 pass and 1 skipped; 8 pass once `p3_run_model.py` has written the prediction file), `python ml/replay_drive.py ml/examples/sample_drive ...` (sensor rows to merged list).
 
 ```bash
 pip install -r ml/requirements.txt

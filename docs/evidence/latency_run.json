@@ -1,0 +1,15 @@
+{
+ "what": "RoadSense latency per window, Performance screen, Measure latency",
+ "values_read_from_screen": {
+  "detector": "RoadSense model",
+  "windows": 2000,
+  "mean_ms": 0.8,
+  "p95_ms": 0.822
+ },
+ "device": "iPhone 15 Pro",
+ "ios": "27.0",
+ "app": "RoadSense Dev (development client)",
+ "date": "2026-11-30",
+ "how_captured": "text of the screen read by an automated helper and written down; no screenshot saved",
+ "verified_independently": false
+}
