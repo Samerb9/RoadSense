@@ -3,7 +3,6 @@ import { fetchPotholes, toMapPoint } from '@/api/client';
 import { loadServer } from '@/api/config';
 import { listDetections } from '@/detection/queue';
 import { labelPoints } from '@/storage/drives';
-import { mockMergedPoints } from './mockMerged';
 
 /** The phone's own detections, from the local queue. */
 async function detectionPoints(): Promise<MapPoint[]> {
@@ -32,15 +31,14 @@ async function detectionPoints(): Promise<MapPoint[]> {
  * Everything the map shows, from three sources:
  *  - label:     passenger taps from this phone's drives
  *  - detection: this phone's own detections, from the local queue
- *  - merged:    clustered potholes from the server (sample points until one is set)
+ *  - merged:    clustered potholes from the server (none until one is set)
  */
 /**
- * Merged potholes: from the server when one is set, otherwise made-up sample points.
- * When a server is set but unreachable, the map shows no merged points rather than fake ones.
+ * Merged potholes come only from the server. With no server set, or when it is unreachable, the map shows none.
  */
 async function mergedPoints(): Promise<MapPoint[]> {
   const server = await loadServer();
-  if (!server.url) return mockMergedPoints();
+  if (!server.url) return [];
   try {
     return (await fetchPotholes(server)).map(toMapPoint);
   } catch {

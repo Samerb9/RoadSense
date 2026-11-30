@@ -17,7 +17,8 @@ const BASE_CHOICES: { id: DetectorId; title: string }[] = [
   { id: 'roadsense', title: 'RoadSense model' },
   { id: 'threshold', title: 'Threshold' },
   { id: 'threshold-speed', title: 'Speed adjusted' },
-  { id: 'mock', title: 'Mock' },
+  // The Mock detector makes up detections to try the app, so release builds do not offer it.
+  ...(__DEV__ ? [{ id: 'mock' as const, title: 'Mock' }] : []),
 ];
 
 /** The detectors to offer. The built-in RoadSense model is always there; "Model" (a random forest) appears once one has been imported. */
