@@ -1,0 +1,236 @@
+{
+ "name": "M6 Random forest",
+ "folds": {
+  "6": {
+   "params": {
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "max_features": 0.5
+   },
+   "inner_macro_f1": 0.468,
+   "train_macro_f1": 0.7597,
+   "test_macro_f1": 0.5175,
+   "thr80": 0.6112691648239659,
+   "inner": [
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.46
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.468
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.453
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.445
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.467
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.455
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.387
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.395
+    ]
+   ],
+   "learned": null
+  },
+  "7": {
+   "params": {
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "max_features": "sqrt"
+   },
+   "inner_macro_f1": 0.478,
+   "train_macro_f1": 0.7524,
+   "test_macro_f1": 0.4315,
+   "thr80": 0.6059515143552134,
+   "inner": [
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.478
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.473
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.468
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.473
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.464
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.464
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.409
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.405
+    ]
+   ],
+   "learned": null
+  },
+  "8": {
+   "params": {
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "max_features": "sqrt"
+   },
+   "inner_macro_f1": 0.474,
+   "train_macro_f1": 0.7729,
+   "test_macro_f1": 0.4771,
+   "thr80": 0.5852979721190565,
+   "inner": [
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.474
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.467
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.47
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.469
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.466
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.463
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.43
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.437
+    ]
+   ],
+   "learned": null
+  },
+  "9": {
+   "params": {
+    "max_depth": 8,
+    "min_samples_leaf": 1,
+    "max_features": 0.5
+   },
+   "inner_macro_f1": 0.517,
+   "train_macro_f1": 0.744,
+   "test_macro_f1": 0.4167,
+   "thr80": 0.5420230575380446,
+   "inner": [
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.512
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.51
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.507
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.517
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.498
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.502
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.417
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.41
+    ]
+   ],
+   "learned": null
+  },
+  "10": {
+   "params": {
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "max_features": "sqrt"
+   },
+   "inner_macro_f1": 0.464,
+   "train_macro_f1": 0.7197,
+   "test_macro_f1": 0.554,
+   "thr80": 0.5883914589574892,
+   "inner": [
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.464
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.463
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.453
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.451
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": \"sqrt\"}",
+     0.455
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"max_features\": 0.5}",
+     0.45
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": \"sqrt\"}",
+     0.393
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 1, \"max_features\": 0.5}",
+     0.393
+    ]
+   ],
+   "learned": null
+  }
+ },
+ "seconds": 253.0
+}

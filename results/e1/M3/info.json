@@ -1,0 +1,476 @@
+{
+ "name": "M3 K-nearest neighbours",
+ "folds": {
+  "6": {
+   "params": {
+    "n_neighbors": 3,
+    "weights": "distance",
+    "metric": "euclidean"
+   },
+   "inner_macro_f1": 0.439,
+   "train_macro_f1": 0.9874,
+   "test_macro_f1": 0.4884,
+   "thr80": 0.0,
+   "inner": [
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.382
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.379
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.393
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.382
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.391
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.4
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.397
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.402
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.395
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.412
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.408
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.42
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.421
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.408
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.428
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.422
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.427
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.421
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.439
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.436
+    ]
+   ],
+   "learned": null
+  },
+  "7": {
+   "params": {
+    "n_neighbors": 3,
+    "weights": "distance",
+    "metric": "euclidean"
+   },
+   "inner_macro_f1": 0.439,
+   "train_macro_f1": 0.9885,
+   "test_macro_f1": 0.4354,
+   "thr80": 0.0,
+   "inner": [
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.409
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.401
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.406
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.409
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.407
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.411
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.407
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.417
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.41
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.425
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.415
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.427
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.432
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.436
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.43
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.428
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.427
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.419
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.439
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.433
+    ]
+   ],
+   "learned": null
+  },
+  "8": {
+   "params": {
+    "n_neighbors": 3,
+    "weights": "distance",
+    "metric": "euclidean"
+   },
+   "inner_macro_f1": 0.465,
+   "train_macro_f1": 0.9903,
+   "test_macro_f1": 0.419,
+   "thr80": 0.0,
+   "inner": [
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.389
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.382
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.397
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.386
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.398
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.4
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.407
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.415
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.413
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.409
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.433
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.428
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.434
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.45
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.458
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.463
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.451
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.448
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.465
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.465
+    ]
+   ],
+   "learned": null
+  },
+  "9": {
+   "params": {
+    "n_neighbors": 3,
+    "weights": "distance",
+    "metric": "manhattan"
+   },
+   "inner_macro_f1": 0.445,
+   "train_macro_f1": 0.9898,
+   "test_macro_f1": 0.4282,
+   "thr80": 0.0,
+   "inner": [
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.373
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.367
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.382
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.376
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.386
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.389
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.402
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.405
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.404
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.416
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.419
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.418
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.416
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.432
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.428
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.44
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.427
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.44
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.431
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.445
+    ]
+   ],
+   "learned": null
+  },
+  "10": {
+   "params": {
+    "n_neighbors": 3,
+    "weights": "distance",
+    "metric": "euclidean"
+   },
+   "inner_macro_f1": 0.431,
+   "train_macro_f1": 0.9981,
+   "test_macro_f1": 0.4545,
+   "thr80": 0.0,
+   "inner": [
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.355
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.364
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.371
+    ],
+    [
+     "{\"n_neighbors\": 25, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.378
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.391
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.394
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.403
+    ],
+    [
+     "{\"n_neighbors\": 15, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.399
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.405
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.409
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.411
+    ],
+    [
+     "{\"n_neighbors\": 9, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.414
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.398
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.416
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.407
+    ],
+    [
+     "{\"n_neighbors\": 5, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.416
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"euclidean\"}",
+     0.419
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"uniform\", \"metric\": \"manhattan\"}",
+     0.417
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"euclidean\"}",
+     0.431
+    ],
+    [
+     "{\"n_neighbors\": 3, \"weights\": \"distance\", \"metric\": \"manhattan\"}",
+     0.426
+    ]
+   ],
+   "learned": null
+  }
+ },
+ "seconds": 35.5
+}

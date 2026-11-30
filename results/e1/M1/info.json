@@ -1,0 +1,191 @@
+{
+ "name": "M1 Gaussian Naive Bayes",
+ "folds": {
+  "6": {
+   "params": {
+    "var_smoothing": 0.001,
+    "priors": "uniform"
+   },
+   "inner_macro_f1": 0.483,
+   "train_macro_f1": 0.4811,
+   "test_macro_f1": 0.4879,
+   "thr80": 0.5700126033155954,
+   "inner": [
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"empirical\"}",
+     0.479
+    ],
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"uniform\"}",
+     0.483
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"empirical\"}",
+     0.479
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"uniform\"}",
+     0.483
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"empirical\"}",
+     0.479
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"uniform\"}",
+     0.483
+    ]
+   ],
+   "learned": null
+  },
+  "7": {
+   "params": {
+    "var_smoothing": 0.001,
+    "priors": "empirical"
+   },
+   "inner_macro_f1": 0.498,
+   "train_macro_f1": 0.5151,
+   "test_macro_f1": 0.4423,
+   "thr80": 0.029140596876496023,
+   "inner": [
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"empirical\"}",
+     0.498
+    ],
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"uniform\"}",
+     0.486
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"empirical\"}",
+     0.498
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"uniform\"}",
+     0.487
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"empirical\"}",
+     0.498
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"uniform\"}",
+     0.487
+    ]
+   ],
+   "learned": null
+  },
+  "8": {
+   "params": {
+    "var_smoothing": 0.001,
+    "priors": "uniform"
+   },
+   "inner_macro_f1": 0.5,
+   "train_macro_f1": 0.5045,
+   "test_macro_f1": 0.4934,
+   "thr80": 0.4544174723911593,
+   "inner": [
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"empirical\"}",
+     0.497
+    ],
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"uniform\"}",
+     0.5
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"empirical\"}",
+     0.497
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"uniform\"}",
+     0.5
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"empirical\"}",
+     0.497
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"uniform\"}",
+     0.5
+    ]
+   ],
+   "learned": null
+  },
+  "9": {
+   "params": {
+    "var_smoothing": 0.001,
+    "priors": "empirical"
+   },
+   "inner_macro_f1": 0.495,
+   "train_macro_f1": 0.5052,
+   "test_macro_f1": 0.4548,
+   "thr80": 0.046103317275601824,
+   "inner": [
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"empirical\"}",
+     0.495
+    ],
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"uniform\"}",
+     0.495
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"empirical\"}",
+     0.494
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"uniform\"}",
+     0.495
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"empirical\"}",
+     0.494
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"uniform\"}",
+     0.495
+    ]
+   ],
+   "learned": null
+  },
+  "10": {
+   "params": {
+    "var_smoothing": 0.001,
+    "priors": "uniform"
+   },
+   "inner_macro_f1": 0.475,
+   "train_macro_f1": 0.4778,
+   "test_macro_f1": 0.5176,
+   "thr80": 0.32574459538904627,
+   "inner": [
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"empirical\"}",
+     0.473
+    ],
+    [
+     "{\"var_smoothing\": 0.001, \"priors\": \"uniform\"}",
+     0.475
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"empirical\"}",
+     0.473
+    ],
+    [
+     "{\"var_smoothing\": 1e-06, \"priors\": \"uniform\"}",
+     0.475
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"empirical\"}",
+     0.473
+    ],
+    [
+     "{\"var_smoothing\": 1e-09, \"priors\": \"uniform\"}",
+     0.475
+    ]
+   ],
+   "learned": null
+  }
+ },
+ "seconds": 1.4
+}

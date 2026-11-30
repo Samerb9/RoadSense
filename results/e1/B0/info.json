@@ -1,0 +1,51 @@
+{
+ "name": "B0 never",
+ "folds": {
+  "6": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.3077,
+   "test_macro_f1": 0.3051,
+   "thr80": NaN,
+   "inner": [],
+   "learned": null
+  },
+  "7": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.3081,
+   "test_macro_f1": 0.3029,
+   "thr80": NaN,
+   "inner": [],
+   "learned": null
+  },
+  "8": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.3065,
+   "test_macro_f1": 0.3097,
+   "thr80": NaN,
+   "inner": [],
+   "learned": null
+  },
+  "9": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.3087,
+   "test_macro_f1": 0.2989,
+   "thr80": NaN,
+   "inner": [],
+   "learned": null
+  },
+  "10": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.3048,
+   "test_macro_f1": 0.3138,
+   "thr80": NaN,
+   "inner": [],
+   "learned": null
+  }
+ },
+ "seconds": 0.1
+}

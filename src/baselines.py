@@ -1,115 +1,87 @@
 """
-Non-ML baselines (CLAUDE.md section 7): the classic phone-based pothole rules, mapped onto our window features.
+Simple non-ML baselines (CLAUDE.md 7.1). Every threshold is learned on the training rows only.
 
-    B0  never                     always "normal" (the accuracy trap)
-    B1  Z-THRESH   v_absmax  >= τ  biggest vertical jolt above a limit
-    B2  Z-DIFF     v_jerk_max >= τ fastest change between consecutive samples
-    B3  STDEV(Z)   v_std     >= τ  overall vertical shaking (main baseline)
-    B4  G-ZERO     v_min     <= -τ strong downward drop
-
-Each rule learns, from the training rows only:
-  τ  : the cut-off with the best hit-vs-normal F1;
-  τ2 : a hit window is "pothole" if h_max >= τ2, else "speed_bump" (best balanced accuracy on training hits).
-The ranking score (for AP and the 80%-recall threshold) is the feature itself (negated for "<=" rules).
-They plug into src.cv.run_lofo like any scikit-learn classifier.
+hit vs normal : hit if direction * feature >= tau, tau chosen to maximize hit-vs-normal F1
+pothole vs bump: among hit windows, pothole if d2 * f* >= tau2; f*, d2, tau2 chosen to maximize balanced accuracy
 """
 import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin
 
-try:
-    from src.config import CLASSES
-except ImportError:
-    from config import CLASSES
-
-POTHOLE_FEATURE = "h_max"
+from common import FEATURES_ALL
 
 
-def best_f1_threshold(score, is_hit):
-    """Cut-off t maximizing F1 of 'score >= t' for hit vs normal. Ties -> the higher cut-off (fewer alarms)."""
-    score, is_hit = np.asarray(score, float), np.asarray(is_hit, bool)
-    order = np.argsort(-score, kind="mergesort")
-    s, h = score[order], is_hit[order]
-    tp = np.cumsum(h)
-    n_pred = np.arange(1, len(s) + 1)
-    last = np.r_[s[1:] != s[:-1], True]            # evaluate only at the end of each run of equal values
-    f1 = 2 * tp[last] / (h.sum() + n_pred[last])
-    return float(s[last][int(np.argmax(f1))]), float(f1.max())
+def _best_f1_threshold(score, pos):
+    """Threshold t maximizing F1 of (score >= t) for the positive mask. Returns (t, f1)."""
+    o = np.argsort(-score, kind="stable"); s = score[o]; y = pos[o].astype(float)
+    tp = np.cumsum(y); k = np.arange(1, len(s) + 1)
+    f1 = 2 * tp / (k + y.sum())
+    last = np.r_[s[1:] != s[:-1], True]           # only cut where the value changes
+    f1 = np.where(last, f1, -1)
+    i = int(np.argmax(f1))
+    return float(s[i]), float(f1[i])
 
 
-def best_balanced_threshold(x_bump, x_pothole):
-    """Cut-off t2: 'pothole if x >= t2' with the best balanced accuracy (mean of bump and pothole recall)."""
-    x_bump, x_pothole = np.sort(np.asarray(x_bump, float)), np.sort(np.asarray(x_pothole, float))
-    if len(x_bump) == 0 or len(x_pothole) == 0:
-        return float("inf") if len(x_pothole) == 0 else float("-inf"), float("nan")
-    cand = np.unique(np.r_[x_bump, x_pothole, np.inf])
-    bump_rec = np.searchsorted(x_bump, cand, side="left") / len(x_bump)            # bumps below t2
-    pot_rec = 1 - np.searchsorted(x_pothole, cand, side="left") / len(x_pothole)    # potholes at or above t2
-    bal = (bump_rec + pot_rec) / 2
-    i = int(np.argmax(bal))
-    return float(cand[i]), float(bal[i])
+def _best_ba_threshold(score, pos):
+    """Threshold t maximizing balanced accuracy of (score >= t) -> positive. Returns (t, ba)."""
+    o = np.argsort(-score, kind="stable"); s = score[o]; y = pos[o]
+    P, N = y.sum(), (~y).sum()
+    tpr = np.cumsum(y) / P; fpr = np.cumsum(~y) / N
+    ba = (tpr + 1 - fpr) / 2
+    last = np.r_[s[1:] != s[:-1], True]
+    ba = np.where(last, ba, -1)
+    i = int(np.argmax(ba))
+    return float(s[i]), float(ba[i])
 
 
-class ThresholdRule:
-    """Hit if feature >= τ (direction '>=') or feature <= τ (direction '<='); then pothole vs bump by h_max >= τ2."""
+class ThresholdRule(BaseEstimator, ClassifierMixin):
+    def __init__(self, feature="v_absmax", direction=1, split_features=tuple(FEATURES_ALL)):
+        self.feature, self.direction, self.split_features = feature, direction, split_features
 
-    def __init__(self, feature, direction=">=", pothole_feature=POTHOLE_FEATURE):
-        assert direction in (">=", "<=")
-        self.feature, self.direction, self.pothole_feature = feature, direction, pothole_feature
-        self.classes_ = np.array(CLASSES)
-
-    def hit_score(self, X):
-        x = X[self.feature].to_numpy(float)
-        return x if self.direction == ">=" else -x
-
-    def fit(self, X, y):
+    def fit(self, X, y, **kw):
         y = np.asarray(y)
-        hit = y != "normal"
-        self.tau_score_, self.train_f1_ = best_f1_threshold(self.hit_score(X), hit)
-        hp = X[self.pothole_feature].to_numpy(float)
-        self.tau2_, self.train_bal_acc_ = best_balanced_threshold(hp[y == "speed_bump"], hp[y == "pothole"])
-        tau = self.tau_score_ if self.direction == ">=" else -self.tau_score_
-        self.learned_ = {"tau": round(tau, 5), "rule": f"{self.feature} {self.direction} {tau:.4g}",
-                         "tau2_h_max": round(self.tau2_, 5), "train_hit_f1": round(self.train_f1_, 4),
-                         "train_bump_vs_pothole_bal_acc": round(self.train_bal_acc_, 4)}
+        s = self.direction * X[self.feature].to_numpy(float)
+        self.tau_, f1 = _best_f1_threshold(s, y != "normal")
+        hits = y != "normal"
+        best = (-1, None, None, None)
+        for f in self.split_features:
+            v = X.loc[hits, f].to_numpy(float)
+            for d in (1, -1):
+                t, ba = _best_ba_threshold(d * v, y[hits] == "pothole")
+                if ba > best[0]:
+                    best = (ba, f, d, t)
+        self.ba2_, self.f2_, self.d2_, self.tau2_ = best
+        self.classes_ = np.array(["normal", "pothole", "speed_bump"])
+        self.learned_ = {"feature": self.feature, "direction": self.direction, "tau": round(self.tau_, 4),
+                         "train_hit_f1": round(f1, 4), "split_feature": self.f2_, "split_direction": self.d2_,
+                         "tau2": round(self.tau2_, 4), "train_balanced_acc": round(self.ba2_, 4)}
         return self
 
+    def hit_score(self, X):
+        return self.direction * X[self.feature].to_numpy(float)
+
     def predict(self, X):
-        hit = self.hit_score(X) >= self.tau_score_
-        pothole = X[self.pothole_feature].to_numpy(float) >= self.tau2_
-        return np.where(~hit, "normal", np.where(pothole, "pothole", "speed_bump"))
-
-    def predict_proba(self, X):
-        """Rules give no probabilities: one-hot of the predicted class (the ranking uses hit_score instead)."""
-        pred = self.predict(X)
-        return (pred[:, None] == self.classes_[None, :]).astype(float)
+        hit = self.hit_score(X) >= self.tau_
+        pot = self.d2_ * X[self.f2_].to_numpy(float) >= self.tau2_
+        return np.where(~hit, "normal", np.where(pot, "pothole", "speed_bump"))
 
 
-class NeverRule:
-    """B0: always 'normal'. Constant score, so it can't rank windows (AP = share of hits)."""
-
-    def __init__(self):
-        self.classes_ = np.array(CLASSES)
-
-    def fit(self, X, y):
-        self.learned_ = {"rule": "always normal"}
+class NeverRule(BaseEstimator, ClassifierMixin):
+    """B0: always 'normal' (the accuracy trap)."""
+    def fit(self, X, y, **kw):
+        self.classes_ = np.array(["normal", "pothole", "speed_bump"]); self.learned_ = None
         return self
 
     def hit_score(self, X):
         return np.zeros(len(X))
 
     def predict(self, X):
-        return np.full(len(X), "normal", dtype=object)
-
-    def predict_proba(self, X):
-        p = np.zeros((len(X), len(CLASSES)))
-        p[:, CLASSES.index("normal")] = 1
-        return p
+        return np.array(["normal"] * len(X))
 
 
-# id -> (name for tables, factory, feature columns the rule needs)
-BASELINES = {
-    "b0_never": ("B0 never", NeverRule, ["v_std"]),
-    "b1_z_thresh": ("B1 Z-THRESH", lambda: ThresholdRule("v_absmax"), ["v_absmax", POTHOLE_FEATURE]),
-    "b2_z_diff": ("B2 Z-DIFF", lambda: ThresholdRule("v_jerk_max"), ["v_jerk_max", POTHOLE_FEATURE]),
-    "b3_stdev_z": ("B3 STDEV(Z)", lambda: ThresholdRule("v_std"), ["v_std", POTHOLE_FEATURE]),
-    "b4_g_zero": ("B4 G-ZERO", lambda: ThresholdRule("v_min", "<="), ["v_min", POTHOLE_FEATURE]),
+RULES = {
+    "B0": ("never", lambda: NeverRule()),
+    "B1": ("Z-THRESH v_absmax", lambda: ThresholdRule("v_absmax", 1)),
+    "B2": ("Z-DIFF v_jerk_max", lambda: ThresholdRule("v_jerk_max", 1)),
+    "B3": ("STDEV(Z) v_std", lambda: ThresholdRule("v_std", 1)),
+    "B4": ("G-ZERO v_min", lambda: ThresholdRule("v_min", -1)),
 }

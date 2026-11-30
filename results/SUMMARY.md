@@ -1,0 +1,23 @@
+# RoadSense ML v2: results in one page
+
+Data: 4,751 real windows (after removing 106 duplicates): 4,061 normal, 436 speed bump, 254 pothole. Every score below is
+measured on recordings and places the model never saw (nested leave-one-fold-out over 5 folds).
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Which model is best? | Logistic regression: macro-F1 0.502 (accuracy 0.755). It finds 136 of 254 pothole windows (54 %) | `e1/table.md` |
+| Does it beat the threshold rule? | Not proven overall. The rule (B1) gets 0.484 and finds 80 of 254 potholes. The model wins in 5/5 folds and finds significantly more potholes (z = 5.03), but McNemar on all windows gives p = 0.667 and the bootstrap interval of the difference is [−0.017, +0.057] | `e1`, `e7` |
+| How should class imbalance be handled? | Some correction is essential: without it logistic regression finds only 13 of 254 potholes. Class weights, oversampling and light jitter all work about equally (0.502–0.516) | `e2/table.md` |
+| Do features or scaling matter? | Little: all variants 0.486–0.519. The most useful features are the vertical energy bands and the vertical jolt size; `peak_gap_s` and `v_first_sign` add nothing | `e3/table.md` |
+| Over- or under-fitting? | The good models (logistic regression, SVM, Naive Bayes, MLP) have small train–test gaps (0.018–0.032) and pick their most regularized settings, so they are limited by what the features can tell. KNN, boosting and the forest over-fit (gaps 0.27–0.55). More data helps logistic regression only a little (learning curve flattens) | `e4/table.md` |
+| What if we had split randomly? | The forest would look far better than it is: 0.659 instead of 0.410 | `e5/table.md` |
+| Can unsupervised learning find the classes? | No (k = 3 clusters vs labels: ARI 0.075). An "unusual window" score finds hits above chance (AUC 0.748) but below the rule (0.859) | `e6/table.md` |
+| Does it fit on a phone? | Yes: 2.5 KB, about 0.001 ms per window | `e8/table.md` |
+| Does it work with another car and phone? | Not tested. Every test fold holds out whole recordings and places the model never saw (unseen routes), but all recordings come from one data collection | limitation |
+| What goes wrong? | Potholes vs bumps (157 bumps → pothole, 82 potholes → bump); false alarms on the strongest normal-road jolts (74 % of the top fifth flagged), many of which look like real, unlabelled jolts; missed potholes are weak jolts | `07_errors/summary.md` |
+
+**Recommendation.** On this data a simple, well-tuned model is as good as anything more complex, and it beats the
+threshold rule at finding potholes (54 % vs 31 % of pothole windows) without a clear overall gain. For a maintenance team, the
+model's ranked list is the better tool, with a person checking each place. For driver warnings, neither is ready: about 4
+separate false alerts per minute of driving. The next gains would come from the data, not from the model: an "other event"
+label for manholes and joints, more potholes, and features that capture the shape of a jolt over time.

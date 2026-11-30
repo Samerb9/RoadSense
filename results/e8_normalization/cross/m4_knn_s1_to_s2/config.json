@@ -1,7 +1,0 @@
-{
-  "seed": 490,
-  "git_commit": "1c05346",
-  "experiment": "e8_normalization/cross",
-  "direction": "S1->S2",
-  "folds": []
-}
