@@ -1,13 +1,83 @@
 # RoadSense
 
-EECE 490 (AUB) semester project: detecting and mapping potholes with smartphone sensors.
+EECE 490 (AUB) semester project: detecting and mapping potholes with smartphone sensors. Team: Samer Bannout (data and ML) and Christopher Ferzli (app, API, dashboard).
+
+**Problem.** Municipalities do not know which streets are worst, because road damage is reported ad hoc and manual surveys are slow and expensive. RoadSense turns phones in ordinary cars into a survey: each phone classifies 2.5 s windows of its motion sensors as normal, speed bump or pothole, and a server merges detections from many drives into a ranked list of places for a maintenance crew to inspect.
+
+**Intended user.** Municipal road-maintenance teams. The output is a ranked list for human inspection, not an automatic decision and not a driver warning.
+
+**Approved real-world constraint** (proposal section 6): the model must run on the phone in real time, with a measured latency and battery budget per hour of driving. Also stated there: variability between phones, cars and mounts, and few labelled potholes (class imbalance).
 
 | Folder | What | Owner |
 |---|---|---|
-| `app/` | Expo (React Native) app: drive recorder, labeling, map, and later on-device detection | Christopher |
-| `api/` | FastAPI service that receives detections and merges them with DBSCAN (not started) | Christopher |
-| `dashboard/` | Web map of ranked potholes (not started) | Christopher |
-| `ml/` | Preprocessing, features, models, evaluation (Samer's repo or folder) | Samer |
+| `app/` | Expo (React Native) iPhone app: drive recorder, labelling, Review, map, live detection with the built-in model, Auto mode | Christopher |
+| `api/` | FastAPI service that receives detections and merges them across drives with DBSCAN, plus the web map dashboard. Dockerized | Christopher |
+| `ml/` | Samer's model, data, inference code and results, vendored from github.com/Samerb9/RoadSense (see `ml/README.md`) | Samer |
+| `docs/` | Feature spec, API contract, UI rules | both |
+
+## Reproduce the main results
+
+Python 3.13 with the pinned versions in `ml/requirements.txt` (scikit-learn must be 1.9.1 to load the model file).
+
+```bash
+pip install -r ml/requirements.txt
+python ml/inference/test_parity.py                 # model, features and exported weights agree: prints ALL PARITY TESTS PASSED
+cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
+```
+
+The full training and evaluation (all experiments, tables, figures) is `python run_all.py` in Samer's repository, which also holds the training data pipeline. `ml/data/Dataset.csv` is the 4,857-window feature table it produces.
+
+The phone app computes the same 16 features and the same probabilities in TypeScript, checked against the reference windows (`app/src/__tests__/roadsense.test.ts`, within 1e-6):
+
+```bash
+cd app && npm install && npx jest src/__tests__/roadsense
+```
+
+Score a drive recorded with the app, model against the threshold rule on the same windows:
+
+```bash
+python ml/score_drive.py <drive_folder>
+```
+
+## Run the API (Docker)
+
+```bash
+docker build -t roadsense-api api
+docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api
+python3 api/scripts/check_failures.py             # expected vs observed for bad inputs (all must say ok)
+```
+
+Details, merging rules and endpoints are in `api/README.md`.
+
+## Reliability: what happens when things go wrong
+
+Checked with `api/scripts/check_failures.py` against the Docker container (with and without an API key), plus the app tests:
+
+| Situation | Expected and observed |
+|---|---|
+| Raw sensor samples or any extra field sent | Refused with 422, so raw traces cannot leave the phone by mistake |
+| Latitude out of range, confidence above 1, unknown class, empty or 501-item batch, body not JSON | 422 |
+| Same detection id sent twice | 200, counted as a duplicate, stored once |
+| Missing or wrong API key (when a key is set) | 401 |
+| Unknown pothole id | 404 |
+| Container restarted | Same 271 detections, 13 drives and 32 merged potholes afterwards (data is on a Docker volume) |
+| Server unreachable while driving | Detections stay in the phone's queue, the error is reported, and they are sent when the server is back (`upload.test.ts`) |
+| No GPS fix for a detection | Skipped and counted as "skipped, no GPS", never uploaded with a made-up position |
+| Phone sensors drop out for over 100 ms | The RoadSense detector restarts its window, nothing is invented across the gap |
+
+## Responsible ML
+
+| Topic | What the system does, and the evidence |
+|---|---|
+| Privacy | GPS reveals where people drive. Only detection fields (id, drive, time, position, class, confidence) are uploaded, and the server rejects anything else (422 case above). Raw sensor traces stay on the phone. |
+| Errors and human oversight | About 3.9 false alerts per minute of driving, and the model finds 54% of pothole windows (Samer's out-of-fold results, `ml/results/SUMMARY.md`). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
+| Robustness | Only one car and phone were in the training data, so other cars and phones are untested. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
+| Safety | The passenger labels; the driver never uses the phone. |
+
+## Status and limits
+
+- Not yet measured: a real drive with the app (model vs threshold on the same windows, `ml/score_drive.py`), battery drain per hour (Performance screen), and a second car or phone.
+- Model vs threshold rule: better in 5 of 5 folds and finds more potholes, but the overall difference is not statistically established (McNemar p = 0.67). See `ml/results/SUMMARY.md`.
 
 ## Run the app on an iPhone
 
@@ -58,6 +128,7 @@ If the app is killed mid-drive, the data up to the last write (≤ 2 s earlier) 
 | `ax, ay, az` | acceleration **including gravity**, m/s², in phone axes |
 | `gx, gy, gz` | gravity estimate, m/s². The vertical component is `(a · g) / |g|` |
 | `lat, lon, speed_mps, gps_acc_m` | latest GPS fix (1 Hz), forward-filled. Empty if the fix is older than 5 s |
+| `wx, wy, wz` | rotation rate, rad/s (DeviceMotion). Added for the RoadSense model, which uses the gyroscope. Older drives have 12 columns without these |
 | `label` | class written on the sample nearest a tap, if any. **`labels.csv` is the source of truth** |
 
 `labels.csv`: `t_ms,label,lat,lon`, one row per tap, after undos. lat/lon is the latest GPS fix at the moment of the tap, and is empty if there was no fix in the last 5 s. Taps come late (reaction time), so shift them when building windows.
