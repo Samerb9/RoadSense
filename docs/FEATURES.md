@@ -8,13 +8,13 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Storage:** one folder per drive with `data.csv`, `labels.csv` (with the GPS position of each tap) and `meta.json`. Data is appended every 2 seconds, and an interrupted drive is repaired on the next launch.
 - **Drives:** list, detail with stats and label counts, share as zip, delete with confirmation.
 - **Sensor check:** live Hz, longest gap, gravity size and GPS, used before a drive.
-- **Map:** native tab bar and native Liquid Glass header buttons, a native Filters menu (type, source, 70% confidence), clustering, glass detail card with "False alarm" and "Fixed", ranked list over the map, locate button. Points come from your own labels and sample merged points (mock).
+- **Map:** native tab bar and native Liquid Glass header buttons, a native Filters menu (type, source, 70% confidence), clustering, glass detail card with "False alarm" and "Fixed", ranked list over the map, locate button. Points come from your own labels, your detections and, when a server is set, merged potholes from it. There are no sample points.
 - **Motion:** shared motion values, native-driver press, sheet and fade animations, Reduce Motion respected.
 - **Brand:** road mark and icon generated from one mask (`app/scripts`), light blue accent.
 
 - **Detection (threshold baseline):** live detection from the 50 Hz stream with 1 s windows every 0.5 s, 13 features per `docs/FEATURE_SPEC.md`, threshold or speed-adjusted threshold or mock detector, adjustable threshold, a forest evaluator for the exported model (stub until Samer's model exists), a local queue of detections, shown on the map as "Detected".
 - **Performance screen:** latency of features plus prediction over 2000 windows (mean, 95th percentile, max), and a 10 minute battery run reported as percent per hour. Results can be shared as text for the report.
-- **Server link:** server address, optional API key and an off-by-default "Send detections" switch (only detection fields are sent, see `docs/API_CONTRACT.md`). Merged potholes and feedback use the server when one is set. Without one, the map shows sample points, labelled "Sample data".
+- **Server link:** server address, optional API key and an off-by-default "Send detections" switch (only detection fields are sent, see `docs/API_CONTRACT.md`). Merged potholes and feedback use the server when one is set. Without one, the map shows no merged points.
 - **Review labels:** a chart of vertical acceleration for the whole drive and a 10 s zoom, with the labels marked. Select a label, move it by tapping or nudging by 0.1 s, change its type, delete it, or add one. The original taps are kept in `labels_raw.csv`.
 
 - **Home:** one big Record tile (a Detecting tile appears while detection runs), an overview (drives, distance, labels), a searchable list of drives, Select (share or delete several), Share all, and a More menu for Detect, Sensor check, Performance, Server and Settings.
@@ -26,16 +26,20 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Server status:** a small notice when the server is offline or detections are waiting, and detections send themselves when the app comes into view and the server answers.
 - **Settings:** units (metric or imperial), haptics, delete all drives, delete detections, version.
 
-- **Mock detections** (the Mock detector under Advanced) are counted and buzz the phone, but are never saved, shown on the map or sent to a server.
+- **Mock detections** (the Mock detector under Advanced, development builds only) are counted and buzz the phone, but are never saved, shown on the map or sent to a server.
 
 - **Auto mode.** A switch on the home screen. While on, the app watches your speed cheaply in the background (the system shows its location indicator) and **starts by itself above about 20 km/h**, detects potholes with the model, and stops after about 2 minutes nearly stopped. Each trip makes one "Auto" drive containing about 10 second raw clips around every detection, labelled by the model, plus the detections themselves (shown as "Detected" pins). Windows are gated by speed, so picking the phone up while standing still is not a pothole. It stops and switches itself off if the battery drops under 15% and the phone is not charging.
-- **Model import.** Settings, Model: import the forest JSON exported by the Python side (format in `FEATURE_SPEC.md`). It is checked before use (shape, indexes, no loops, size). With a model, Auto and Detect use it. Without one, Auto uses the threshold detector scaled by speed.
+- **Model import.** Settings, Model: import the forest JSON exported by the Python side (format in `FEATURE_SPEC.md`). It is checked before use (shape, indexes, no loops, size). With a model, Auto and Detect use it. Without one, Auto uses the built-in RoadSense model (or the threshold detector scaled by speed if you picked it).
 - **Limits of Auto (iOS).** It needs "Always" location access and a build that includes the background location mode and `expo-task-manager`. It works while the app is running in the background, including with the screen locked. If the app is **force-quit**, iOS does not restart it. Motion sensors in the background are expected to keep working under background location, and are checked on a real device. A public App Store release needs a justification for Always location.
+
+- **RoadSense model (default detector).** Samer's logistic regression, built into the app (`src/detection/roadsense/`): 2.5 s windows, 16 features from vertical and horizontal acceleration and the gyroscope, rebuilt from the phone's samples the way the training data was (100 Hz grid, pairs averaged to 50 Hz). Checked against the model's own reference windows. Windows known to be under 2 km/h are skipped. See `FEATURE_SPEC.md`.
+- **Rotation rate in drives.** `data.csv` has three extra columns, `wx, wy, wz` (rad/s). Older drives with 12 columns still open. `ml/score_drive.py` scores a drive with them.
+- **Trip log.** Every Auto trip and Detect run over a minute adds a line by itself (detector, time, windows, detections, latency, Hz, battery and battery per hour for runs over 10 minutes). Performance screen, Trip log: share as CSV or clear.
+- **API.** Dockerized FastAPI service and map dashboard under `api/`, with `scripts/check_failures.py` for bad-input checks.
 
 ## Not built yet
 
-- The trained model (Samer's), and tuned thresholds. Auto works with the threshold detector until the model is imported.
-- The API and the dashboard (in progress under `api/`).
+- A model trained on the app's own recordings. The built-in one was trained on another logger's data.
 - Importing another logger app's export.
 
 ## Deliberately not built

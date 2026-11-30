@@ -2,6 +2,12 @@
 
 Newest first. Store builds, decisions and known issues. Not a list of commits.
 
+## 2026-11-30
+
+- The built-in RoadSense model is now the default detector, with the training signal rebuilt on the phone, rotation rate (`wx, wy, wz`) recorded in drives, and an automatic trip log with latency, Hz and battery. Made-up data removed from release builds: no sample points on the map, and the Mock detector is development only. Needs a new build (the gyroscope columns and trip log only exist in builds made after this).
+- Checked on an iPhone 15 Pro (dev build): the model ran at 50 Hz with GPS and no errors, 0.8 ms per window on the Performance screen. Not measured yet: a real drive, battery per hour, a second phone or car.
+- Device build 7 started with `eas build --profile device`. Build 6 was cancelled because it still had sample map points.
+
 ## 2026-11-17
 
 - Auto mode (background detection), model import, a speed gate, and Auto drives made of clips. Needs a new dev build and release build (background location and `expo-task-manager`). Tested here: the pure logic (controller, clip recorder, model checks, speed gate). Still to check on a real device: arming, starting by itself, background sensors with the screen locked, and battery use.
