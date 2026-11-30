@@ -28,11 +28,13 @@ Python 3.13 with the pinned versions in `ml/requirements.txt` (scikit-learn must
 ```bash
 pip install -r ml/requirements.txt
 python ml/inference/test_parity.py                 # model, features and exported weights agree: prints ALL PARITY TESTS PASSED
-python ml/reproduce.py                             # threshold rule vs logistic regression, fold by fold: prints PASS
+python ml/reproduce.py                             # threshold rule vs logistic regression, fold by fold: prints PASS (quick, approximate)
+(cd ml/src && python p3_run_model.py B1 M2)        # Samer's own code: rewrites ml/results/e1/B1 and M2 metrics identically (0.484, 0.502)
+python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and follow-up tests: ml/results/e11_proxy.md, e10_followup.md
 cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
 ```
 
-The full training and evaluation (all experiments, tables, figures) is `python run_all.py` in Samer's repository, which also holds the training data pipeline. `ml/data/Dataset.csv` is the 4,857-window feature table it produces.
+The full training and evaluation (all experiments, tables, figures) is `python run_all.py` in Samer's repository, which also holds the training data pipeline. `ml/data/Dataset.csv` is the feature table it produces: 4,857 rows, of which 4,751 are unique (106 exact duplicates are removed first, as in all the reported numbers). Samer's code is in `ml/src`.
 
 The phone app computes the same 16 features and the same probabilities in TypeScript, checked against the reference windows (`app/src/__tests__/roadsense.test.ts`, within 1e-6):
 
@@ -55,7 +57,15 @@ python3 api/scripts/check_failures.py             # expected vs observed for bad
 bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
 ```
 
-Details, merging rules and endpoints are in `api/README.md`.
+Details, merging rules and endpoints are in `api/README.md`. The data `seed.py` posts is synthetic and only for demonstrating the dashboard.
+
+Replay a recorded drive through the whole chain (sensor rows, model, detections, API, merged list) without a phone, using the sample drive in `ml/examples/sample_drive` (a real sensor recording with synthetic GPS positions):
+
+```bash
+python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8000 --drive-id a --again b
+```
+
+Expected: about 50 detections per drive and a merged list in which each place has 2 confirmations (the second drive is a copy, so this checks the pipeline, not the road).
 
 ## Try the whole workflow in five minutes
 
@@ -91,7 +101,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Topic | What the system does, and the evidence |
 |---|---|
 | Privacy | GPS reveals where people drive. Only detection fields (id, drive, time, position, class, confidence) are uploaded, and the server rejects anything else (422 case above). Raw sensor traces stay on the phone. |
-| Errors and human oversight | About 3.9 false alerts per minute of driving, and the model finds 54% of pothole windows (Samer's out-of-fold results, `ml/results/SUMMARY.md`). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
+| Errors and human oversight | About 3.9 false alerts per minute of driving by the model card's count (2.3 by `ml/mitigation.py`'s stricter count; 23.5 flagged normal windows per minute), and the model finds 54% of pothole windows (Samer's out-of-fold results, `ml/results/SUMMARY.md`). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
 | Robustness | Only one car and phone were in the training data, so other cars and phones are untested. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
 | Safety | The passenger labels; the driver never uses the phone. |
 

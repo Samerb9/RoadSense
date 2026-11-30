@@ -1,0 +1,4 @@
+{
+ "drive_id": "sample-from-example-recording",
+ "note": "Sensor data is a real 1.6 minute recording from the ML team's logger, converted to the app's data.csv format at 50 Hz. The GPS positions are SYNTHETIC (a straight line north at 10 m/s) so the replay can run; they say nothing about where the events were. No labels."
+}

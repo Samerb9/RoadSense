@@ -32,7 +32,8 @@ def load(folder):
     if not all(c in d.columns for c in need):
         sys.exit("data.csv has no wx, wy, wz columns: this drive was recorded before rotation rate was added, "
                  "so the model cannot score it. Record a new drive with the current build.")
-    lab = pd.read_csv(os.path.join(folder, "labels.csv"))
+    lp = os.path.join(folder, "labels.csv")
+    lab = pd.read_csv(lp) if os.path.exists(lp) else pd.DataFrame({"t_ms": [], "label": []})
     return d, lab
 
 
@@ -93,6 +94,8 @@ def main():
     minutes = len(w) * 0.5 / 60.0
 
     print(f"{len(w)} moving windows ({minutes:.1f} min), {int(truth.sum())} contain a labelled hit ({len(taps)} taps)")
+    if len(taps) == 0:
+        print("no labelled hits (no labels.csv or no taps): only the number of flagged windows is meaningful below")
     pred = Model().predict_features(w)
     report("RoadSense model", (pred.label != "normal").to_numpy(), truth, w, minutes)
     report("model, 80% recall mode", pred.flag_80pct_recall.to_numpy(), truth, w, minutes)
