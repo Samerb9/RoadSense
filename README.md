@@ -8,6 +8,10 @@ EECE 490 (AUB) semester project: detecting and mapping potholes with smartphone 
 
 **Approved real-world constraint** (proposal section 6): the model must run on the phone in real time, with a measured latency and battery budget per hour of driving. Also stated there: variability between phones, cars and mounts, and few labelled potholes (class imbalance).
 
+**How it is handled today.** Potholes get fixed after drivers complain or a crew happens to see them. There is no continuous measurement, so the worst streets are not known and crews inspect by hearsay.
+
+**Definition of success** (proposed by Christopher, to be confirmed with Samer before the defense). The tool is worth using if a crew that inspects the top 20 places on the merged list finds a real pothole or speed bump at **at least 40%** of them, which is more than the roughly 22% pothole precision of single windows (ml/results/SUMMARY.md) because several drives must agree before a place is listed. Missing a pothole costs less than sending a crew to an empty street, so precision on the ranked list matters more than recall. The number is checked from the Review screen after the test drives.
+
 | Folder | What | Owner |
 |---|---|---|
 | `app/` | Expo (React Native) iPhone app: drive recorder, labelling, Review, map, live detection with the built-in model, Auto mode | Christopher |
