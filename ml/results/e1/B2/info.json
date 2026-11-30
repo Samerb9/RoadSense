@@ -1,0 +1,96 @@
+{
+ "name": "B2 Z-DIFF v_jerk_max",
+ "folds": {
+  "6": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4348,
+   "test_macro_f1": 0.3866,
+   "thr80": 101.1812,
+   "inner": [],
+   "learned": {
+    "feature": "v_jerk_max",
+    "direction": 1,
+    "tau": 152.7719,
+    "train_hit_f1": 0.4117,
+    "split_feature": "v_jerk_max",
+    "split_direction": -1,
+    "tau2": -154.499,
+    "train_balanced_acc": 0.6081
+   }
+  },
+  "7": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4619,
+   "test_macro_f1": 0.3797,
+   "thr80": 102.1332,
+   "inner": [],
+   "learned": {
+    "feature": "v_jerk_max",
+    "direction": 1,
+    "tau": 152.7719,
+    "train_hit_f1": 0.4241,
+    "split_feature": "v_e_10_25",
+    "split_direction": -1,
+    "tau2": -14.2658,
+    "train_balanced_acc": 0.5834
+   }
+  },
+  "8": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4359,
+   "test_macro_f1": 0.4405,
+   "thr80": 99.1148,
+   "inner": [],
+   "learned": {
+    "feature": "v_jerk_max",
+    "direction": 1,
+    "tau": 133.6854,
+    "train_hit_f1": 0.3864,
+    "split_feature": "v_jerk_max",
+    "split_direction": -1,
+    "tau2": -163.4764,
+    "train_balanced_acc": 0.5963
+   }
+  },
+  "9": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4413,
+   "test_macro_f1": 0.4421,
+   "thr80": 100.121,
+   "inner": [],
+   "learned": {
+    "feature": "v_jerk_max",
+    "direction": 1,
+    "tau": 153.0854,
+    "train_hit_f1": 0.3932,
+    "split_feature": "v_e_10_25",
+    "split_direction": -1,
+    "tau2": -13.6234,
+    "train_balanced_acc": 0.6319
+   }
+  },
+  "10": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4266,
+   "test_macro_f1": 0.4017,
+   "thr80": 101.1812,
+   "inner": [],
+   "learned": {
+    "feature": "v_jerk_max",
+    "direction": 1,
+    "tau": 152.7719,
+    "train_hit_f1": 0.4169,
+    "split_feature": "v_jerk_max",
+    "split_direction": -1,
+    "tau2": -154.499,
+    "train_balanced_acc": 0.627
+   }
+  }
+ },
+ "seconds": 0.1
+}

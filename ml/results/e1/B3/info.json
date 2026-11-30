@@ -1,0 +1,96 @@
+{
+ "name": "B3 STDEV(Z) v_std",
+ "folds": {
+  "6": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4742,
+   "test_macro_f1": 0.4661,
+   "thr80": 0.6299,
+   "inner": [],
+   "learned": {
+    "feature": "v_std",
+    "direction": 1,
+    "tau": 0.6962,
+    "train_hit_f1": 0.4821,
+    "split_feature": "v_jerk_max",
+    "split_direction": -1,
+    "tau2": -154.499,
+    "train_balanced_acc": 0.6081
+   }
+  },
+  "7": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4755,
+   "test_macro_f1": 0.4751,
+   "thr80": 0.6245,
+   "inner": [],
+   "learned": {
+    "feature": "v_std",
+    "direction": 1,
+    "tau": 0.7379,
+    "train_hit_f1": 0.5028,
+    "split_feature": "v_e_10_25",
+    "split_direction": -1,
+    "tau2": -14.2658,
+    "train_balanced_acc": 0.5834
+   }
+  },
+  "8": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4902,
+   "test_macro_f1": 0.4469,
+   "thr80": 0.6134,
+   "inner": [],
+   "learned": {
+    "feature": "v_std",
+    "direction": 1,
+    "tau": 0.732,
+    "train_hit_f1": 0.5028,
+    "split_feature": "v_jerk_max",
+    "split_direction": -1,
+    "tau2": -163.4764,
+    "train_balanced_acc": 0.5963
+   }
+  },
+  "9": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4885,
+   "test_macro_f1": 0.4103,
+   "thr80": 0.618,
+   "inner": [],
+   "learned": {
+    "feature": "v_std",
+    "direction": 1,
+    "tau": 0.7203,
+    "train_hit_f1": 0.4694,
+    "split_feature": "v_e_10_25",
+    "split_direction": -1,
+    "tau2": -13.6234,
+    "train_balanced_acc": 0.6319
+   }
+  },
+  "10": {
+   "params": {},
+   "inner_macro_f1": NaN,
+   "train_macro_f1": 0.4735,
+   "test_macro_f1": 0.4648,
+   "thr80": 0.6299,
+   "inner": [],
+   "learned": {
+    "feature": "v_std",
+    "direction": 1,
+    "tau": 0.7379,
+    "train_hit_f1": 0.4679,
+    "split_feature": "v_jerk_max",
+    "split_direction": -1,
+    "tau2": -154.499,
+    "train_balanced_acc": 0.627
+   }
+  }
+ },
+ "seconds": 0.1
+}

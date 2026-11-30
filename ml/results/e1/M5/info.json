@@ -1,0 +1,396 @@
+{
+ "name": "M5 Decision tree",
+ "folds": {
+  "6": {
+   "params": {
+    "max_depth": null,
+    "min_samples_leaf": 5,
+    "criterion": "gini"
+   },
+   "inner_macro_f1": 0.448,
+   "train_macro_f1": 0.7882,
+   "test_macro_f1": 0.4583,
+   "thr80": 0.0,
+   "inner": [
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.429
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.444
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.429
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.444
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.431
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.424
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.427
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.418
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.415
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.439
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.419
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.417
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.427
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.433
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.448
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.432
+    ]
+   ],
+   "learned": null
+  },
+  "7": {
+   "params": {
+    "max_depth": 3,
+    "min_samples_leaf": 5,
+    "criterion": "entropy"
+   },
+   "inner_macro_f1": 0.461,
+   "train_macro_f1": 0.4241,
+   "test_macro_f1": 0.3936,
+   "thr80": 0.7119965942989303,
+   "inner": [
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.447
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.456
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.447
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.461
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.423
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.41
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.425
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.407
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.43
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.431
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.438
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.441
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.428
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.439
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.45
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.441
+    ]
+   ],
+   "learned": null
+  },
+  "8": {
+   "params": {
+    "max_depth": null,
+    "min_samples_leaf": 5,
+    "criterion": "gini"
+   },
+   "inner_macro_f1": 0.446,
+   "train_macro_f1": 0.7818,
+   "test_macro_f1": 0.4058,
+   "thr80": 0.0,
+   "inner": [
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.445
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.426
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.445
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.432
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.435
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.435
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.437
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.44
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.423
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.412
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.439
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.439
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.437
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.428
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.446
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.446
+    ]
+   ],
+   "learned": null
+  },
+  "9": {
+   "params": {
+    "max_depth": 3,
+    "min_samples_leaf": 20,
+    "criterion": "entropy"
+   },
+   "inner_macro_f1": 0.49,
+   "train_macro_f1": 0.4862,
+   "test_macro_f1": 0.4234,
+   "thr80": 0.8169806227599954,
+   "inner": [
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.447
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.49
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.449
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.49
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.444
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.457
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.457
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.459
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.442
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.432
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.454
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.441
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.444
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.452
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.46
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.445
+    ]
+   ],
+   "learned": null
+  },
+  "10": {
+   "params": {
+    "max_depth": 5,
+    "min_samples_leaf": 5,
+    "criterion": "entropy"
+   },
+   "inner_macro_f1": 0.458,
+   "train_macro_f1": 0.5164,
+   "test_macro_f1": 0.4968,
+   "thr80": 0.6887552265165106,
+   "inner": [
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.452
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.444
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.453
+    ],
+    [
+     "{\"max_depth\": 3, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.444
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.417
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.454
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.436
+    ],
+    [
+     "{\"max_depth\": 5, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.458
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.419
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.429
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.427
+    ],
+    [
+     "{\"max_depth\": 8, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.429
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"gini\"}",
+     0.418
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 20, \"criterion\": \"entropy\"}",
+     0.424
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"gini\"}",
+     0.445
+    ],
+    [
+     "{\"max_depth\": null, \"min_samples_leaf\": 5, \"criterion\": \"entropy\"}",
+     0.435
+    ]
+   ],
+   "learned": null
+  }
+ },
+ "seconds": 10.7
+}

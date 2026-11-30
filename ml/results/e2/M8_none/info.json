@@ -1,0 +1,181 @@
+{
+ "name": "M8 none",
+ "folds": {
+  "6": {
+   "params": {
+    "hidden": [
+     32
+    ],
+    "alpha": 0.001
+   },
+   "inner_macro_f1": 0.401,
+   "train_macro_f1": 0.4929,
+   "test_macro_f1": 0.4758,
+   "thr80": 0.1854609331268316,
+   "inner": [
+    [
+     "{\"hidden\": [32], \"alpha\": 0.001}",
+     0.401
+    ],
+    [
+     "{\"hidden\": [32], \"alpha\": 0.0001}",
+     0.399
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.001}",
+     0.383
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.0001}",
+     0.385
+    ]
+   ],
+   "learned": {
+    "best_epoch": 37,
+    "best_val_loss": 0.2663,
+    "epochs_run": 57
+   }
+  },
+  "7": {
+   "params": {
+    "hidden": [
+     32
+    ],
+    "alpha": 0.001
+   },
+   "inner_macro_f1": 0.424,
+   "train_macro_f1": 0.5199,
+   "test_macro_f1": 0.3673,
+   "thr80": 0.22240365730612338,
+   "inner": [
+    [
+     "{\"hidden\": [32], \"alpha\": 0.001}",
+     0.424
+    ],
+    [
+     "{\"hidden\": [32], \"alpha\": 0.0001}",
+     0.424
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.001}",
+     0.4
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.0001}",
+     0.399
+    ]
+   ],
+   "learned": {
+    "best_epoch": 28,
+    "best_val_loss": 0.2609,
+    "epochs_run": 48
+   }
+  },
+  "8": {
+   "params": {
+    "hidden": [
+     32
+    ],
+    "alpha": 0.001
+   },
+   "inner_macro_f1": 0.463,
+   "train_macro_f1": 0.5862,
+   "test_macro_f1": 0.4405,
+   "thr80": 0.20737047436947137,
+   "inner": [
+    [
+     "{\"hidden\": [32], \"alpha\": 0.001}",
+     0.463
+    ],
+    [
+     "{\"hidden\": [32], \"alpha\": 0.0001}",
+     0.462
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.001}",
+     0.444
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.0001}",
+     0.441
+    ]
+   ],
+   "learned": {
+    "best_epoch": 45,
+    "best_val_loss": 0.2422,
+    "epochs_run": 65
+   }
+  },
+  "9": {
+   "params": {
+    "hidden": [
+     32
+    ],
+    "alpha": 0.001
+   },
+   "inner_macro_f1": 0.431,
+   "train_macro_f1": 0.5341,
+   "test_macro_f1": 0.4676,
+   "thr80": 0.2307677163624473,
+   "inner": [
+    [
+     "{\"hidden\": [32], \"alpha\": 0.001}",
+     0.431
+    ],
+    [
+     "{\"hidden\": [32], \"alpha\": 0.0001}",
+     0.431
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.001}",
+     0.416
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.0001}",
+     0.413
+    ]
+   ],
+   "learned": {
+    "best_epoch": 35,
+    "best_val_loss": 0.2627,
+    "epochs_run": 55
+   }
+  },
+  "10": {
+   "params": {
+    "hidden": [
+     32
+    ],
+    "alpha": 0.001
+   },
+   "inner_macro_f1": 0.416,
+   "train_macro_f1": 0.4649,
+   "test_macro_f1": 0.4087,
+   "thr80": 0.20477442683496389,
+   "inner": [
+    [
+     "{\"hidden\": [32], \"alpha\": 0.001}",
+     0.416
+    ],
+    [
+     "{\"hidden\": [32], \"alpha\": 0.0001}",
+     0.415
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.001}",
+     0.37
+    ],
+    [
+     "{\"hidden\": [64, 32], \"alpha\": 0.0001}",
+     0.371
+    ]
+   ],
+   "learned": {
+    "best_epoch": 17,
+    "best_val_loss": 0.4771,
+    "epochs_run": 37
+   }
+  }
+ },
+ "seconds": 87.1
+}
