@@ -69,7 +69,7 @@ The decision: logistic regression. No more complex model was clearly better: its
 - **Leakage checked directly:** the random-split comparison above is the direct check of the main leakage risk (neighbouring windows from the same trip). No GPS, speed or identifiers are used as features.
 - **Same inputs at the point of use:** the phone computes the same 16 features from its own sensors and was checked against the reference windows to 1e-6 (`app/src/__tests__/roadsense.test.ts`). It also rebuilds the training signal (100 Hz grid, pairs averaged to 50 Hz), which reproduces Samer's 186 predictions on his example recording to 1e-12 (`roadsense_signal.test.ts`).
 - **Label selection risk, not tested:** labels were refined from the observer's presses to individual jolts, which can make labelled events easier to detect than raw presses would. The raw presses are not in the data we have, so we cannot measure the effect.
-- **Unresolved count:** the model card counts 97 recordings, while the bootstrap in `e7` resamples 88 contiguous segments, and we find 94 breaks in the window sequence. We did not reconcile these; it does not change the fold-based results, and we are asking Samer which count is the unit.
+- **Recording count, checked from the code and data:** the bootstrap's 88 "segments" are exactly the runs found by `load_clean()` in `ml/src/common.py` (a new run starts when the fold changes or `t_start` goes down), ids 1 to 88 in the de-duplicated 4,751 rows. The same rule on the file before removing duplicates gives 94, because duplicate rows split runs. 39 of the 88 runs begin after 1 s, so some recordings start with their early windows dropped, and two recordings that follow each other in the file without `t_start` going down would be counted as one run. So 88 is a lower bound on the number of recordings, which is consistent with the model card's 97; `Dataset.csv` alone cannot confirm 97, and nothing in the fold-based results depends on it, because folds are whole blocks of the file.
 - **Limit:** the training data came from one data collection (one car and phone). **Pending the drive:** results on recordings made with the app on a different phone and day.
 
 ## 6. Measured user outcome
@@ -176,8 +176,7 @@ Contributions:
 
 ## Open questions for the team
 
-These need an answer from Samer, not more code:
+These need an answer from Samer, not more code (the recording count was checked from the data, see section 5):
 
-- **Recording count:** is the unit 97 recordings (model card), 88 segments (the `e7` bootstrap), or something else? We found 94 breaks in the window sequence and 755 gap-separated runs.
 - **Success condition:** is a share of at least 40% of the top 20 places, justified by the break-even argument in section 2, the target you want to defend?
 - **Label refinement:** are the raw observer presses available, so the effect of refining labels to individual jolts can be measured?
