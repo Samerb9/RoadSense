@@ -22,7 +22,7 @@ import { buildIndex, clustersFor } from '@/map/cluster';
 import { postFeedback } from '@/api/client';
 import { loadServer } from '@/api/config';
 import { loadFeedback, setFeedback, type Feedback } from '@/map/feedback';
-import { activeFilterCount, CLASS_FILTERS, defaultFilters, SOURCE_FILTERS, toggled } from '@/map/filters';
+import { activeFilterCount, CLASS_CHIPS, defaultFilters, SOURCE_FILTERS, toggled } from '@/map/filters';
 import { PointSheet } from '@/map/PointSheet';
 import { filterPoints, priority, rankPoints } from '@/map/rank';
 import { useTheme } from '@/theme';
@@ -205,7 +205,7 @@ export default function MapScreen() {
           accessibilityLabel="Filters"
         >
           <Stack.Toolbar.Menu inline title="Type">
-            {CLASS_FILTERS.map((c) => (
+            {CLASS_CHIPS.map((c) => (
               <Stack.Toolbar.MenuAction
                 key={c}
                 icon={CLASS_INFO[c].sf as never}
