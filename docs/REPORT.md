@@ -99,7 +99,7 @@ The model is ahead in all five folds, but folds 6 and 8 are ties (differences of
 | Windows scored / real events labelled | pending / pending | same |
 | Precision, recall | pending , pending | pending , pending |
 | False alerts per minute | pending | pending |
-| Detections confirmed in Review | pending of pending | n/a |
+| Detections confirmed in Review | pending | n/a |
 
 Report counts with the percentages. With only a few real events the margin is wide, so do not call small differences wins. Labels made after the drive from the chart and notes favour large jolts, so recall is probably an overestimate.
 

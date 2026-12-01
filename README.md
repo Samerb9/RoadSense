@@ -64,6 +64,7 @@ python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and f
 # (needs the API's packages, which pin a different scikit-learn, so use a second virtualenv: python3.13 -m venv .venv-api && .venv-api/bin/pip install -r api/requirements-dev.txt)
 (cd api && ../.venv-api/bin/python scripts/simulate_merge.py)   # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
 python ml/threshold_sweep.py                       # confidence cut-off sweep: ml/results/e13_threshold_sweep.md
+python ml/crossfold_neighbours.py                  # nearest-neighbour leakage check across folds: ml/results/e15_crossfold_neighbours.md
 python ml/operating_limits.py                      # signal-quality test on the sample recording: ml/results/e14_operating_limits.md
 python -m pytest -q ml/tests                       # includes the replay regression check
 cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
