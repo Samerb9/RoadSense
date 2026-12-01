@@ -24,7 +24,7 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Route map** on each drive, with the labels marked.
 - **Rename** a drive.
 - **Server status:** a small notice when the server is offline or detections are waiting, and detections send themselves when the app comes into view and the server answers.
-- **Settings:** units (metric or imperial), haptics, delete all drives, delete detections, version.
+- **Settings:** units (metric or imperial), haptics, **merge repeated detections** (turns detections less than 2 s apart into one alert, in the saved detections and in the Auto drives; each Auto drive keeps its original labels in `labels_before_merge.csv`), delete all drives, delete detections, version.
 
 - **Mock detections** (the Mock detector under Advanced, development builds only) are counted and buzz the phone, but are never saved, shown on the map or sent to a server.
 

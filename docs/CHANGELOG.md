@@ -4,6 +4,8 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 ## 2026-12-01
 
+- Settings now has Merge repeated detections, which applies the repeat merging to detections and Auto drives saved before the app merged runs itself (gaps up to 2 s; the most confident detection kept; an Auto drive's original labels are saved once as `labels_before_merge.csv`). JavaScript only, sent as an over-the-air update.
+
 - Sensitivity tiles now also work for the RoadSense model, as a cut-off on the hit probability (Low 0.75, Medium 0.65, High 0.55). Measured on held-out recordings, 0.65 to 0.70 removes about a third of the false alerts for about a sixth of the hits found. This is a JavaScript-only change, and it was sent as the first over-the-air update (channel `device`, 1 December 2026) to build 12 (1.0.0, build 12, runtime fingerprint 0df9e3bc), then checked on the phone: after two launches the Detect screen showed the Low, Medium and High tiles with Medium selected.
 
 - Added over-the-air updates (`expo-updates`, runtime version by native fingerprint, channels `device`, `production` and `development` in `app/eas.json`). The next build is the first that can receive them, so a JavaScript-only change can reach the phone with `cd app && npx eas-cli update --channel device --message "..."` instead of a new build. The app launches straight from what it has and downloads an update in the background, applied the next time it opens, so a drive never waits on the network. Changes to native code or config still need a build.

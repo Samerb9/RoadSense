@@ -10,11 +10,11 @@ import { PressableScale } from '@/components/PressableScale';
 import { SectionLabel } from '@/components/SectionLabel';
 import { SettingsRow } from '@/components/SettingsRow';
 import { Text } from '@/components/Text';
-import { clearDetections, listDetections } from '@/detection/queue';
+import { clearDetections, listDetections, mergeSavedDetections } from '@/detection/queue';
 import { getModel, removeModel, saveModelText } from '@/detection/model';
 import * as Haptics from '@/haptics';
 import { setPrefs, usePrefs, type Units } from '@/settings/prefs';
-import { deleteAllDrives, listDrives } from '@/storage/drives';
+import { deleteAllDrives, listDrives, mergeAutoDriveLabels } from '@/storage/drives';
 import { MIN_TOUCH, radii, useTheme } from '@/theme';
 
 export default function SettingsScreen() {
@@ -25,6 +25,7 @@ export default function SettingsScreen() {
   const [counts, setCounts] = useState<{ drives: number; detections: number } | null>(null);
   const [modelTrees, setModelTrees] = useState<number | null>(() => getModel()?.info.trees ?? null);
   const [modelError, setModelError] = useState<string | null>(null);
+  const [mergeResult, setMergeResult] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     const [d, q] = await Promise.all([listDrives(), listDetections()]);
@@ -170,6 +171,27 @@ export default function SettingsScreen() {
           />
           <SettingsRow
             divider
+            title="Merge repeated detections"
+            icon="git-merge-outline"
+            onPress={() =>
+              confirm({
+                title: 'Merge repeated detections?',
+                message:
+                  'Detections less than 2 seconds apart are one jolt reported several times. They are merged into one, in your saved detections and in your Auto drives. Each Auto drive keeps its original labels in labels_before_merge.csv.',
+                keepLabel: 'Not now',
+                confirmLabel: 'Merge',
+                onConfirm: async () => {
+                  const q = await mergeSavedDetections();
+                  const a = await mergeAutoDriveLabels();
+                  setMergeResult(`Detections ${q.before} to ${q.after}. Auto drive labels ${a.before} to ${a.after} in ${a.drives} ${a.drives === 1 ? 'drive' : 'drives'}.`);
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  refresh();
+                },
+              })
+            }
+          />
+          <SettingsRow
+            divider
             title="Delete detections"
             icon="trash-outline"
             tone="danger"
@@ -188,6 +210,11 @@ export default function SettingsScreen() {
             }
           />
         </Card>
+        {mergeResult ? (
+          <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
+            {mergeResult}
+          </Text>
+        ) : null}
       </View>
 
       <View style={{ gap: 8 }}>

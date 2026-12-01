@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { mergeRepeats } from './merge';
 import type { Detection } from './types';
 
 const KEY = 'roadsense.detections.v1';
@@ -40,4 +41,15 @@ export async function markUploaded(ids: string[]) {
 
 export async function clearDetections() {
   await AsyncStorage.removeItem(KEY);
+}
+
+/**
+ * Merge repeated detections in the saved queue: within one drive, detections less than 2 s apart become one alert,
+ * keeping the most confident. For detections saved before the app merged runs itself.
+ */
+export async function mergeSavedDetections(): Promise<{ before: number; after: number }> {
+  const list = await read();
+  const merged = mergeRepeats(list, { group: (d) => d.drive_id, better: (a, b) => a.confidence > b.confidence });
+  if (merged.length < list.length) await AsyncStorage.setItem(KEY, JSON.stringify(merged));
+  return { before: list.length, after: merged.length };
 }

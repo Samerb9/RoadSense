@@ -1,6 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
 import { emptyCounts, type DriveMeta, type LabelEvent, type MapPoint } from '@/lib/types';
+import { mergeRepeats } from '@/detection/merge';
 import { DATA_HEADER, labelsToCsv, parseDataCsv, parseLabelsCsv } from './csv';
 
 const root = () => {
@@ -146,4 +147,33 @@ export async function labelPoints(): Promise<MapPoint[]> {
     });
   }
   return out;
+}
+
+/**
+ * Merge repeated detections in the Auto drives' labels (labels less than 2 s apart become one, the first kept). The
+ * labels as they were are saved once as labels_before_merge.csv. Drives whose labels were already corrected in Review
+ * (labels_raw.csv exists) are left alone.
+ */
+export async function mergeAutoDriveLabels(): Promise<{ drives: number; before: number; after: number }> {
+  let drives = 0;
+  let before = 0;
+  let after = 0;
+  for (const meta of await listDrives()) {
+    if (!meta.auto) continue;
+    const id = meta.drive_id;
+    if (new File(driveDir(id), 'labels_raw.csv').exists) continue;
+    const labels = await readLabels(id);
+    const merged = mergeRepeats(labels);
+    before += labels.length;
+    after += merged.length;
+    if (merged.length >= labels.length) continue;
+    const backup = new File(driveDir(id), 'labels_before_merge.csv');
+    if (!backup.exists) await backup.write(labelsToCsv(labels));
+    await writeLabels(id, merged);
+    const counts = emptyCounts();
+    merged.forEach((l) => (counts[l.label] += 1));
+    await writeMeta({ ...meta, n_labels_by_class: counts });
+    drives++;
+  }
+  return { drives, before, after };
 }
