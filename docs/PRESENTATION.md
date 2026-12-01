@@ -11,7 +11,7 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 | 4:30 | Choice defended | Why the simplest model: forests and KNN overfit, random splits inflate scores (0.659 vs 0.410). | `ml/results/e4`, `e5` |
 | 5:30 | On the phone | Same 16 features and probabilities in the app, checked to 1e-6. 0.54 ms per window on the phone's benchmark and 2.6 to 3.7 ms mean on real driving windows over three Auto trips (95th percentile about 4.4 ms of 500 ms). Battery from the trip log: at most about 2.6% per hour. | `roadsense.test.ts`, trip log CSV |
 | 6:30 | Real drive | Review-confirmed precision, model vs threshold on the same windows (`ml/score_drive.py`). | The table from the drive |
-| 7:30 | Failures and limits | Potholes vs bumps, about 4 false alerts a minute, trained on another car and phone than the test drives, no rough-patch or manhole class. | `ml/results/07_errors`, failure table in the README |
+| 7:30 | Failures and limits | Potholes vs bumps, about 1.3 false alerts a minute at the shipped setting (3.9 with no cut-off), trained on another car and phone than the test drives, no rough-patch or manhole class. | `ml/results/07_errors`, failure table in the README |
 | 8:30 | Responsible ML | Privacy (only detections leave the phone), human review, robustness (sign flip changes probabilities by at most 0.09). | README table, `check_failures.py` |
 | 9:30 | Recommendation | Use it for a ranked inspection list with a person checking, not for driver warnings. Withdraw the recommendation if merged precision is not clearly above single-drive precision on new roads. | The drive numbers |
 

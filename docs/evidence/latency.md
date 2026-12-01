@@ -28,7 +28,7 @@ a mean of about 2.5 ms and a 95th percentile of about 3 ms. That is slower than 
 
 - **What:** the phone recorded a drive while the detector ran, for about 3 minutes, sitting still.
 - **Observed:** Hz 50 and gaps 0 on the drive's detail screen (duration 2:58). A second run with Auto armed: Hz 49.9, gaps 0 (duration 1:29).
-- **Where the data is:** each drive's `meta.json` on the phone (`measured_hz`, `n_gaps`). **To add:** export those two test drives with Share and add their `meta.json` here.
+- **Where the data is:** each drive's `meta.json` on the phone (`measured_hz`, `n_gaps`). The two test drives' `meta.json` files were not exported, so the 50 Hz and 2:58 figure rests on the screenshot (`docs/evidence/screenshots/drive-detail.png`) and not on a file; the sustained-rate evidence is the trip log (`trip_log_1dec.csv`, 50 Hz over 22 to 45 minute trips).
 
 ## Not measured yet
 

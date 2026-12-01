@@ -138,7 +138,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Topic | What the system does, and the evidence |
 |---|---|
 | Privacy | GPS reveals where people drive. Only detection fields (id, drive, time, position, class, confidence) are uploaded, and the server rejects anything else (422 case above). Raw sensor traces stay on the phone. |
-| Errors and human oversight | About 3.9 false alerts per minute of driving (the model card's count; see `docs/REPORT.md` section 7 for the 2.3 and 23.5 figures and why they count differently). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
+| Errors and human oversight | About 1.3 false alerts per minute of driving at the setting the app ships (3.9 by the model card's count with no cut-off; see the table below and `docs/REPORT.md` section 7 for why the figures differ). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
 | Robustness | The model was trained on another car and another phone than the ones used in the test drives (the training data are Samer's recordings, the test drives use Christopher's iPhone 15 Pro and car), so the real drives test it on a different phone and car; the training data itself has no per-phone or per-car breakdown. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
 | Safety | The passenger labels; the driver never uses the phone. |
 
