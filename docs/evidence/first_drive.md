@@ -28,6 +28,10 @@ The model flags every overlapping 2.5 s window that still contains a jolt, and t
 
 Trip 1 ended and trip 2 started 29 minutes later, with a traffic jam in between. Auto ended a trip after 2 minutes below about 5 km/h and only started a new one after 10 s above about 20 km/h, which slow traffic never reaches. The thresholds are now about 14 km/h to start and 5 minutes nearly stopped to end (`app/src/auto/controller.ts`, tested in `app/src/__tests__/controller.test.ts`).
 
+## Applied on the phone
+
+The same merging ran on the saved data of the phone itself, automatically, the first time the updated app started (1 December 2026). The home screen's label count went from 261 to 87, and the two Auto drives went from 177 potholes and 19 speed bumps to 44 and 5 (49 alerts) and from 54 and 3 to 29 and 1 (30 alerts), matching the counts above. Each drive's original labels are kept as `labels_before_merge.csv`.
+
 ## Check it yourself
 
 `docs/evidence/first_drive_detections_anonymous.csv` holds the 253 detections of the drive with times relative to each trip's first detection (no clock times and no positions). `python ml/dedupe_detections.py docs/evidence/first_drive_detections_anonymous.csv` prints `253 detections -> 79 alerts`, with 196 to 49 for trip 1 and 57 to 30 for trip 2.
