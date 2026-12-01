@@ -83,7 +83,7 @@ At about the same recall (0.42 against 0.44) the rule and the model have the sam
 
 ## Repeat passes of the same roads, from the Auto trips (1 December)
 
-The long Auto trips of 1 December (about 8:55, 9:45, 12:10, 17:21 and 17:36 local time) drove some roads more than once, as separate trips, so they give a first look at whether an alert on one pass is matched by an alert on another. This is not a precision measurement (nothing is reviewed and there are no taps on those stretches), and the positions stay outside the repository, so the counts below cannot be rerun from here.
+The long Auto trips of 1 December (about 8:55, 9:45, 12:10, 17:21 and 17:36 local time) drove some roads more than once, as separate trips, so they give a first look at whether an alert on one pass is matched by an alert on another. This is not a precision measurement (nothing is reviewed and there are no taps on those stretches), and the positions stay outside the repository, so the counts below cannot be rerun from here; the script that produced them is `ml/repeat_pass_agreement.py` and it reproduced the same counts on the original folders.
 
 - Of 194 pothole and speed-bump alerts, 72 lay on a road that at least one other Auto trip also drove (route within 30 m).
 - Of those 72, 14 (0.19) had an alert from another trip within 15 m.
