@@ -31,7 +31,7 @@ On drive A the driver reports that the 15 manhole-button taps were potholes, pre
 
 ## What it shows, and what it does not
 
-- On the team's own phone and car, the model finds about three to four times as many hit windows as the threshold rule (0.41 to 0.47 against 0.11 to 0.13), with similar window precision.
+- Against the threshold rule on the recordings, the comparison depends on the rule's setting. At the repository's default of 3 m/s2 the rule flags far fewer windows (114 against 477 for both drives) and finds 0.12 of the hit windows against 0.44 for the model, but that is a different operating point. Matched to the model's recall, the rule is about equal (table below), so these two drives do **not** show the model beating the rule.
 - A single drive's alerts were right about 40% of the time (17 of 43). The merge simulation's single-drive input is about 0.40 at its default setting and 0.52 at the shipped setting (`ml/results/e12_merge_simulation.md`); the real figure sits in that neighbourhood, but the real drives differ from the simulation's inputs (about 7 hit taps and 5 false alerts per kilometre at about 15 km/h, against 3 defects and 2.1 to 3.8 false alerts per kilometre at 25 to 61 km/h), so this is a loose agreement, not a confirmation.
 - Recall was lower than offline: 0.46 of hit taps found by Auto, against 0.78 per labelled event offline at the same cut-off (`e13`). A different phone, car and road, or the taps being late or early, could each account for part of it; this drive cannot separate them.
 - 10 of the 43 alerts were explained only by a rough-patch, manhole or other tap, which supports the report's suspected cause of false alerts (the model has no class for those). It does not prove it: 16 more were near no tap.
@@ -62,3 +62,16 @@ The 2.5 s match window and 0.8 s tap delay are choices, and the precision moves 
 So the headline 0.40 is a middle value: a tight 1.5 s window gives 0.26, a loose 3.5 s window 0.56. The tap delay hardly matters between 0 and 1.5 s. A jolt is only a few tenths of a second long, but an alert is placed at a run of flagged windows that can be 2.5 s wide and the taps themselves come late and imprecisely, so a window near 2.5 s is a reasonable reading, not a proven one.
 
 Other facts a reviewer asked for: the drive files' `meta.json` records the car as "unknown" on drive A and "2" on drive B (free text entered in the app), and the Auto sensitivity setting and app build are not recorded in the drive files.
+
+## The threshold rule at matched recall (both drives together, 2,500 windows, 219 hit windows; windows from `ml/score_drive.py`)
+
+| detector | windows flagged | hit recall | window precision | false flagged windows per minute |
+|---|---|---|---|---|
+| RoadSense model (most likely class) | 477 | 0.44 (96/219) | 0.20 | 18.3 |
+| rule, 3 m/s2 (repository default) | 114 | 0.12 | 0.23 | 4.2 |
+| rule, 2.5 m/s2 | 201 | 0.24 | 0.26 | 7.2 |
+| rule, 2 m/s2 | 342 | 0.35 | 0.23 | 12.7 |
+| **rule, 1.75 m/s2** | 497 | **0.42** | **0.19** | 19.4 |
+| rule, 1.5 m/s2 | 682 | 0.60 | 0.19 | 26.4 |
+
+At about the same recall (0.42 against 0.44) the rule and the model have the same precision (0.19 against 0.20) and the same false-flag rate. This agrees with the offline result, where the model's advantage is small and not statistically established (`e7`). The model does more than a single cut-off can: it separates potholes from speed bumps and its cut-off can be raised to trade recall for fewer false alerts (`e13`). On these drives it called almost everything a pothole (41 of 43 Auto alerts), and Auto missed 13 of 27 pothole taps and 9 of 14 speed-bump taps.
