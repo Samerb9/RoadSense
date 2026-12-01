@@ -1,0 +1,2 @@
+started_at,ended_at,source,detector,minutes,hz,windows,detections,skipped_no_gps,latency_mean_ms,latency_p95_ms,latency_max_ms,battery_start_pct,battery_end_pct,battery_per_hour,charging,app_version
+2026-12-01T15:19:34.116Z,2026-12-01T15:33:24.096Z,auto,roadsense,13.83,50,1655,24,0,2.759,4.326,9.974,65,60,21.7,false,1.0.0 (12)
