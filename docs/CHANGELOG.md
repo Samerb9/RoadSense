@@ -4,6 +4,8 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 ## 2026-12-01
 
+- Sensitivity tiles now also work for the RoadSense model, as a cut-off on the hit probability (Low 0.75, Medium 0.65, High 0.55). Measured on held-out recordings, 0.65 to 0.70 removes about a third of the false alerts for about a sixth of the hits found. This is a JavaScript-only change, so it can go out as an over-the-air update once build 12 is installed.
+
 - Added over-the-air updates (`expo-updates`, runtime version by native fingerprint, channels `device`, `production` and `development` in `app/eas.json`). The next build is the first that can receive them, so a JavaScript-only change can reach the phone with `cd app && npx eas-cli update --channel device --message "..."` instead of a new build. The app launches straight from what it has and downloads an update in the background, applied the next time it opens, so a drive never waits on the network. Changes to native code or config still need a build.
 
 - First real Auto drives (two trips, 253 detections) looked too high. Checked on the detections themselves: in the 8:55 AM drive 140 of 195 gaps between detections were exactly 1.5 s, the repeat guard, so one jolt or one rough stretch fired a train of detections (runs of up to 27). The model flags every overlapping 2.5 s window that still contains a jolt. Detections are now merged into one per run of flagged windows (`detection/runs.ts`, gaps under 1.5 s join a run). Merging the saved detections the same way gives about 49 alerts for the 196 in that drive and 30 for the 57 in the other, so roughly three times fewer. Needs a new build; detections already saved keep their duplicates.

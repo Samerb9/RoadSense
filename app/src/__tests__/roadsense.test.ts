@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { createRoadsenseDetector, roadsenseProbabilities } from '../detection/roadsense/detector';
+import { createRoadsenseDetector, HIT_CUTOFF, hitCutoffForK, roadsenseProbabilities } from '../detection/roadsense/detector';
 import { RS_FEATURES, RS_WINDOW, rsFeaturesFromSignals, windowSignals } from '../detection/roadsense/features';
 import { SlidingWindow } from '../detection/windowing';
 import type { WindowSample } from '../detection/types';
@@ -65,5 +65,31 @@ describe('RoadSense signals from app samples', () => {
     let emitted = 0;
     for (let i = 0; i < 125 + 50; i++) if (sw.push({ t_ms: i, ax: 0, ay: 0, az: 0, gx: 0, gy: 0, gz: 1, speed_mps: null })) emitted++;
     expect(emitted).toBe(3);
+  });
+});
+
+describe('RoadSense sensitivity cut-off', () => {
+  const fx = windows as { vert: number[]; horiz: number[]; gyro: number[] }[];
+  const feats = fx.map((w) => rsFeaturesFromSignals(w.vert, w.horiz, w.gyro));
+
+  it('maps the three sensitivity levels to the cut-offs from the held-out sweep', () => {
+    expect([5, 3, 2].map(hitCutoffForK)).toEqual([0.75, 0.65, 0.55]);
+    expect(HIT_CUTOFF.low).toBeGreaterThan(HIT_CUTOFF.medium);
+    expect(HIT_CUTOFF.medium).toBeGreaterThan(HIT_CUTOFF.high);
+  });
+
+  it('a higher cut-off never flags more windows than a lower one', () => {
+    const count = (c: number) => feats.filter((f) => createRoadsenseDetector(undefined, c).predict([], f).class !== 'normal').length;
+    expect(count(0.75)).toBeLessThanOrEqual(count(0.65));
+    expect(count(0.65)).toBeLessThanOrEqual(count(0.55));
+  });
+
+  it('keeps the most likely class when no cut-off is given, and reports hits only above the cut-off', () => {
+    feats.forEach((f, i) => {
+      const p = roadsenseProbabilities(f);
+      const out = createRoadsenseDetector(undefined, 0.65).predict([], f);
+      expect(out.class !== 'normal').toBe(p[1] + p[2] >= 0.65);
+      expect(createRoadsenseDetector().predict([], f).class).toBe((windows as { expected_label: string }[])[i].expected_label);
+    });
   });
 });

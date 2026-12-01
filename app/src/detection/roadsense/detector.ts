@@ -29,7 +29,20 @@ export function roadsenseProbabilities(x: number[], m: RoadsenseModel = ROADSENS
   return e.map((v) => v / sum);
 }
 
-export function createRoadsenseDetector(m: RoadsenseModel = ROADSENSE_MODEL): Detector {
+/**
+ * Sensitivity of the RoadSense model as a cut-off on the probability that a window is a hit (pothole plus speed bump).
+ * On held-out recordings (ml/results/e13_threshold_sweep.md) a cut-off of 0.65 to 0.70 removes about a third of the
+ * false alerts for about a sixth of the hits, and macro-F1 is highest there. Low, medium and high map to these.
+ */
+export const HIT_CUTOFF = { low: 0.75, medium: 0.65, high: 0.55 } as const;
+
+/** The settings screen stores the sensitivity as the threshold detector's k (5, 3, 2 m/s2); map it to a cut-off. */
+export function hitCutoffForK(k: number): number {
+  return k >= 4 ? HIT_CUTOFF.low : k <= 2.5 ? HIT_CUTOFF.high : HIT_CUTOFF.medium;
+}
+
+/** With no cut-off the class is the most likely of the three, as in the model's own evaluation. */
+export function createRoadsenseDetector(m: RoadsenseModel = ROADSENSE_MODEL, minHitScore?: number): Detector {
   return {
     id: 'roadsense',
     name: 'RoadSense model',
@@ -39,6 +52,11 @@ export function createRoadsenseDetector(m: RoadsenseModel = ROADSENSE_MODEL): De
     features: rsFeatures,
     predict(_window, features) {
       const p = roadsenseProbabilities(features, m);
+      if (minHitScore != null) {
+        const hit = p[1] + p[2];
+        if (hit < minHitScore) return { class: 'normal', confidence: 1 - hit };
+        return p[1] >= p[2] ? { class: 'pothole', confidence: p[1] } : { class: 'speed_bump', confidence: p[2] };
+      }
       let best = 0;
       for (let k = 1; k < p.length; k++) if (p[k] > p[best]) best = k;
       return { class: m.classes[best] as LabelClass | 'normal', confidence: p[best] };

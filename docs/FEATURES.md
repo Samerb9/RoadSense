@@ -20,7 +20,7 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Home:** one big Record tile (a Detecting tile appears while detection runs), an overview (drives, distance, labels), a searchable list of drives, Select (share or delete several), Share all, and a More menu for Detect, Sensor check, Performance, Server and Settings.
 - **Record setup:** one screen with live checks (sensor rate, GPS, battery, storage), the route, car and mount, and one Start button that calibrates by itself. A drive without a name gets one from the date.
 - **Live shake line** on the recording and detection screens.
-- **Detect sensitivity:** Low, Medium and High tiles; detector type and the exact threshold are under Advanced.
+- **Detect sensitivity:** Low, Medium and High tiles. For the threshold detectors they set the jolt threshold; for the RoadSense model they set a cut-off on the probability that a window is a hit (0.75, 0.65, 0.55; default Medium), chosen from the held-out sweep in `ml/results/e13_threshold_sweep.md`. Detector type and the exact threshold are under Advanced.
 - **Route map** on each drive, with the labels marked.
 - **Rename** a drive.
 - **Server status:** a small notice when the server is offline or detections are waiting, and detections send themselves when the app comes into view and the server answers.

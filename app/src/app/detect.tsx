@@ -99,8 +99,8 @@ export default function DetectScreen() {
 
   const last = stats.lastDetection;
   const usesThreshold = settings.id === 'threshold' || settings.id === 'threshold-speed';
-  // The learned models decide for themselves, so the jolt-size tiles only apply to the threshold detectors.
-  const showSensitivity = usesThreshold || settings.id === 'mock';
+  // The jolt-size tiles set the threshold detectors' threshold and the RoadSense model's confidence cut-off.
+  const showSensitivity = usesThreshold || settings.id === 'mock' || settings.id === 'roadsense';
   const preset = presetOf(settings.k);
 
   return (

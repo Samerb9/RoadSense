@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { createForestDetector } from './detectors/forest';
 import { createMockDetector } from './detectors/mock';
-import { createRoadsenseDetector } from './roadsense/detector';
+import { createRoadsenseDetector, hitCutoffForK } from './roadsense/detector';
 import { getModel } from './model';
 import { createThresholdDetector, DEFAULT_THRESHOLD } from './detectors/threshold';
 import type { Detector } from './types';
@@ -36,7 +36,7 @@ export const presetOf = (k: number) => SENSITIVITY.find((p) => p.k === k)?.id ??
 
 export function buildDetector(s: DetectorSettings): Detector {
   if (s.id === 'mock') return createMockDetector();
-  if (s.id === 'roadsense') return createRoadsenseDetector();
+  if (s.id === 'roadsense') return createRoadsenseDetector(undefined, hitCutoffForK(s.k));
   const model = getModel();
   if (s.id === 'model' && model) return createForestDetector(model.model);
   return createThresholdDetector({ k: s.k, speedAdjusted: s.id === 'threshold-speed' });
@@ -50,7 +50,7 @@ export function autoDetector(s: DetectorSettings): Detector {
   const model = getModel();
   if (model) return createForestDetector(model.model);
   if (s.id === 'threshold' || s.id === 'threshold-speed') return createThresholdDetector({ k: s.k, speedAdjusted: true });
-  return createRoadsenseDetector();
+  return createRoadsenseDetector(undefined, hitCutoffForK(s.k));
 }
 
 /** Measurements are for a real detector, so Mock falls back to the plain threshold. */
