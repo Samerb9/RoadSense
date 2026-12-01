@@ -24,11 +24,11 @@ SCALE_V = ["v_std", "v_max", "v_min", "v_absmax", "v_jerk_max"]
 SCALE_V2 = ["v_e_0_3", "v_e_3_10", "v_e_10_25"]
 
 
-def runs(flag, t, fold):
-    """Index lists of consecutive flagged windows, merging gaps of up to 1.5 s inside one fold."""
+def runs(flag, t, fold, gap=1.5):
+    """Index lists of consecutive flagged windows, merging gaps of up to `gap` seconds (1.5 as in the evaluation) inside one fold."""
     out, cur, last = [], [], None
     for i in np.flatnonzero(flag):
-        if cur and (fold[i] != fold[cur[-1]] or t[i] - t[cur[-1]] > 1.5):
+        if cur and (fold[i] != fold[cur[-1]] or t[i] - t[cur[-1]] > gap):
             out.append(cur)
             cur = []
         cur.append(i)
@@ -37,11 +37,11 @@ def runs(flag, t, fold):
     return out
 
 
-def summarize(d, flag, pred):
+def summarize(d, flag, pred, gap=1.5):
     hit = (d.label != "normal").to_numpy()
     tp = int((flag & hit).sum())
     t, fold = d.t_start.to_numpy(), d.fold.to_numpy()
-    false_alerts = sum(all(not hit[i] for i in r) for r in runs(flag, t, fold))
+    false_alerts = sum(all(not hit[i] for i in r) for r in runs(flag, t, fold, gap))
     minutes = len(d) * 0.5 / 60
     pot = (d.label == "pothole").to_numpy()
     return {

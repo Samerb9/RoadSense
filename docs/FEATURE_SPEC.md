@@ -1,5 +1,7 @@
 # Feature spec
 
+**Which detectors this covers.** The first part of this file (13 features, 1 s windows, the exported random forest) is the contract for the threshold detectors and an imported forest. The default detector, the built-in RoadSense model, has its own spec in the last section (16 features, 2.5 s windows, no speed feature).
+
 The contract between the phone app and the Python training code. The app computes exactly these features on the phone. `spec/features_ref.py` is the reference implementation, and `spec/test_vectors.json` holds 30 windows with their expected features. The app's unit test (`app/src/__tests__/features.test.ts`) fails if the app and the vectors disagree. Change this spec only by bumping `SPEC_VERSION` in `features_ref.py`, regenerating the vectors, and updating both sides.
 
 ## Windows

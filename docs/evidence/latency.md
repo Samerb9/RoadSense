@@ -32,4 +32,4 @@ a mean of about 2.5 ms and a 95th percentile of about 3 ms. That is slower than 
 
 ## Not measured yet
 
-Battery per hour (the trip log writes it for Auto trips over 10 minutes), and any run while driving.
+A battery per hour from a long trip: the 23 minute trip of 1 December gives only a bound (about 2.6% per hour or less; `second_drive.md`). Runs while driving are in the trip log (`trip_log_1dec.csv`): three Auto trips of 22 to 45 minutes at 50 Hz.

@@ -13,6 +13,7 @@ For a reader who cannot run the iPhone app. These are screenshots of the release
 | ![Review](evidence/screenshots/review.png) | **Review.** The whole-drive chart of vertical acceleration and a 10 second zoom, where labels are moved, retyped or added. Flat here because the phone was still. | Success condition and failure analysis (confirming detections) |
 | ![Server](evidence/screenshots/server-sharing.png) | **Server sharing.** The "Send detections" switch (off by default) and the statement that only position, type and confidence leave the phone. Seven detections wait to send. The address field is cropped out. | Responsible ML, privacy (section 9) |
 | ![Settings](evidence/screenshots/settings.png) | **Settings.** Units, haptics, data on the phone and its deletion, and the version, 1.0.0 (8), confirming which build these screenshots come from. | Section 13 (version traceable) |
+| ![Dashboard](evidence/screenshots/dashboard.png) | **Dashboard.** The map and ranked list of merged potholes, bumps and rough road, with class and minimum-confirmation filters. The positions are synthetic seed data (270 detections in 12 simulated drives), not real roads or real drives. | Sections 8 and 10 (merging, map) |
 
 ## What is not shown yet
 

@@ -59,6 +59,46 @@ def main():
           "| fold | " + " | ".join(str(f) for f in folds) + " |", "|---|" + "---|" * len(folds),
           "| cut-off chosen on the other folds | " + " | ".join(f"{chosen[f]:.2f}" for f in folds) + " |", "",
           f"Applied to each held-out fold, those cut-offs give pooled macro-F1 {f1_score(d.label, pooled, average='macro', labels=CLASSES):.3f}, hit recall {sm['hit_recall']:.2f} and {sm['false_alerts_per_min']:.2f} false alerts per minute, against 0.517 at the best single cut-off (0.70) in the table above. The cut-off chosen is stable across folds, so the 0.65 to 0.70 range does not come from tuning on any one fold."]
+    # The shipped setting: cut-off 0.70 (Medium), runs of flagged windows joined across 3 s as the app does.
+    ship = score >= 0.70
+    pred_ship = np.where(ship, pot_vs_bump, "normal")
+    sm3 = summarize(d, ship, pred_ship, gap=3.0)
+    allrate3 = len(runs(ship, t, fold, 3.0)) / minutes
+    pot = (d.label == "pothole").to_numpy(); bump = (d.label == "speed_bump").to_numpy()
+    tp_p = int(((pred_ship == "pothole") & pot).sum()); np_p = int((pred_ship == "pothole").sum())
+    tp_b = int(((pred_ship == "speed_bump") & bump).sum()); np_b = int((pred_ship == "speed_bump").sum())
+    L += ["", "## At the setting the app ships (Medium, cut-off 0.70, runs joined across 3 s)", "",
+          "| measure | value |", "|---|---|",
+          f"| hit recall (any hit window flagged) | {sm3['hit_recall']:.2f} |",
+          f"| window precision | {sm3['precision']:.2f} |",
+          f"| pothole recall, precision | {tp_p / pot.sum():.2f} ({tp_p}/{int(pot.sum())}), {tp_p / max(np_p, 1):.2f} ({tp_p}/{np_p}) |",
+          f"| speed-bump recall, precision | {tp_b / bump.sum():.2f} ({tp_b}/{int(bump.sum())}), {tp_b / max(np_b, 1):.2f} ({tp_b}/{np_b}) |",
+          f"| false alerts per minute (runs of flagged windows, 3 s gap, every window labelled normal) | {sm3['false_alerts_per_min']:.2f} |",
+          f"| alerts per minute of every kind (3 s gap) | {allrate3:.2f} |", "",
+          "The last row is the like-for-like counterpart of the real-drive alert rates, which count one alert per run of flagged windows joined across 3 s.", ""]
+    # The threshold rule given the same operating-point freedom: sweep its cut-off on |vertical| peak.
+    rule_score = d["v_absmax"].to_numpy()
+    L += ["## The threshold rule at matched operating points", "",
+          "The rule's cut-off on the vertical peak (`v_absmax`, m/s2) swept over the same windows, flagging any window above it (no pothole-or-bump split), counted as above. The cut-offs are applied to all windows at once, so this is a curve, not a held-out choice.", "",
+          "| rule cut-off | hit recall | window precision | false alerts per minute |", "|---|---|---|---|"]
+    rows = []
+    for c in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0):
+        fl = rule_score >= c
+        sm_r = summarize(d, fl, np.where(fl, "pothole", "normal"))
+        rows.append((c, sm_r))
+        L.append(f"| {c:g} | {sm_r['hit_recall']:.2f} | {sm_r['precision']:.2f} | {sm_r['false_alerts_per_min']:.2f} |")
+    model_rows = []
+    for c in CUTOFFS:
+        fl = score >= c
+        model_rows.append((c, summarize(d, fl, np.where(fl, pot_vs_bump, "normal"))))
+    L += ["", "Matched by hit recall (1.5 s gap, windows as above): for each rule cut-off, the model cut-off whose hit recall is closest.", "",
+          "| rule cut-off | rule hit recall | rule precision | rule false alerts per minute | model cut-off | model hit recall | model precision | model false alerts per minute |", "|---|---|---|---|---|---|---|---|"]
+    for c, r in rows:
+        if not 0.4 <= r["hit_recall"] <= 0.95:
+            continue
+        mc, mr = min(model_rows, key=lambda x: abs(x[1]["hit_recall"] - r["hit_recall"]))
+        L.append(f"| {c:g} | {r['hit_recall']:.2f} | {r['precision']:.2f} | {r['false_alerts_per_min']:.2f} | {mc:.2f} | {mr['hit_recall']:.2f} | {mr['precision']:.2f} | {mr['false_alerts_per_min']:.2f} |")
+    L += ["", "At a hit recall of 0.84 the model has somewhat higher precision (0.41 against 0.36) and a lower false-alert rate (2.32 against 2.80), and at a recall of about 0.6 the two are nearly the same (1.62 against 1.67). That is the model's modest advantage on hit windows (the model was tuned on training folds and the rule's cut-off here is a curve over all windows, so the rule gets the benefit of the doubt)."]
     L += ["", "Read it as a trade: a higher cut-off removes alerts (and false alerts) but misses more real hits. The rows are the options a sensitivity setting could offer; none is the right one without a crew's own cost of a visit against a missed defect (see the success condition in `docs/REPORT.md`)."]
     out = os.path.join(HERE, "results", "e13_threshold_sweep.md")
     open(out, "w").write("\n".join(L) + "\n")
