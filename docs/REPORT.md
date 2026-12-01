@@ -46,7 +46,7 @@ The proposal's baseline is a threshold rule (flag a pothole when the vertical ac
 
 - It is evaluated on exactly the same 2.5 s windows, the same recordings held out, and the same macro-F1 as the model.
 - Its threshold and its pothole-vs-bump split are tuned on the training recordings only (`ml/reproduce.py`, class `ThresholdRule`), choosing the best cut-off for it, not a default.
-- Equal information: a logistic regression given only the rule's main feature (`v_absmax`) scores macro-F1 0.478 against the rule's 0.484 and the full model's 0.513 (`ml/results/e11_proxy.md`), so the rule is not handicapped by what it sees. The full model scores higher (0.513) with its extra features, although its overall difference from the rule is not statistically established (p = 0.67).
+- Equal information: a logistic regression given only the rule's main feature (`v_absmax`) scores macro-F1 0.478 against the rule's 0.484 and the full model's 0.513 in the same fixed-regularisation rerun (the published nested figure for the full model is 0.502; `ml/results/e11_proxy.md`), so the rule is not handicapped by what it sees. The full model scores higher (0.513) with its extra features, although its overall difference from the rule is not statistically established (p = 0.67).
 
 Result (`ml/results/e1/table.md`): the rule scores macro-F1 0.484 and finds 80 of 254 potholes; the final model scores 0.502 and finds 136 of 254. The model wins in 5 of 5 folds, but the overall difference is not statistically established (McNemar p = 0.67). We report that honestly and do not claim a clear win.
 
