@@ -103,7 +103,16 @@ def main():
         res = [one_run(rng, 2, a.km, dens, a.detect, a.fa_km, a.noise, 0.19) for _ in range(a.reps)]
         n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
         L.append(f"| {dens:g} | {sp:.2f} | {n:.0f} | {p:.2f} | {p / sp:.1f} |")
-    L += ["", f"For comparison, one drive on its own (nothing merged) would be right about {single:.2f} of the time under the same assumptions "
+    L += ["", "## Sensitivity to the false-alert density", "",
+          "Two drives, position error 4 m, 19% of false alerts repeating, 3 real defects per km. The first real drive with an alert count per kilometre gave 2.7 alerts per kilometre in total (31 alerts in 11.5 km, unreviewed), so the lower rows are closer to what the first real drive showed than the 3.8 false alerts per km measured offline.", "",
+          "| false alerts per km | single-drive precision | places listed | share of the top 20 that are real | ratio |", "|---|---|---|---|---|"]
+    for fa in (0.5, 1.0, 2.0, 3.8):
+        sp = (a.defects_per_km * a.detect) / (a.defects_per_km * a.detect + fa)
+        res = [one_run(rng, 2, a.km, a.defects_per_km, a.detect, fa, a.noise, 0.19) for _ in range(a.reps)]
+        n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
+        L.append(f"| {fa:g} | {sp:.2f} | {n:.0f} | {p:.2f} | {p / sp:.1f} |")
+    L += ["", "Run-to-run noise: each table draws its own simulated roads (200 per row, one fixed seed for the whole run), so the same setting can differ by about 0.01 to 0.02 between tables.",
+          "", f"For comparison, one drive on its own (nothing merged) would be right about {single:.2f} of the time under the same assumptions "
           f"({a.defects_per_km * a.detect:.1f} real hits per km against {a.fa_km:g} false alerts per km); the API never lists a place seen by only one drive.", "",
           "**Reading the three blocks:** with random false alerts (share 0) two drives almost never agree on one, which is a ceiling. Real false alarms partly come from fixed features (manholes, joints, patched strips; `ml/results/07_errors/summary.md`) that every drive hits the same way, and merging confirms those. The 0.19 block uses the share of false alarms that are isolated strong jolts in `ml/results/e11_proxy.md`; the 1.0 block is the floor if every false alert repeated. The real merged precision lies somewhere between the floor and the ceiling, and the drives decide where."]
     out = os.path.join(os.path.dirname(os.path.dirname(HERE)), "ml", "results", "e12_merge_simulation.md")

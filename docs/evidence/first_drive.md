@@ -34,7 +34,7 @@ The same merging ran on the saved data of the phone itself, automatically, when 
 
 ## Check it yourself
 
-`docs/evidence/first_drive_detections_anonymous.csv` holds the 253 detections of the drive with times relative to each trip's first detection (no clock times and no positions). `python ml/dedupe_detections.py docs/evidence/first_drive_detections_anonymous.csv` prints `253 detections -> 66 alerts`, with 196 to 39 for trip 1 and 57 to 27 for trip 2.
+`docs/evidence/first_drive_detections_anonymous.csv` holds the 253 detections of the drive with times relative to each trip's first detection (no clock times and no positions). The `along_m` column is the distance along the trip's path between successive detections, so each trip's last value gives the distances quoted above (12,476 m and 9,085 m, with the first-to-last detection spans of 12.3 and 22.1 minutes giving about 61 and 25 km/h). `python ml/dedupe_detections.py docs/evidence/first_drive_detections_anonymous.csv` prints `253 detections -> 66 alerts`, with 196 to 39 for trip 1 and 57 to 27 for trip 2.
 
 ## Settings in force
 
@@ -46,4 +46,4 @@ The phone sent 260 detections to the local server: the 253 of this drive plus 7 
 
 ## Still to measure
 
-Whether the alerts are real (the Review step), recall (nobody labelled events), battery per hour (from the trip log), and the effect of merging drives.
+Whether the alerts are real (the Review step), recall (nobody labelled events), a battery figure from a longer trip (the 12:10 trip gives a bound, `second_drive.md`), and the effect of merging drives.

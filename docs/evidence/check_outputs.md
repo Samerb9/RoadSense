@@ -54,11 +54,11 @@ merged list: 3 places
   p-1 pothole confidence 0.7337 confirmations 2 rank 0.8061
 ```
 
-## `cd app && npx jest src/__tests__/runs src/__tests__/controller src/__tests__/roadsense`
+## `cd app && npx jest src/__tests__/runs src/__tests__/controller src/__tests__/roadsense src/__tests__/merge src/__tests__/distance src/__tests__/position src/__tests__/upload src/__tests__/latency_bench`
 
 ```
-Test Suites: 5 passed, 5 total
-Tests:       44 passed, 44 total
+Test Suites: 10 passed, 10 total
+Tests:       60 passed, 60 total
 ```
 
 ## `python -m pytest -q ml/tests`

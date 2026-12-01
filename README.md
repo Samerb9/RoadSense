@@ -43,7 +43,7 @@ The full training and evaluation (all experiments, tables, figures) is `python m
 The phone app computes the same 16 features and the same probabilities in TypeScript, checked against the reference windows (`app/src/__tests__/roadsense.test.ts`, within 1e-6):
 
 ```bash
-cd app && npm install && npx jest src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/upload src/__tests__/latency_bench
+cd app && npm install && npx jest src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/position src/__tests__/upload src/__tests__/latency_bench
 ```
 
 Score a drive recorded with the app, model against the threshold rule on the same windows:
@@ -126,7 +126,7 @@ They count the same false alarms three ways; the app now reports one alert per r
 
 - Single-window precision is low: about 22% of the model's pothole calls on held-out recordings are real potholes (136 of 620), so a single detection is a candidate, not a finding. That is why the output is a ranked list that a person reviews, why alerts are merged per run, and why the success condition is about the merged list. See `docs/REPORT.md` sections 2, 6 and 7.
 - Model against threshold rule: the overall difference is **not statistically established** (McNemar p = 0.67). The model is ahead in 5 of 5 folds, but folds 6 and 8 are ties (+0.002 and +0.001 macro-F1), and it finds more potholes (136 against 80 of 254).
-- First real drive (two Auto trips, unlabelled): what it showed and what was changed is in `docs/evidence/first_drive.md`. Real precision, recall and battery per hour are still to be measured; the drives already use a different phone and car from the training data.
+- First real drive (two Auto trips, unlabelled): what it showed and what was changed is in `docs/evidence/first_drive.md`. Real precision and recall are still to be measured. Battery: one non-charging 23 minute Auto trip showed no full 1% drop, so at most about 2.6% per hour (`docs/evidence/second_drive.md`), to be tightened with a longer trip. The drives already use a different phone and car from the training data.
 
 ## Run the app on an iPhone
 
@@ -155,7 +155,7 @@ Before the first real drive, open **Drives → Sensor check** with the phone in 
 Tests (pure logic only, for example the model and signal tests):
 
 ```bash
-cd app && npx jest src/__tests__/csv.test.ts src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/upload
+cd app && npx jest src/__tests__/csv.test.ts src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/position src/__tests__/upload src/__tests__/latency_bench
 ```
 
 ## Recording flow

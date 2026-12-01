@@ -60,6 +60,19 @@ Two drives, position error 4 m, 19% of false alerts repeating. The single-drive 
 | 3 | 0.40 | 29 | 0.77 | 1.9 |
 | 6 | 0.57 | 47 | 0.89 | 1.6 |
 
+## Sensitivity to the false-alert density
+
+Two drives, position error 4 m, 19% of false alerts repeating, 3 real defects per km. The first real drive with an alert count per kilometre gave 2.7 alerts per kilometre in total (31 alerts in 11.5 km, unreviewed), so the lower rows are closer to what the first real drive showed than the 3.8 false alerts per km measured offline.
+
+| false alerts per km | single-drive precision | places listed | share of the top 20 that are real | ratio |
+|---|---|---|---|---|
+| 0.5 | 0.83 | 21 | 0.97 | 1.2 |
+| 1 | 0.71 | 21 | 0.94 | 1.3 |
+| 2 | 0.55 | 24 | 0.85 | 1.5 |
+| 3.8 | 0.40 | 28 | 0.77 | 1.9 |
+
+Run-to-run noise: each table draws its own simulated roads (200 per row, one fixed seed for the whole run), so the same setting can differ by about 0.01 to 0.02 between tables.
+
 For comparison, one drive on its own (nothing merged) would be right about 0.40 of the time under the same assumptions (2.5 real hits per km against 3.8 false alerts per km); the API never lists a place seen by only one drive.
 
 **Reading the three blocks:** with random false alerts (share 0) two drives almost never agree on one, which is a ceiling. Real false alarms partly come from fixed features (manholes, joints, patched strips; `ml/results/07_errors/summary.md`) that every drive hits the same way, and merging confirms those. The 0.19 block uses the share of false alarms that are isolated strong jolts in `ml/results/e11_proxy.md`; the 1.0 block is the floor if every false alert repeated. The real merged precision lies somewhere between the floor and the ceiling, and the drives decide where.

@@ -272,7 +272,7 @@ class DetectionRunner {
       latency_mean_ms: Math.round(l.mean * 1000) / 1000,
       latency_p95_ms: Math.round(l.p95 * 1000) / 1000,
       latency_max_ms: Math.round(l.max * 1000) / 1000,
-      app_version: Application.nativeApplicationVersion ?? 'dev',
+      app_version: `${Application.nativeApplicationVersion ?? 'dev'} (${Application.nativeBuildVersion ?? '0'})`,
     } as const;
     batteryNow()
       .then((end) => {

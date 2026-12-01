@@ -4,6 +4,8 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 ## 2026-12-01
 
+- The trip log now records the build number with the app version (for example `1.0.0 (12)`), so a logged trip can be traced to the build that made it. JavaScript only; it goes out with the next over-the-air update.
+
 - Alerts are now placed where the strongest jolt of their window happened, interpolating between GPS fixes, not at the fix from the end of the window. A window is 2.5 s long, so the old position could be 35 to 40 m past the jolt at driving speed, while the server merges only places within 15 m; the merge simulation with position error shows the top-20 precision falling from 0.75 to 0.58 at a 20 m error. JavaScript only; detections saved earlier keep their old positions.
 
 - Three fixes from looking at the first drive again: (1) the map drew every Auto alert twice, as a label and as a detection, so unreviewed Auto drive labels are no longer drawn; (2) one jolt could still be reported twice when two runs of flagged windows were up to 3 s apart, so runs now join across the window length plus one step (3 s for the RoadSense model, 1.5 s for the threshold detectors), and the saved data is merged once more with that gap, starting from each Auto drive's saved original labels so the result is the same as merging the originals once; (3) Auto drives showed 0.0 km because an Auto drive holds only short clips, so the distance is now counted from the trip's location fixes (older Auto drives keep 0.0 km). JavaScript only, sent as over-the-air updates.

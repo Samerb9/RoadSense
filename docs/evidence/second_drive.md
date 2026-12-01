@@ -21,6 +21,10 @@ An Auto trip on build 12 with the over-the-air updates applied that morning (rep
 
 All three Auto trips ran at 50 Hz and processed every window: 2,736 windows in 22.84 minutes is one every 0.5 s (22.84 minutes x 120 windows a minute = 2,741), and the same holds for the 3,895 windows in 32.5 minutes and the 5,373 in 44.81 minutes. Per-window latency in the running app was 2.59 to 3.72 ms on average, 4.30 to 4.48 ms at the 95th percentile and 11.4 ms at most, about 0.9% of the 500 ms between windows at the 95th percentile. That is higher than the 0.54 ms of the Performance screen's synthetic benchmark, because the trip figure includes resampling to the training signal and the app's other work. The first two trips were charging (battery 10% to 35% and 45% to 65%), so they report no battery per hour.
 
+## Recompute it
+
+`python ml/trip_log_summary.py` recomputes the windows per minute, latency ranges, detection rates and the battery bound from `docs/evidence/trip_log_1dec.csv`. The log records only the app version 1.0.0; the build number is recorded from the next version of the app on.
+
 ## Not yet known
 
 Whether the alerts are real (needs the Review step), anything about merging two drives (needs the same road driven twice).
