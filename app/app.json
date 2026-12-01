@@ -77,6 +77,13 @@
         "projectId": "9b2e721a-15ce-4830-a4f9-80b5fc2a0d4e"
       }
     },
-    "owner": "parrymiles"
+    "owner": "parrymiles",
+    "updates": {
+      "url": "https://u.expo.dev/9b2e721a-15ce-4830-a4f9-80b5fc2a0d4e",
+      "fallbackToCacheTimeout": 0
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    }
   }
 }

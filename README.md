@@ -122,7 +122,7 @@ The app is built with EAS (account `parrymiles`, project `roadsense`). Three pro
 | `device` | Same release build, ad-hoc signed for registered devices | Download the .ipa and run `ios install --path=<ipa>` over USB |
 | `dev` | Dev client "RoadSense Dev", bundle ID `com.chris.roadsense.dev`, installs next to the production app | USB install, then `npx expo start --dev-client` |
 
-Run builds from `app/`. Each build asks for an Apple sign-in once.
+Run builds from `app/`. JavaScript-only changes can be sent to an installed `device` or `production` build without a new build: `npx eas-cli update --channel device --message "what changed"` (the app downloads it in the background and applies it the next time it opens). Native changes, new packages with native code and changes to `app.json` still need a build. Each build asks for an Apple sign-in once.
 
 Daily development uses the dev client:
 

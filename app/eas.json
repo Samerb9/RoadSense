@@ -13,21 +13,24 @@
       },
       "env": {
         "APP_VARIANT": "development"
-      }
+      },
+      "channel": "development"
     },
     "device": {
       "distribution": "internal",
       "autoIncrement": true,
       "ios": {
         "simulator": false
-      }
+      },
+      "channel": "device"
     },
     "production": {
       "distribution": "store",
       "autoIncrement": true,
       "ios": {
         "simulator": false
-      }
+      },
+      "channel": "production"
     }
   },
   "submit": {
