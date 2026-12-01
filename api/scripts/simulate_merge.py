@@ -122,7 +122,7 @@ def main():
         n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
         L.append(f"| {label} | {det:.2f} | {fa:.1f} | {sp:.2f} | {n:.0f} | {p:.2f} | {p / sp:.1f} |")
     L += ["", "## Sensitivity to driving speed", "",
-          "The per-kilometre false-alert rate is the per-minute rate divided by the distance covered in a minute, so it depends on speed: the 10 m/s used above is about 36 km/h, while the real drives averaged about 25 km/h (first drive, in traffic) and about 61 km/h. Shipped setting (detection chance 0.78, 1.29 false alerts per minute), two drives, position error 4 m, 19% repeating, 3 real defects per km.", "",
+          "The per-kilometre false-alert rate is the per-minute rate divided by the distance covered in a minute, so it depends on speed: the 10 m/s used above is about 36 km/h, while the real drives averaged about 25 km/h (first drive, in traffic), about 61 km/h, and about 15 km/h on the two labelled drives (slower than any row below). Shipped setting (detection chance 0.78, 1.29 false alerts per minute), two drives, position error 4 m, 19% repeating, 3 real defects per km.", "",
           "| speed | false alerts per km | single-drive precision | places listed | share of the top 20 that are real | ratio |", "|---|---|---|---|---|---|"]
     for kmh in (25, 36, 61):
         fa = 1.29 * 60 / kmh

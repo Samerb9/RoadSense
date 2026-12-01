@@ -12,7 +12,7 @@ The full write-up, organised by the grading rubric with a check for every claim,
 | False alerts a crew would see | **1.3 per minute of driving** at the app's default setting (the other figures below count the same alerts differently) | `ml/results/e13_threshold_sweep.md` |
 | Time per window on the phone | 0.544 ms mean on an iPhone 15 Pro (a window arrives every 500 ms) | `docs/evidence/latency.md` |
 | Battery | at most 2.6% per hour with Auto on and the screen off (a bound from one 23 minute trip) | `docs/evidence/second_drive.md` |
-| Real roads (own phone and car) | Auto's alerts against passenger taps on two labelled drives: **precision 0.40 (17 of 43), recall 0.46 (19 of 41 hit taps)**; the model finds 3 to 4 times as many hit windows as the threshold rule. Two drives only; **merged precision across drives is still not measured** | `docs/evidence/third_drive.md` |
+| Real roads (own phone and car) | Auto's alerts against taps on two labelled drives (match window 2.5 s): **precision 0.40 (17 of 43), recall 0.46 (19 of 41 hit taps)**; as tapped, before relabelling 15 manhole-button taps as potholes on drive A (a post hoc correction), 0.23 and 0.42; with a 1.5 s window 0.26, with 3.5 s 0.56; the model finds 3 to 4 times as many hit windows as the threshold rule. Two drives only; **merged precision across drives is still not measured** | `docs/evidence/third_drive.md` |
 
 ## First ten minutes
 
@@ -144,7 +144,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Privacy | GPS reveals where people drive. Only detection fields (id, drive, time, position, class, confidence) are uploaded, and the server rejects anything else (422 case above). Raw sensor traces stay on the phone. |
 | Errors and human oversight | About 1.3 false alerts per minute of driving at the setting the app ships (3.9 by the model card's count with no cut-off; see the table below and `docs/REPORT.md` section 7 for why the figures differ). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
 | Robustness | The model was trained on another car and another phone than the ones used in the test drives (the training data are Samer's recordings, the test drives use Christopher's iPhone 15 Pro and car), so the real drives test it on a different phone and car; the training data itself has no per-phone or per-car breakdown. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
-| Safety | The passenger labels; the driver never uses the phone. |
+| Safety | The driver never touches the phone while driving; labels are meant to be tapped by a passenger or added afterwards (the app does not record who tapped). |
 
 ### The false-alert figures
 

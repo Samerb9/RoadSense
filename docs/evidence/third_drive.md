@@ -32,7 +32,7 @@ On drive A the driver reports that the 15 manhole-button taps were potholes, pre
 ## What it shows, and what it does not
 
 - On the team's own phone and car, the model finds about three to four times as many hit windows as the threshold rule (0.41 to 0.47 against 0.11 to 0.13), with similar window precision.
-- A single drive's alerts were right about 40% of the time (17 of 43). The merge simulation assumed about 0.40 (`ml/results/e12_merge_simulation.md`), so that input holds.
+- A single drive's alerts were right about 40% of the time (17 of 43). The merge simulation's single-drive input is about 0.40 at its default setting and 0.52 at the shipped setting (`ml/results/e12_merge_simulation.md`); the real figure sits in that neighbourhood, but the real drives differ from the simulation's inputs (about 7 hit taps and 5 false alerts per kilometre at about 15 km/h, against 3 defects and 2.1 to 3.8 false alerts per kilometre at 25 to 61 km/h), so this is a loose agreement, not a confirmation.
 - Recall was lower than offline: 0.46 of hit taps found by Auto, against 0.78 per labelled event offline at the same cut-off (`e13`). A different phone, car and road, or the taps being late or early, could each account for part of it; this drive cannot separate them.
 - 10 of the 43 alerts were explained only by a rough-patch, manhole or other tap, which supports the report's suspected cause of false alerts (the model has no class for those). It does not prove it: 16 more were near no tap.
 - Two drives and 41 hit taps give wide uncertainty, the 2.5 s window is generous, Auto's alerts were not reviewed, and nothing here is a merged result (two drives over the same road, merged by the API). That test is still open.
@@ -45,3 +45,20 @@ On drive A the driver reports that the 15 manhole-button taps were potholes, pre
 - **Offline against real:** per-window hit recall and precision on these drives (0.41 to 0.47, 0.19 to 0.21) are about half the offline values (0.76 to 0.83, 0.42 to 0.44), and the per-event recall is 0.46 against 0.78 offline. The false alerts per minute agree: (16 + 10) alerts in 19.2 minutes = 1.35 per minute against 1.29 offline.
 - **Hit taps in the match:** 18 of the 22 hit taps on drive B and all 23 on drive A (corrected) fall inside the stretch where Auto and Record both ran (12.5 and 6.7 minutes).
 - **Who tapped and the Auto setting:** the app does not record who made the taps, and the drive files do not record Auto's sensitivity setting (Medium is the default). These two Auto trips are not in `docs/evidence/trip_log_1dec.csv`, which holds only the three earlier trips.
+
+## How much the result depends on the matching rules
+
+The 2.5 s match window and 0.8 s tap delay are choices, and the precision moves a lot with them (corrected reading, both drives; rerun with `python ml/real_drive_from_csv.py --window W --reaction R` from `docs/evidence/third_drive_taps_alerts.csv`, which has times only and no positions):
+
+| match window | tap delay | alert precision | hit taps found | alerts near no tap per minute |
+|---|---|---|---|---|
+| 1.0 s | 0.8 s | 6 of 43 (0.14) | 6 of 41 (0.15) | 1.57 |
+| 1.5 s | 0.8 s | 11 of 43 (0.26) | 11 of 41 (0.27) | 1.15 |
+| **2.5 s (the one used above)** | 0.8 s | **17 of 43 (0.40)** | **19 of 41 (0.46)** | 0.84 |
+| 3.5 s | 0.8 s | 24 of 43 (0.56) | 27 of 41 (0.66) | 0.47 |
+| 2.5 s | 0 s | 18 of 43 (0.42) | 19 of 41 (0.46) | 0.68 |
+| 2.5 s | 1.5 s | 18 of 43 (0.42) | 19 of 41 (0.46) | 0.84 |
+
+So the headline 0.40 is a middle value: a tight 1.5 s window gives 0.26, a loose 3.5 s window 0.56. The tap delay hardly matters between 0 and 1.5 s. A jolt is only a few tenths of a second long, but an alert is placed at a run of flagged windows that can be 2.5 s wide and the taps themselves come late and imprecisely, so a window near 2.5 s is a reasonable reading, not a proven one.
+
+Other facts a reviewer asked for: the drive files' `meta.json` records the car as "unknown" on drive A and "2" on drive B (free text entered in the app), and the Auto sensitivity setting and app build are not recorded in the drive files.
