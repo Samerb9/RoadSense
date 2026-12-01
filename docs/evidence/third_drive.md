@@ -80,3 +80,13 @@ At about the same recall (0.42 against 0.44) the rule and the model have the sam
 
 - **Different denominators:** the per-minute rates in the Auto-against-taps table use the 19.2 minutes where Auto and Record both ran; the recording table (model against the rule) uses the 20.8 minutes of moving windows (2,500 windows) on the Record drives. They are not the same stretch of time.
 - **The 1.35 against 1.29 comparison is loose:** the real-drive figure counts every alert not at a pothole or bump tap as false, including 10 alerts that lined up with rough-patch, manhole or other taps; the offline figure counts an alert as false only when every window in it is labelled normal. Read the agreement as "the same order of magnitude", not as a match.
+
+## Repeat passes of the same roads, from the Auto trips (1 December)
+
+The long Auto trips of 1 December (about 8:55, 9:45, 12:10, 17:21 and 17:36 local time) drove some roads more than once, as separate trips, so they give a first look at whether an alert on one pass is matched by an alert on another. This is not a precision measurement (nothing is reviewed and there are no taps on those stretches), and the positions stay outside the repository, so the counts below cannot be rerun from here.
+
+- Of 194 pothole and speed-bump alerts, 72 lay on a road that at least one other Auto trip also drove (route within 30 m).
+- Of those 72, 14 (0.19) had an alert from another trip within 15 m.
+- As a chance level, moving every alert to a random point on its own trip's route and counting again gave 0.18 (mean of 20 shuffles).
+
+So on these trips the agreement between passes is not above chance. What that does and does not mean: alerts are dense on these routes (so a random point often has a neighbour within 15 m), the position of an alert is only good to tens of metres (the merge simulation shows how fast agreement falls with position error, `ml/results/e12_merge_simulation.md`), and many of the repeated stretches are short. It does not show that the alerts are false. It does mean that this data gives no support for the claim that merging confirms real defects, and the acceptance condition (merged precision at least 1.5 times single-drive precision) may not be reached. The merged test with taps on a stretch that two other Auto trips already drove is still the missing measurement.
