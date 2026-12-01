@@ -30,7 +30,7 @@ Trip 1 ended and trip 2 started 29 minutes later, with a traffic jam in between.
 
 ## Applied on the phone
 
-The same merging ran on the saved data of the phone itself, automatically, the first time the updated app started (1 December 2026). The home screen's label count went from 261 to 87, and the two Auto drives went from 177 potholes and 19 speed bumps to 44 and 5 (49 alerts) and from 54 and 3 to 29 and 1 (30 alerts), matching the counts above. Each drive's original labels are kept as `labels_before_merge.csv`.
+The same merging ran on the saved data of the phone itself, automatically, when the updated app started (1 December 2026). After the final version (3 s gap, merged from each drive's saved original labels) the two Auto drives show 35 potholes and 4 speed bumps (39 alerts) and 26 and 1 (27 alerts), matching the 39 and 27 above, down from 177 and 19 and from 54 and 3. The home screen's label count went from 261 to 74. Each drive's original labels are kept as `labels_before_merge.csv`.
 
 ## Check it yourself
 
