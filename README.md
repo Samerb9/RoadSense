@@ -170,6 +170,8 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 
 The first is what the app ships with; the others count the same false alarms differently (the 3.9 and 2.3 use the plain most-likely-class rule, with no cut-off); the app now reports one alert per run of flagged windows (gaps up to 3 s for the RoadSense model).
 
+One more difference: the 3.9 and 3.66 and the 23.5 divide by the minutes of normal windows only (about 33.8 minutes), while the 1.3 and the 2.3 divide by all windows (about 39.6 minutes), so the numbers per minute are not exactly like for like (3.93 per normal minute is about 3.4 per minute of all windows).
+
 ## Status and limits
 
 **Unresolved:** the recordings are not tagged by area, so whether a road in a test fold also appears in a training fold cannot be checked. The folds hold out whole recordings, which is the protection we have.
