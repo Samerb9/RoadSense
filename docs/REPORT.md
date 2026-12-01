@@ -22,7 +22,7 @@ Start here: `README.md` (problem, reproduction commands, failure table), then `m
 
 **What this adds up to.** Road condition is a recognised national problem. Repair money is limited and goes to chosen clusters, and the sources give no continuous measure of which roads are worst. A phone in an ordinary car can provide that measure cheaply. We did not find a published per-kilometre cost for a phone-based survey, so we make no cost-saving claim.
 
-**How often it matters on our own route.** **Pending the drive:** potholes and speed bumps per kilometre from our recording: not yet measured (events in km to be filled after the drive).
+**How often it matters on our own route.** On the two labelled drives (`docs/evidence/third_drive.md`, rough roads chosen for the test, so not typical) 45 pothole and speed-bump taps were made over about 6.4 km, roughly 7 per kilometre. Lebanese counts for ordinary roads are still not measured.
 
 ## 2. Definition of success
 
@@ -38,7 +38,7 @@ Because there is no external number, we do not invent one. The tool is worth usi
 
 Both are the team's proposal, and Samer agreed to them. Precision matters more than recall because sending a crew to an empty street costs more than missing one pothole.
 
-How it is measured after the drive: detections confirmed in the Review screen for single drives, and the share of merged places that hold a real defect when we check them. **Pending the drive:** single-drive detections confirmed (count to be filled); top merged places that are real (count to be filled); ratio (to be filled).
+How it is measured after the drive: detections confirmed in the Review screen for single drives, and the share of merged places that hold a real defect when we check them. Measured so far: single-drive alerts at the taps, 17 of 43 right (0.40, 95% interval 0.26 to 0.54; chance level about 0.18) on two labelled drives (`docs/evidence/third_drive.md`). **Pending:** the share of merged places that are real and the ratio, which need the same road driven twice.
 
 ## 3. Current alternative
 
@@ -94,14 +94,14 @@ Per fold (macro-F1, `ml/results/e1/table.md`):
 
 The model is ahead in all five folds, but folds 6 and 8 are ties (differences of 0.002 and 0.001). On all windows McNemar counts the rule right and the model wrong 275 times against 264 the other way (p = 0.67), and the rule has the better speed-bump recall (0.50 against 0.43). The model's clear advantage is on potholes (136 against 80 found).
 
-**Pending the drive.** The outcome on our own phone. Fill in from `ml/score_drive.py` (model vs threshold, same windows) and from the Review screen:
+The outcome on our own phone, from two labelled drives (`ml/score_drive.py`, same windows and taps; drive A with its manhole-button taps counted as potholes, see `docs/evidence/third_drive.md`). The rule is shown at its default 3 m/s2, which is not matched to the model's recall:
 
 | | Model | Threshold rule |
 |---|---|---|
-| Windows scored / real events labelled | pending / pending | same |
-| Precision, recall | pending , pending | pending , pending |
-| False alerts per minute | pending | pending |
-| Detections confirmed in Review | pending | n/a |
+| Windows scored / hit windows | 2,500 / 219 | same |
+| Precision, recall (windows) | 0.20 , 0.44 | 0.23 , 0.12 |
+| False flagged windows per minute | 18.3 | 4.2 |
+| Auto alerts at a pothole or bump tap (tap-based, not Review-confirmed) | 17 of 43 (0.40) | n/a |
 
 Report counts with the percentages. With only a few real events the margin is wide, so do not call small differences wins. Labels made after the drive from the chart and notes favour large jolts, so recall is probably an overestimate.
 
@@ -133,7 +133,7 @@ The constraint approved in the proposal: the model must run on the phone in real
 
 ## 9. Responsible ML
 
-**Three topics, the main risk, and what remains.** The three topics are location privacy, human oversight of false alerts, and distribution shift (a different phone and car from the training data). The most consequential risk is a false alert sending a crew to an empty street, because it costs a visit and, if frequent, makes crews ignore the list. We tested it directly: the held-out false-alert rates (about 1.3 per minute at the shipped setting, `e13`), the cut-off that trades recall for fewer false alerts, and the merge simulation of how requiring two drives changes precision (`e12`, simulated). What remains: precision on real roads is not yet measured, because the Review step on the real drives is empty and the merge test needs the same road driven twice (both marked Pending). The other bullets below are supporting checks on the same system.
+**Three topics, the main risk, and what remains.** The three topics are location privacy, human oversight of false alerts, and distribution shift (a different phone and car from the training data). The most consequential risk is a false alert sending a crew to an empty street, because it costs a visit and, if frequent, makes crews ignore the list. We tested it directly: the held-out false-alert rates (about 1.3 per minute at the shipped setting, `e13`), the cut-off that trades recall for fewer false alerts, and the merge simulation of how requiring two drives changes precision (`e12`, simulated). What remains: single-drive precision on real roads is measured from taps (0.40 on two drives, wide interval), but merged precision is not, because the merge test needs the same road driven twice and Review-confirmed alerts are not done (both marked Pending). The other bullets below are supporting checks on the same system.
 
 The topics below are each tied to the system:
 
@@ -172,7 +172,7 @@ Three traced decisions:
 
 3. **Real drive: merging repeats and handling slow traffic.** First result: 253 detections from two Auto trips on the first real drive, and one drive recorded as two trips about 9 minutes apart (the trip log). Follow-up: the gaps between detections showed 140 of 195 were exactly the 1.5 s repeat guard, and the driver reported a traffic jam, consistent with trip 2 averaging about 25 km/h between its first and last detection. Effect: detections are now one per run of flagged windows (253 become 66 alerts on the saved data), and Auto starts above about 14 km/h and ends only after 5 minutes nearly stopped. To be re-measured on the next drive.
 
-**Pending the drive:** the same trace on our own labelled recording.
+A fourth traced decision, from the real drives: on drive A the first reading gave Auto an alert precision of only 0.17, because 15 taps had been pressed on the manhole button and were really potholes. We re-read the drive with those taps as potholes (precision 0.48) and report both readings in `docs/evidence/third_drive.md`. Effect on the recommendation: none; the figures are small and tap-based, so the recommendation still rests on a person checking each place and on several drives agreeing.
 
 ## 13. Independent reproduction
 

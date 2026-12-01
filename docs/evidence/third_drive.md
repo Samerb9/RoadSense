@@ -36,3 +36,12 @@ On drive A the driver reports that the 15 manhole-button taps were potholes, pre
 - Recall was lower than offline: 0.46 of hit taps found by Auto, against 0.78 per labelled event offline at the same cut-off (`e13`). A different phone, car and road, or the taps being late or early, could each account for part of it; this drive cannot separate them.
 - 10 of the 43 alerts were explained only by a rough-patch, manhole or other tap, which supports the report's suspected cause of false alerts (the model has no class for those). It does not prove it: 16 more were near no tap.
 - Two drives and 41 hit taps give wide uncertainty, the 2.5 s window is generous, Auto's alerts were not reviewed, and nothing here is a merged result (two drives over the same road, merged by the API). That test is still open.
+
+## Uncertainty, chance level and conditions
+
+- **Intervals (Wilson 95%), corrected reading:** alert precision 17 of 43 = 0.40 (0.26 to 0.54); recall 19 of 41 = 0.46 (0.32 to 0.61). As tapped (drive A's manhole-button taps not counted as potholes): precision 10 of 43 = 0.23 (0.13 to 0.38), recall 11 of 26 = 0.42 (0.26 to 0.61).
+- **Chance level:** if alerts fell at random times, about 41 taps x 5 s of match window over 19.2 minutes would make roughly 0.18 of them look right, so 0.40 is above chance but not far above it.
+- **Speed:** the two drives averaged about 16 km/h (drive A) and 15 km/h (drive B), slow urban driving; the merge simulation's rows are at 25, 36 and 61 km/h, so these drives are slower than anything it tried.
+- **Offline against real:** per-window hit recall and precision on these drives (0.41 to 0.47, 0.19 to 0.21) are about half the offline values (0.76 to 0.83, 0.42 to 0.44), and the per-event recall is 0.46 against 0.78 offline. The false alerts per minute agree: (16 + 10) alerts in 19.2 minutes = 1.35 per minute against 1.29 offline.
+- **Hit taps in the match:** 18 of the 22 hit taps on drive B and all 23 on drive A (corrected) fall inside the stretch where Auto and Record both ran (12.5 and 6.7 minutes).
+- **Who tapped and the Auto setting:** the app does not record who made the taps, and the drive files do not record Auto's sensitivity setting (Medium is the default). Auto's alerts are not in the trip log because the trip log only logs runs the app finished normally with its logger on.
