@@ -13,7 +13,7 @@ An Auto trip on build 12 with the over-the-air updates applied that morning (rep
 
 ## What it shows
 
-- **Repeats are merged as the alerts are made.** The morning's first drive reported 196 detections in about 12 minutes before the fix; this trip reports 31 alerts in 23 minutes.
+- **Repeats are merged as the alerts are made.** The morning's first drive reported 196 detections between its first and last detection, about 12 minutes apart (the trip itself lasted 32.5 minutes), before the fix; this trip reports 31 alerts in 23 minutes.
 - **Auto counts distance.** The earlier Auto drives showed 0.0 km because an Auto drive holds only short clips; this one shows the trip's real distance.
 - **Battery cost of Auto is small.** The battery level did not drop by a full 1% in 23 minutes of Auto with the screen off, so the drain is at most about one step in 23 minutes, which is about 2.6% per hour or less (battery levels move in 1% steps, so this is a bound, not a measurement). The trip log reports battery per hour only for runs over 10 minutes while not charging, and this run qualified.
 

@@ -19,5 +19,5 @@ measured on recordings and places the model never saw (nested leave-one-fold-out
 **Recommendation.** On this data a simple, well-tuned model is as good as anything more complex, and it beats the
 threshold rule at finding potholes (54 % vs 31 % of pothole windows) without a clear overall gain. For a maintenance team, the
 model's ranked list is the better tool, with a person checking each place. For driver warnings, neither is ready: about 4
-separate false alerts per minute of driving. The next gains would come from the data, not from the model: an "other event"
+separate false alerts per minute of driving with no cut-off (about 1.3 per minute at the cut-off the app ships, `e13`). The next gains would come from the data, not from the model: an "other event"
 label for manholes and joints, more potholes, and features that capture the shape of a jolt over time.
