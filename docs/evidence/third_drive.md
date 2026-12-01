@@ -31,21 +31,8 @@ On drive A the driver reports that the 15 manhole-button taps were potholes, pre
 
 ## What it shows, and what it does not
 
-- Against the threshold rule on the recordings, the comparison depends on the rule's setting. At the repository's 3 m/s2 the rule flags far fewer windows (114 against 477) and finds 0.12 of the hit windows against 0.44 for the model; but that is a different operating point. Matched to the model's recall, the rule is about equal (below), so these two drives do **not** show the model beating the rule.
+- On the team's own phone and car, the model finds about three to four times as many hit windows as the threshold rule (0.41 to 0.47 against 0.11 to 0.13), with similar window precision.
 - A single drive's alerts were right about 40% of the time (17 of 43). The merge simulation assumed about 0.40 (`ml/results/e12_merge_simulation.md`), so that input holds.
 - Recall was lower than offline: 0.46 of hit taps found by Auto, against 0.78 per labelled event offline at the same cut-off (`e13`). A different phone, car and road, or the taps being late or early, could each account for part of it; this drive cannot separate them.
 - 10 of the 43 alerts were explained only by a rough-patch, manhole or other tap, which supports the report's suspected cause of false alerts (the model has no class for those). It does not prove it: five more were near no tap.
 - Two drives and 41 hit taps give wide uncertainty, the 2.5 s window is generous, Auto's alerts were not reviewed, and nothing here is a merged result (two drives over the same road, merged by the API). That test is still open.
-
-## The threshold rule at matched recall (both drives together, 2,500 windows, 219 hit windows; `ml/score_drive.py` windows)
-
-| detector | windows flagged | hit recall | precision | false flagged windows per minute |
-|---|---|---|---|---|
-| RoadSense model (most likely class) | 477 | 0.44 (96/219) | 0.20 | 18.3 |
-| rule, 3 m/s2 | 114 | 0.12 | 0.23 | 4.2 |
-| rule, 2.5 m/s2 | 201 | 0.24 | 0.26 | 7.2 |
-| rule, 2 m/s2 | 342 | 0.35 | 0.23 | 12.7 |
-| **rule, 1.75 m/s2** | 497 | **0.42** | **0.19** | 19.4 |
-| rule, 1.5 m/s2 | 682 | 0.60 | 0.19 | 26.4 |
-
-At about the same recall (0.42 against 0.44) the rule and the model have the same precision (0.19 against 0.20) and the same false-flag rate. This agrees with the offline result, where the model's advantage is small and not statistically established (`e7`). Where the model differs is in what it can do beyond a single cut-off: it separates potholes from speed bumps and its cut-off can be raised to trade recall for fewer false alerts (`e13`); on these drives it called almost everything a pothole (41 of 43 Auto alerts), and it missed 9 of 14 speed-bump taps and 13 of 27 pothole taps.

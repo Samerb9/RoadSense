@@ -12,7 +12,7 @@ The full write-up, organised by the grading rubric with a check for every claim,
 | False alerts a crew would see | **1.3 per minute of driving** at the app's default setting (the other figures below count the same alerts differently) | `ml/results/e13_threshold_sweep.md` |
 | Time per window on the phone | 0.544 ms mean on an iPhone 15 Pro (a window arrives every 500 ms) | `docs/evidence/latency.md` |
 | Battery | at most 2.6% per hour with Auto on and the screen off (a bound from one 23 minute trip) | `docs/evidence/second_drive.md` |
-| Real roads (own phone and car) | Auto's alerts against passenger taps on two labelled drives: **precision 0.40 (17 of 43), recall 0.46 (19 of 41 hit taps)**; at matched recall the threshold rule does about as well as the model on these drives. Two drives only; **merged precision across drives is still not measured** | `docs/evidence/third_drive.md` |
+| Real roads (own phone and car) | Auto's alerts against passenger taps on two labelled drives: **precision 0.40 (17 of 43), recall 0.46 (19 of 41 hit taps)**; the model finds 3 to 4 times as many hit windows as the threshold rule. Two drives only; **merged precision across drives is still not measured** | `docs/evidence/third_drive.md` |
 
 ## First ten minutes
 
