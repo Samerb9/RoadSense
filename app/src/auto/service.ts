@@ -84,6 +84,7 @@ async function startTrip(fix: GpsFix) {
   await startUpdates(HIGH).catch(() => undefined);
   await detection.start(det, undefined, { source: 'auto', gpsFeed: true, speedGateMps: AUTO.driveSpeedMps, onClip: (c) => void t.addClip(c).then(publish) });
   detection.feedFix(fix);
+  t.addFix(fix.lat, fix.lon, fix.acc_m);
   publish();
 }
 
@@ -103,7 +104,10 @@ export function ingestFix(fix: GpsFix): Promise<void> {
   return serial(async () => {
     if (controller.state === 'off') return;
     const action = controller.onFix({ t_ms: fix.t_ms, speed_mps: fix.speed_mps, acc_m: fix.acc_m }, await batteryInfo());
-    if (stateNow() === 'driving' || action === 'stop') detection.feedFix(fix);
+    if (stateNow() === 'driving' || action === 'stop') {
+      detection.feedFix(fix);
+      trip?.addFix(fix.lat, fix.lon, fix.acc_m);
+    }
     if (action === 'start') await startTrip(fix);
     else if (action === 'stop') {
       await endTrip();

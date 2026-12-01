@@ -4,7 +4,7 @@ Two Auto trips on build 8, phone in the car, nobody labelling. The drive tested 
 
 ## Outcome
 
-- Detections are now merged into one alert per run of flagged windows: the 253 detections of this drive become **79 alerts** (49 and 30), counted the same way as in the model's evaluation.
+- Detections are now merged into one alert per run of flagged windows: the 253 detections of this drive become **66 alerts** (39 and 27), counted the same way as in the model's evaluation.
 - Auto now handles slow traffic: a jam no longer ends a trip, so one drive stays one trip.
 
 ## What was recorded (from the 260 detections the phone sent to a local server, and the drive list)
@@ -16,13 +16,13 @@ Two Auto trips on build 8, phone in the car, nobody labelling. The drive tested 
 | Distance between first and last detection | about 12.5 km, about 61 km/h on average | about 9.1 km, about 18 km/h on average (slow traffic) |
 | Detections saved by the earlier version | 196 (177 potholes, 19 speed bumps) | 57 (54 potholes, 3 speed bumps) |
 | Gaps between detections of exactly 1.5 s | 140 of 195 | 27 of 56 |
-| Alerts after merging runs of flagged windows | 49 | 30 |
+| Alerts after merging runs of flagged windows (3 s) | 39 | 27 |
 
 The two trips cover different roads: no alert of one lies within 50 m of an alert of the other, so nothing was confirmed by a second drive and no merged place exists from this data. Testing "merged beats single" needs the same route driven twice.
 
 ## Finding 1: one jolt reported several times, fixed by merging runs
 
-The model flags every overlapping 2.5 s window that still contains a jolt, and the app waited only 1.5 s between detections (a value from the 1 s windows of the threshold detector). 140 of the 195 gaps in trip 1 were exactly that 1.5 s, so a jolt or a rough stretch was reported repeatedly, in runs of up to 27. Merging detections less than 2 s apart (`ml/dedupe_detections.py`) gives the 79 alerts: 4.0 a minute on trip 1 (12.3 minutes of detections) and 1.4 a minute on trip 2 (22.1 minutes). The app now reports one detection per run of flagged windows (`app/src/detection/runs.ts`, tested in `app/src/__tests__/runs.test.ts`), the same rule used to count false alerts in the evaluation.
+The model flags every overlapping 2.5 s window that still contains a jolt, and the app waited only 1.5 s between detections (a value from the 1 s windows of the threshold detector). 140 of the 195 gaps in trip 1 were exactly that 1.5 s, so a jolt or a rough stretch was reported repeatedly, in runs of up to 27. Merging detections less than 3 s apart (`ml/dedupe_detections.py`; 3 s is the 2.5 s window plus the 0.5 s step, the furthest apart two flagged windows can be and still contain the same jolt) gives the 66 alerts: 3.2 a minute on trip 1 (12.3 minutes of detections) and 1.2 a minute on trip 2 (22.1 minutes). At 2 s it gave 79; the 13 extra were one jolt flagged by two runs 2 to 3 s apart. The app now reports one detection per run of flagged windows (`app/src/detection/runs.ts`, tested in `app/src/__tests__/runs.test.ts`), the same rule used to count false alerts in the evaluation.
 
 ## Finding 2: slow traffic ended a trip, fixed by new thresholds
 
@@ -34,7 +34,7 @@ The same merging ran on the saved data of the phone itself, automatically, the f
 
 ## Check it yourself
 
-`docs/evidence/first_drive_detections_anonymous.csv` holds the 253 detections of the drive with times relative to each trip's first detection (no clock times and no positions). `python ml/dedupe_detections.py docs/evidence/first_drive_detections_anonymous.csv` prints `253 detections -> 79 alerts`, with 196 to 49 for trip 1 and 57 to 30 for trip 2.
+`docs/evidence/first_drive_detections_anonymous.csv` holds the 253 detections of the drive with times relative to each trip's first detection (no clock times and no positions). `python ml/dedupe_detections.py docs/evidence/first_drive_detections_anonymous.csv` prints `253 detections -> 66 alerts`, with 196 to 39 for trip 1 and 57 to 27 for trip 2.
 
 ## Still to measure
 

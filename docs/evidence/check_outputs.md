@@ -41,19 +41,17 @@ ok   expected 401 observed 401  wrong key is refused
 
 ## `python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8040 --drive-id a --again b` (fresh container)
 
-Detections are one per run of flagged windows, as in the app. The second drive is a copy of the first, so each place gets 2 confirmations by construction.
+Detections are one per run of flagged windows (gaps up to 3 s), as in the app. The second drive is a copy of the first, so each place gets 2 confirmations by construction.
 
 ```
-drive a: 6 detections (6 pothole, 0 speed bump)
-  API: {'accepted': 6, 'duplicates': 0}
-drive b: 6 detections (6 pothole, 0 speed bump)
-  API: {'accepted': 6, 'duplicates': 0}
-merged list: 6 places
-  p-4 pothole confidence 0.969 confirmations 2 rank 1.0646
-  p-6 pothole confidence 0.7856 confirmations 2 rank 0.8631
-  p-3 pothole confidence 0.7409 confirmations 2 rank 0.814
+drive a: 3 detections (3 pothole, 0 speed bump)
+  API: {'accepted': 3, 'duplicates': 0}
+drive b: 3 detections (3 pothole, 0 speed bump)
+  API: {'accepted': 3, 'duplicates': 0}
+merged list: 3 places
+  p-3 pothole confidence 0.969 confirmations 2 rank 1.0646
+  p-2 pothole confidence 0.7409 confirmations 2 rank 0.814
   p-1 pothole confidence 0.7337 confirmations 2 rank 0.8061
-  p-5 pothole confidence 0.6762 confirmations 2 rank 0.7429
 ```
 
 ## `cd app && npx jest src/__tests__/runs src/__tests__/controller src/__tests__/roadsense`

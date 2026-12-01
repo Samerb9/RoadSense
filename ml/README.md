@@ -21,4 +21,4 @@ Checked on Samer's example recording converted to the app's format: it flags the
 
 ## Merging repeated detections: `dedupe_detections.py`
 
-Detections saved before the app merged runs of flagged windows contain trains of repeats. `python dedupe_detections.py detections.csv -o merged.csv` keeps one alert per run (gaps up to 2 s merged, highest confidence kept). On the first real drives it turned 253 detections into 79 alerts.
+Detections saved before the app merged runs of flagged windows contain trains of repeats. `python dedupe_detections.py detections.csv -o merged.csv` keeps one alert per run (gaps up to 3 s merged, highest confidence kept). On the first real drives it turned 253 detections into 66 alerts.

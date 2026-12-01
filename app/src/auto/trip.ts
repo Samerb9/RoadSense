@@ -9,6 +9,7 @@ import { applyLabels } from '@/recording/align';
 import { rowsToCsv } from '@/storage/csv';
 import { appendData, createDrive, newDriveId, writeLabels, writeMeta } from '@/storage/drives';
 import { buildRoute, writeRoute, type RoutePoint } from '@/storage/route';
+import { DistanceMeter } from './distance';
 
 /**
  * One Auto drive for a whole trip. Each clip around a detection is appended to its data.csv, and the
@@ -20,11 +21,17 @@ export class AutoTrip {
   private labels: LabelEvent[] = [];
   private route: RoutePoint[] = [];
   private queue: Promise<void> = Promise.resolve();
+  private meter = new DistanceMeter();
 
   constructor(private detectorName: string) {}
 
   get driveId() {
     return this.meta?.drive_id ?? null;
+  }
+
+  /** Feed the trip's location fixes, so the drive can say how far it went. */
+  addFix(lat: number, lon: number, accM: number | null) {
+    this.meter.add(lat, lon, accM);
   }
 
   get clipCount() {
@@ -59,7 +66,7 @@ export class AutoTrip {
         n_samples: 0,
         n_gaps: 0,
         n_labels_by_class: emptyCounts(),
-        distance_km: 0,
+        distance_km: this.meter.km,
         auto: true,
         detector: this.detectorName,
       };
@@ -78,6 +85,7 @@ export class AutoTrip {
     this.meta.n_samples += rows.length;
     marks.forEach((m) => (this.meta!.n_labels_by_class[m.label] += 1));
     this.meta.ended_at = new Date().toISOString();
+    this.meta.distance_km = this.meter.km;
     await writeMeta(this.meta);
   }
 
@@ -86,6 +94,7 @@ export class AutoTrip {
     await this.queue;
     if (!this.meta) return;
     this.meta.ended_at = new Date().toISOString();
+    this.meta.distance_km = this.meter.km;
     await writeMeta(this.meta);
     await writeRoute(this.meta.drive_id, buildRoute(this.route.map(([lat, lon]) => ({ lat, lon })), 6, 500)).catch(() => undefined);
   }

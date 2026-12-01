@@ -31,10 +31,11 @@ export function roadsenseProbabilities(x: number[], m: RoadsenseModel = ROADSENS
 
 /**
  * Sensitivity of the RoadSense model as a cut-off on the probability that a window is a hit (pothole plus speed bump).
- * On held-out recordings (ml/results/e13_threshold_sweep.md) a cut-off of 0.65 to 0.70 removes about a third of the
- * false alerts for about a sixth of the hits, and macro-F1 is highest there. Low, medium and high map to these.
+ * On held-out recordings (ml/results/e13_threshold_sweep.md) a cut-off of 0.70 removes about a third of the false
+ * alerts for about a sixth of the hits, and macro-F1 is highest there (the cut-off chosen from the other folds was 0.70
+ * in four folds of five). Medium is that value; low and high are 0.1 either side.
  */
-export const HIT_CUTOFF = { low: 0.75, medium: 0.65, high: 0.55 } as const;
+export const HIT_CUTOFF = { low: 0.8, medium: 0.7, high: 0.6 } as const;
 
 /** The settings screen stores the sensitivity as the threshold detector's k (5, 3, 2 m/s2); map it to a cut-off. */
 export function hitCutoffForK(k: number): number {

@@ -20,7 +20,7 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Home:** one big Record tile (a Detecting tile appears while detection runs), an overview (drives, distance, labels), a searchable list of drives, Select (share or delete several), Share all, and a More menu for Detect, Sensor check, Performance, Server and Settings.
 - **Record setup:** one screen with live checks (sensor rate, GPS, battery, storage), the route, car and mount, and one Start button that calibrates by itself. A drive without a name gets one from the date.
 - **Live shake line** on the recording and detection screens.
-- **Detect sensitivity:** Low, Medium and High tiles. For the threshold detectors they set the jolt threshold; for the RoadSense model they set a cut-off on the probability that a window is a hit (0.75, 0.65, 0.55; default Medium), chosen from the held-out sweep in `ml/results/e13_threshold_sweep.md`. Detector type and the exact threshold are under Advanced.
+- **Detect sensitivity:** Low, Medium and High tiles. For the threshold detectors they set the jolt threshold; for the RoadSense model they set a cut-off on the probability that a window is a hit (0.80, 0.70, 0.60; default Medium), chosen from the held-out sweep in `ml/results/e13_threshold_sweep.md`. Detector type and the exact threshold are under Advanced.
 - **Route map** on each drive, with the labels marked.
 - **Rename** a drive.
 - **Server status:** a small notice when the server is offline or detections are waiting, and detections send themselves when the app comes into view and the server answers.
@@ -37,7 +37,7 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Trip log.** Every Auto trip and Detect run over a minute adds a line by itself (detector, time, windows, detections, latency, Hz, battery and battery per hour for runs over 10 minutes). Performance screen, Trip log: share as CSV or clear.
 - **API.** Dockerized FastAPI service and map dashboard under `api/`, with `scripts/check_failures.py` for bad-input checks.
 
-- **Repeats merged automatically.** Detections made now are one per run of flagged windows. Detections and Auto drive labels saved by earlier versions are merged once, quietly, the first time a version that knows about it starts (gaps up to 2 s; the most confident detection kept; each Auto drive keeps its original labels in `labels_before_merge.csv`; a trip that ended less than 10 minutes ago is left for the next launch).
+- **Repeats merged automatically.** Detections made now are one per run of flagged windows. Detections and Auto drive labels saved by earlier versions are merged once, quietly, the first time a version that knows about it starts (gaps up to 3 s, the window length plus one step; the most confident detection kept; each Auto drive keeps its original labels in `labels_before_merge.csv`; a trip that ended less than 10 minutes ago is left for the next launch).
 
 ## Not built yet
 

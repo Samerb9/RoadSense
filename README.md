@@ -71,7 +71,7 @@ Replay a recorded drive through the whole chain (sensor rows, model, detections,
 python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8000 --drive-id a --again b
 ```
 
-Expected: 6 detections per drive (one per run of flagged windows, as in the app) and a merged list of 6 places, each with 2 confirmations (the second drive is a copy, so this checks the pipeline, not the road).
+Expected: 3 detections per drive (one per run of flagged windows, as in the app) and a merged list of 3 places, each with 2 confirmations (the second drive is a copy, so this checks the pipeline, not the road).
 
 ## Try the whole workflow in five minutes
 

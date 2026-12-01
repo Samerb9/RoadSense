@@ -73,22 +73,22 @@ describe('RoadSense sensitivity cut-off', () => {
   const feats = fx.map((w) => rsFeaturesFromSignals(w.vert, w.horiz, w.gyro));
 
   it('maps the three sensitivity levels to the cut-offs from the held-out sweep', () => {
-    expect([5, 3, 2].map(hitCutoffForK)).toEqual([0.75, 0.65, 0.55]);
+    expect([5, 3, 2].map(hitCutoffForK)).toEqual([0.8, 0.7, 0.6]);
     expect(HIT_CUTOFF.low).toBeGreaterThan(HIT_CUTOFF.medium);
     expect(HIT_CUTOFF.medium).toBeGreaterThan(HIT_CUTOFF.high);
   });
 
   it('a higher cut-off never flags more windows than a lower one', () => {
     const count = (c: number) => feats.filter((f) => createRoadsenseDetector(undefined, c).predict([], f).class !== 'normal').length;
-    expect(count(0.75)).toBeLessThanOrEqual(count(0.65));
-    expect(count(0.65)).toBeLessThanOrEqual(count(0.55));
+    expect(count(0.8)).toBeLessThanOrEqual(count(0.7));
+    expect(count(0.7)).toBeLessThanOrEqual(count(0.6));
   });
 
   it('keeps the most likely class when no cut-off is given, and reports hits only above the cut-off', () => {
     feats.forEach((f, i) => {
       const p = roadsenseProbabilities(f);
-      const out = createRoadsenseDetector(undefined, 0.65).predict([], f);
-      expect(out.class !== 'normal').toBe(p[1] + p[2] >= 0.65);
+      const out = createRoadsenseDetector(undefined, 0.7).predict([], f);
+      expect(out.class !== 'normal').toBe(p[1] + p[2] >= 0.7);
       expect(createRoadsenseDetector().predict([], f).class).toBe((windows as { expected_label: string }[])[i].expected_label);
     });
   });
