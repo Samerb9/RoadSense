@@ -2,6 +2,10 @@
 
 Newest first. Store builds, decisions and known issues. Not a list of commits.
 
+## 2026-12-01
+
+- First real Auto drives (two trips, 261 detections in about 54 minutes, around 2.6 to 6 a minute) looked too high. Likely cause: the repeat guard between detections was 1.5 s, written for 1 s windows, but the RoadSense model uses 2.5 s windows, so one jolt (in five windows in a row) could fire twice. The guard now covers the window length plus 0.5 s (3 s for the RoadSense model). Needs a new build; detections already saved from these drives keep their duplicates.
+
 ## 2026-11-30
 
 - The built-in RoadSense model is now the default detector, with the training signal rebuilt on the phone, rotation rate (`wx, wy, wz`) recorded in drives, and an automatic trip log with latency, Hz and battery. Made-up data removed from release builds: no sample points on the map, and the Mock detector is development only. Needs a new build (the gyroscope columns and trip log only exist in builds made after this).

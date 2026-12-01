@@ -16,11 +16,20 @@ import { addDetection } from './queue';
 import { summarize } from './stats';
 import type { Detection, Detector, WindowSample } from './types';
 import { SlidingWindow } from './windowing';
-import { STRIDE, WINDOW_SIZE } from './types';
+import { FS, STRIDE, WINDOW_SIZE } from './types';
 import { Resampler } from './roadsense/resample';
 
 /** Two windows overlap by half, so one pothole shows up twice. Skip repeats inside this time. */
 const COOLDOWN_MS = 1500;
+
+/**
+ * Windows overlap, so one jolt shows up in every window that still contains it. The repeat guard has to cover the
+ * whole window, or the same jolt fires again as soon as the guard ends: 1.5 s was right for 1 s windows, but the
+ * RoadSense model uses 2.5 s windows, where a jolt is in five windows in a row. The guard is the window length plus half a second.
+ */
+export function cooldownMs(windowSamples: number | undefined, fs = FS): number {
+  return windowSamples ? Math.max(COOLDOWN_MS, Math.round((windowSamples / fs) * 1000) + 500) : COOLDOWN_MS;
+}
 /** A GPS fix older than this is not used for a detection's position. */
 const MAX_FIX_AGE_MS = 30_000;
 /** Speed older than this counts as unknown. */
@@ -182,7 +191,7 @@ class DetectionRunner {
     if (!passesSpeedGate(speed ?? 0, this.opts.speedGateMps)) return;
     if (detector.minSpeedMps != null && speed != null && speed < detector.minSpeedMps) return;
     const t = w[w.length - 1].t_ms;
-    if (t - this.lastDetectionAt < COOLDOWN_MS) return;
+    if (t - this.lastDetectionAt < cooldownMs(detector.windowSize)) return;
     const fix = this.fix;
     if (!fix || t - fix.t_ms > MAX_FIX_AGE_MS) {
       this.skippedNoGps++;
