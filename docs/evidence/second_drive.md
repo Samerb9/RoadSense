@@ -1,6 +1,6 @@
 # Second real drive (1 December 2026, 12:10 PM): Auto, on the updated app
 
-An Auto trip with the app after the repeat-merging, slow-traffic and distance changes. Figures read from the phone's screens (Drives list and the trip log on the Performance screen). **The alerts have not been reviewed yet**, so there is no precision figure. Positions are not published.
+An Auto trip with the app after the repeat-merging, slow-traffic and distance changes. Figures from the phone's Drives list and from the trip log shared as CSV (`docs/evidence/trip_log_1dec.csv`, the three Auto trips of the day; the first two are the morning's trips on build 8). **The alerts have not been reviewed yet**, so there is no precision figure. Positions are not published.
 
 | | Value |
 |---|---|
@@ -8,7 +8,8 @@ An Auto trip with the app after the repeat-merging, slow-traffic and distance ch
 | Distance | 11.5 km (counted from the trip's location fixes; the first Auto drive with a distance) |
 | Alerts | 31 (23 potholes, 8 speed bumps), one per run of flagged windows |
 | Alert rate | about 1.4 per minute and 2.7 per kilometre (unreviewed alerts) |
-| Trip log entry | Auto, 23 min, 31 found, battery per hour 0 % |
+| Trip log entry | 22.84 min, 50 Hz, 2,736 windows, 31 detections, battery 85% to 85% (not charging), battery per hour 0 |
+| Per-window latency while driving | mean 3.38 ms, 95th percentile 4.48 ms, maximum 11.41 ms (features, resampling and prediction, measured on the real windows of the trip) |
 
 ## What it shows
 
@@ -16,6 +17,10 @@ An Auto trip with the app after the repeat-merging, slow-traffic and distance ch
 - **Auto counts distance.** The earlier Auto drives showed 0.0 km because an Auto drive holds only short clips; this one shows the trip's real distance.
 - **Battery cost of Auto is small.** The battery level did not drop by a full 1% in 23 minutes of Auto with the screen off, so the drain is at most about one step in 23 minutes, which is about 2.6% per hour or less (battery levels move in 1% steps, so this is a bound, not a measurement). The trip log reports battery per hour only for runs over 10 minutes while not charging, and this run qualified.
 
+## Real windows, from the trip log
+
+All three Auto trips ran at 50 Hz and processed every window: 2,736 windows in 22.84 minutes is one every 0.5 s (22.84 minutes x 120 windows a minute = 2,741), and the same holds for the 3,895 windows in 32.5 minutes and the 5,373 in 44.81 minutes. Per-window latency in the running app was 2.59 to 3.72 ms on average, 4.30 to 4.48 ms at the 95th percentile and 11.4 ms at most, about 0.9% of the 500 ms between windows at the 95th percentile. That is higher than the 0.54 ms of the Performance screen's synthetic benchmark, because the trip figure includes resampling to the training signal and the app's other work. The first two trips were charging (battery 10% to 35% and 45% to 65%), so they report no battery per hour.
+
 ## Not yet known
 
-Whether the alerts are real (needs the Review step), exact latency and sampling rate for this trip (they are in the trip log CSV, not read off the screen), and anything about merging two drives (needs the same road driven twice).
+Whether the alerts are real (needs the Review step), anything about merging two drives (needs the same road driven twice).
