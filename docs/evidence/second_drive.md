@@ -8,7 +8,7 @@ An Auto trip with the app after the repeat-merging, slow-traffic and distance ch
 | Distance | 11.5 km (counted from the trip's location fixes; the first Auto drive with a distance) |
 | Alerts | 31 (23 potholes, 8 speed bumps), one per run of flagged windows |
 | Alert rate | about 1.4 per minute and 2.7 per kilometre (unreviewed alerts) |
-| Trip log entry | 22.84 min, 50 Hz, 2,736 windows, 31 detections, battery 85% to 85% (not charging), battery per hour 0 |
+| Trip log entry | 22.84 min, 50 Hz, 2,736 windows, 31 detections, battery 85% to 85% (not charging), battery per hour 0 (no full 1% step, so 0 is a bound of about 2.6% per hour or less, not a measured zero) |
 | Per-window latency while driving | mean 3.38 ms, 95th percentile 4.48 ms, maximum 11.41 ms (features, resampling and prediction, measured on the real windows of the trip) |
 
 ## What it shows

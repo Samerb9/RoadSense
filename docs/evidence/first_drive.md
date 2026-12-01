@@ -11,9 +11,9 @@ Two Auto trips on build 8, phone in the car, nobody labelling. The drive tested 
 
 | | Trip 1 | Trip 2 |
 |---|---|---|
-| Trip started | 08:55 | 09:36 |
+| Trip started and ended (trip log, local time) | 08:55:17 to 09:27:47 (32.5 min) | 09:36:54 to 10:21:42 (44.8 min) |
 | First and last detection | 08:55:20, 09:07:40 | 09:45:05, 10:07:11 |
-| Distance between first and last detection | about 12.5 km, about 61 km/h on average | about 9.1 km, about 18 km/h on average (slow traffic) |
+| Distance between first and last detection | about 12.5 km in 12.3 min, about 61 km/h on average | about 9.1 km in 22.1 min, about 25 km/h on average (slow traffic) |
 | Detections saved by the earlier version | 196 (177 potholes, 19 speed bumps) | 57 (54 potholes, 3 speed bumps) |
 | Gaps between detections of exactly 1.5 s | 140 of 195 | 27 of 56 |
 | Alerts after merging runs of flagged windows (3 s) | 39 | 27 |
@@ -22,11 +22,11 @@ The two trips cover different roads: no alert of one lies within 50 m of an aler
 
 ## Finding 1: one jolt reported several times, fixed by merging runs
 
-The model flags every overlapping 2.5 s window that still contains a jolt, and the app waited only 1.5 s between detections (a value from the 1 s windows of the threshold detector). 140 of the 195 gaps in trip 1 were exactly that 1.5 s, so a jolt or a rough stretch was reported repeatedly, in runs of up to 27. Merging detections less than 3 s apart (`ml/dedupe_detections.py`; 3 s is the 2.5 s window plus the 0.5 s step, the furthest apart two flagged windows can be and still contain the same jolt) gives the 66 alerts: 3.2 a minute on trip 1 (12.3 minutes of detections) and 1.2 a minute on trip 2 (22.1 minutes). At 2 s it gave 79; the 13 extra were one jolt flagged by two runs 2 to 3 s apart. The app now reports one detection per run of flagged windows (`app/src/detection/runs.ts`, tested in `app/src/__tests__/runs.test.ts`), the same rule used to count false alerts in the evaluation.
+The model flags every overlapping 2.5 s window that still contains a jolt, and the app waited only 1.5 s between detections (a value from the 1 s windows of the threshold detector). 140 of the 195 gaps in trip 1 were exactly that 1.5 s, so a jolt or a rough stretch was reported repeatedly, in runs of up to 27. Merging detections less than 3 s apart (`ml/dedupe_detections.py`; 3 s is the 2.5 s window plus the 0.5 s step, the furthest apart two flagged windows can be and still contain the same jolt) gives the 66 alerts. Per minute of trip that is 1.2 on trip 1 (39 alerts in 32.5 minutes) and 0.6 on trip 2 (27 in 44.8 minutes); counted only between each trip's first and last detection (12.3 and 22.1 minutes) it is 3.2 and 1.2 a minute. Trip 1 made no detections after 09:07:40 although it ran until 09:27:47. At 2 s it gave 79; the 13 extra were one jolt flagged by two runs 2 to 3 s apart. The app now reports one detection per run of flagged windows (`app/src/detection/runs.ts`, tested in `app/src/__tests__/runs.test.ts`), the same rule used to count false alerts in the evaluation.
 
 ## Finding 2: slow traffic ended a trip, fixed by new thresholds
 
-Trip 1 ended and trip 2 started 29 minutes later, with a traffic jam in between. Auto ended a trip after 2 minutes below about 5 km/h and only started a new one after 10 s above about 20 km/h, which slow traffic never reaches. The thresholds are now about 14 km/h to start and 5 minutes nearly stopped to end (`app/src/auto/controller.ts`, tested in `app/src/__tests__/controller.test.ts`).
+Trip 1 ended at 09:27:47, 20 minutes after its last detection, and trip 2 started at 09:36:54, 9 minutes later, with a traffic jam in between (the driver's report; speeds were not saved, so it is consistent with the trip log but not checked against it). Auto ended a trip after 2 minutes below about 5 km/h and only started a new one after 10 s above about 20 km/h, which slow traffic never reaches. The thresholds are now about 14 km/h to start and 5 minutes nearly stopped to end (`app/src/auto/controller.ts`, tested in `app/src/__tests__/controller.test.ts`).
 
 ## Applied on the phone
 

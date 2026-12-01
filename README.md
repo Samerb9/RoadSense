@@ -56,7 +56,7 @@ python ml/score_drive.py <drive_folder>
 
 ```bash
 docker build -t roadsense-api api
-docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api
+docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api   # a fresh container: the checks add test detections
 python3 api/scripts/check_failures.py             # expected vs observed for bad inputs (all must say ok)
 # with an API key: docker run -d -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api, then
 #   python3 api/scripts/check_failures.py --key SECRET   (adds the two 401 cases)
@@ -72,7 +72,7 @@ Replay a recorded drive through the whole chain (sensor rows, model, detections,
 python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8000 --drive-id a --again b
 ```
 
-Expected: 3 detections per drive (one per run of flagged windows, as in the app) and a merged list of 3 places, each with 2 confirmations (the second drive is a copy, so this checks the pipeline, not the road).
+This is a smoke test of the pipeline, not evidence of precision (the sample is a rough stretch in which 142 of 186 windows are flagged). Expected: 3 detections per drive (one per run of flagged windows, as in the app) and a merged list of 3 places, each with 2 confirmations (the second drive is a copy, so this checks the pipeline, not the road).
 
 ## Try the whole workflow in five minutes
 
@@ -116,7 +116,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 
 | Figure | What it counts | Where |
 |---|---|---|
-| 3.9 per minute | Separate false alerts per minute of driving, as counted in the model card (overlapping windows merged) | `ml/models/model_card.md` |
+| 3.9 per minute | Separate false alerts per minute of driving, as counted in the model card (overlapping windows merged); quoted from the model card, not recomputed by a script here | `ml/models/model_card.md` |
 | 2.3 per minute | Runs of flagged windows (gaps up to 1.5 s) in which every window is labelled normal | `ml/results/e10_followup.md` |
 | 23.5 per minute | Flagged normal windows, every overlapping window counted | `ml/results/e1/table.md` |
 
