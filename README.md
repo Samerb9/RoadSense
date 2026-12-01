@@ -9,7 +9,7 @@ The full write-up, organised by the grading rubric with a check for every claim,
 | What | The number | Where it comes from |
 |---|---|---|
 | Potholes found, held-out recordings | 136 of 254 (recall 0.54, 95% interval 0.47 to 0.60) for the model; 80 of 254 (0.31) for the threshold rule | `ml/results/e1`, `e7` (published nested run) |
-| False alerts a crew would see | **1.3 per minute of driving** at the app's default setting (the other figures below count the same alerts differently) | `ml/results/e13_threshold_sweep.md` |
+| False alerts a crew would see | **1.3 per minute of driving** at the app's default setting, offline (cut-off 0.70, runs joined across 3 s); the 3.9 and 2.3 below are the same alerts counted with no cut-off, and 23.5 counts every overlapping window | `ml/results/e13_threshold_sweep.md` |
 | Time per window on the phone | 0.544 ms mean on an iPhone 15 Pro in the benchmark, 2.6 to 3.7 ms mean per window on real Auto trips (a window arrives every 500 ms) | `docs/evidence/latency.md` |
 | Battery | at most 2.6% per hour with Auto on and the screen off (a bound from one 23 minute trip) | `docs/evidence/second_drive.md` |
 | Real roads (own phone and car) | Auto's alerts against taps on two labelled drives (match window 2.5 s): **precision 0.40 (17 of 43), recall 0.46 (19 of 41 hit taps)**; as tapped, before relabelling 15 manhole-button taps as potholes on drive A (a post hoc correction), 0.23 and 0.42; with a 1.0 s window 0.14, 1.5 s 0.26, 3.5 s 0.56; at matched recall the threshold rule does about as well as the model on these drives (the model beats the rule only against the rule's default 3 m/s2 setting). Two drives only; **merged precision across drives is still not measured** | `docs/evidence/third_drive.md` |
