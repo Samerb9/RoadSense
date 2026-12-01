@@ -1,5 +1,5 @@
 """
-Shared code for every phase (CLAUDE.md sections 2-4).
+Shared code for every phase (the project spec sections 2-4).
 
 - load_clean(): the main dataset without exact duplicates, plus a `segment` column (file-order runs, E7 only)
 - feature lists and the log1p + scaler preprocessing (C2, C3)

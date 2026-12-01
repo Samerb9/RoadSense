@@ -32,7 +32,7 @@ R["segments"] = int(d.segment.max())
 le = LabelEncoder().fit(d.label); R["label_encoding"] = {c: int(i) for i, c in enumerate(le.classes_)}
 assert list(le.classes_) == CLASSES
 
-# %% reference numbers (CLAUDE.md 2.5)
+# %% reference numbers (the project spec 2.5)
 R["always_normal_accuracy"] = round(float((d.label == "normal").mean()), 4)
 R["always_normal_macro_f1"] = round(float(f1_score(d.label, ["normal"] * len(d), average="macro")), 4)
 hit = d.label != "normal"

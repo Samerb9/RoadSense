@@ -1,7 +1,7 @@
 """
 Phase 8 + E7 + E8.
 E7 (C6): are the differences real?  McNemar (all windows, hit windows), fold wins, block bootstrap.
-Final model (CLAUDE.md 8): the E1 candidate, inner search over all 5 folds, refit on all 4,751 windows.
+Final model (the project spec 8): the E1 candidate, inner search over all 5 folds, refit on all 4,751 windows.
 E8: does it fit on a phone?  File size and time per window.
 """
 import json, os, platform, time

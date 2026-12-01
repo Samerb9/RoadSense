@@ -1,5 +1,5 @@
 """
-Simple non-ML baselines (CLAUDE.md 7.1). Every threshold is learned on the training rows only.
+Simple non-ML baselines (the project spec 7.1). Every threshold is learned on the training rows only.
 
 hit vs normal : hit if direction * feature >= tau, tau chosen to maximize hit-vs-normal F1
 pothole vs bump: among hit windows, pothole if d2 * f* >= tau2; f*, d2, tau2 chosen to maximize balanced accuracy

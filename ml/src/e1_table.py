@@ -59,7 +59,7 @@ for i in IDS:
 
 ml = [i for i in IDS if i.startswith("M")]
 best = max(ml, key=lambda i: M[i]["macro_f1"])
-# selection rule (CLAUDE.md 8): a simple model within 0.02 of the best wins
+# selection rule (the project spec 8): a simple model within 0.02 of the best wins
 # rule 2 only applies when the best model is not already one of the simple models (NB, logistic regression, tree)
 SIMPLE = ["M1", "M2", "M5"]
 if best in SIMPLE:

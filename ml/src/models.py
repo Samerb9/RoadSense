@@ -1,5 +1,5 @@
 """
-Model specifications for the nested protocol (CLAUDE.md 7.2, 7.3).
+Model specifications for the nested protocol (the project spec 7.2, 7.3).
 Each spec: make(**params) -> estimator, grid = list of params (most regularized first; ties go to the first),
 and how the training rows are prepared (resampling, sample weights, groups for early stopping).
 """
