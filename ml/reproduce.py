@@ -85,7 +85,7 @@ def model():
 
 def main():
     d = pd.read_csv(os.path.join(HERE, "data", "Dataset.csv")).drop_duplicates().reset_index(drop=True)
-    print(f"{len(d)} windows, folds {sorted(d.fold.unique())}")
+    print(f"{len(d)} windows, folds {[int(f) for f in sorted(d.fold.unique())]}")
     pred = {"B1": np.empty(len(d), object), "M2": np.empty(len(d), object)}
     wins = 0
     for f in sorted(d.fold.unique()):
@@ -101,7 +101,7 @@ def main():
         res[k] = f1_score(d.label, p, average="macro", labels=CLASSES)
         tp = int(((p == "pothole") & (d.label == "pothole")).sum())
         print(f"{k}: pooled macro-F1 {res[k]:.3f} (published {PUBLISHED[k]:.3f}), potholes found {tp}/{int((d.label == 'pothole').sum())}")
-    print(f"M2 beats B1 in {wins} of {d.fold.nunique()} folds (folds 8 is a tie; M2 here is the fixed-C rerun, so its pooled score and pothole count differ from the published 0.502 and 136 of 254: see the header)")
+    print(f"M2 beats B1 in {wins} of {d.fold.nunique()} folds (fold 8 is a tie, and in the published run folds 6 and 8 are; M2 here is the fixed-C rerun, so its pooled score and pothole count differ from the published 0.502 and 136 of 254: see the header)")
     ok = wins >= 4 and all(abs(res[k] - PUBLISHED[k]) <= 0.03 for k in res)
     print("PASS" if ok else "DIFFERS from the published result")
     sys.exit(0 if ok else 1)
