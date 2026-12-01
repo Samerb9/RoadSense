@@ -44,7 +44,7 @@ On drive A the driver reports that the 15 manhole-button taps were potholes, pre
 - **Speed:** the two drives averaged about 16 km/h (drive A) and 15 km/h (drive B), slow urban driving; the merge simulation's rows are at 25, 36 and 61 km/h, so these drives are slower than anything it tried.
 - **Offline against real:** per-window hit recall and precision on these drives (0.41 to 0.47, 0.19 to 0.21) are about half the offline values (0.76 to 0.83, 0.42 to 0.44), and the per-event recall is 0.46 against 0.78 offline. The false alerts per minute agree: (16 + 10) alerts in 19.2 minutes = 1.35 per minute against 1.29 offline.
 - **Hit taps in the match:** 18 of the 22 hit taps on drive B and all 23 on drive A (corrected) fall inside the stretch where Auto and Record both ran (12.5 and 6.7 minutes).
-- **Who tapped and the Auto setting:** the app does not record who made the taps, and the drive files do not record Auto's sensitivity setting (Medium is the default). These two Auto trips are not in `docs/evidence/trip_log_1dec.csv`, which holds only the three earlier trips.
+- **Who tapped and the Auto setting:** the app does not record who made the taps, and the drive files do not record Auto's sensitivity setting (Medium is the default). The Auto trip alongside drive A is in `docs/evidence/trip_log_1dec_evening.csv` (not in `trip_log_1dec.csv`, which holds the three earlier trips); the long trip alongside drive B is in neither.
 
 ## How much the result depends on the matching rules
 

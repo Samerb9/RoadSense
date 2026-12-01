@@ -40,7 +40,7 @@ It runs the baseline (a threshold rule on the vertical jolt, `B1`) and the model
 
 **A difficult case.** False alerts: about 1.3 per minute of driving at the shipped setting, where the model has only three classes. In the held-out analysis 73% of false alarms fall near a labelled event and 19% are strong isolated jolts (an unlabelled manhole or joint is the likely cause, not tested). We tested a filter, rejected it, and chose a confidence cut-off instead: `docs/REPORT.md` section 7, `ml/results/e13_threshold_sweep.md`.
 
-**The evidence behind the strongest claim.** That merging drives is what makes the list trustworthy: `ml/results/e12_merge_simulation.md` (simulated, with its limits stated) and the two real drives in `docs/evidence/first_drive.md` and `second_drive.md`.
+**The evidence behind the strongest claim.** That merging drives is what makes the list trustworthy (so far supported only by simulation; on our own repeat Auto passes the agreement between passes was at chance, 0.19 against 0.18, which gives no real-road support yet, `docs/evidence/third_drive.md`): `ml/results/e12_merge_simulation.md` (simulated, with its limits stated) and the two real drives in `docs/evidence/first_drive.md` and `second_drive.md`.
 
 **What would change our conclusion.** We would withdraw the recommendation if, on new roads, the merged list is not clearly more precise than single-drive detections (our bar is 1.5 times, section 2), or if a crew's own break-even says the confirmed share is too low to justify a visit (`docs/REPORT.md` section 12).
 
