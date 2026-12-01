@@ -1,8 +1,11 @@
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { mergeRepeats } from '../detection/merge';
+import { mergeOldRepeatsOnce } from '../detection/migrate';
 import { addDetection, clearDetections, listDetections, mergeSavedDetections } from '../detection/queue';
 import type { Detection } from '../detection/types';
+
+jest.mock('../storage/drives', () => ({ mergeAutoDriveLabels: async () => ({ drives: 0, before: 0, after: 0 }) }));
 
 const det = (drive: string, t: number, confidence: number): Detection => ({
   id: `${drive}-${t}`, drive_id: drive, t_ms: t, lat: 33.9, lon: 35.5, class: 'pothole', confidence, uploaded: false,
@@ -41,5 +44,17 @@ describe('mergeSavedDetections', () => {
     expect(await mergeSavedDetections()).toEqual({ before: 5, after: 3 });
     expect((await listDetections()).map((d) => d.id).sort()).toEqual(['a-1500', 'a-30000', 'b-1000']);
     expect(await mergeSavedDetections()).toEqual({ before: 3, after: 3 });
+  });
+});
+
+describe('mergeOldRepeatsOnce', () => {
+  it('merges the saved detections once and then leaves them alone', async () => {
+    await clearDetections();
+    for (const d of [det('a', 0, 0.5), det('a', 1500, 0.8), det('a', 3000, 0.6)]) await addDetection(d);
+    await mergeOldRepeatsOnce();
+    expect(await listDetections()).toHaveLength(1);
+    await addDetection(det('a', 5000, 0.5));
+    await mergeOldRepeatsOnce();
+    expect(await listDetections()).toHaveLength(2); // already done once: new detections are not touched
   });
 });

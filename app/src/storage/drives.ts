@@ -162,6 +162,8 @@ export async function mergeAutoDriveLabels(): Promise<{ drives: number; before: 
     if (!meta.auto) continue;
     const id = meta.drive_id;
     if (new File(driveDir(id), 'labels_raw.csv').exists) continue;
+    // A trip that is still being written is left for the next launch.
+    if (meta.ended_at && Date.now() - Date.parse(meta.ended_at) < 10 * 60_000) continue;
     const labels = await readLabels(id);
     const merged = mergeRepeats(labels);
     before += labels.length;

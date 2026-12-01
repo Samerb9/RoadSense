@@ -24,7 +24,7 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Route map** on each drive, with the labels marked.
 - **Rename** a drive.
 - **Server status:** a small notice when the server is offline or detections are waiting, and detections send themselves when the app comes into view and the server answers.
-- **Settings:** units (metric or imperial), haptics, **merge repeated detections** (turns detections less than 2 s apart into one alert, in the saved detections and in the Auto drives; each Auto drive keeps its original labels in `labels_before_merge.csv`), delete all drives, delete detections, version.
+- **Settings:** units (metric or imperial), haptics, delete all drives, delete detections, version.
 
 - **Mock detections** (the Mock detector under Advanced, development builds only) are counted and buzz the phone, but are never saved, shown on the map or sent to a server.
 
@@ -36,6 +36,8 @@ What the app does today, and what is deliberately not built. Update this in the 
 - **Rotation rate in drives.** `data.csv` has three extra columns, `wx, wy, wz` (rad/s). Older drives with 12 columns still open. `ml/score_drive.py` scores a drive with them.
 - **Trip log.** Every Auto trip and Detect run over a minute adds a line by itself (detector, time, windows, detections, latency, Hz, battery and battery per hour for runs over 10 minutes). Performance screen, Trip log: share as CSV or clear.
 - **API.** Dockerized FastAPI service and map dashboard under `api/`, with `scripts/check_failures.py` for bad-input checks.
+
+- **Repeats merged automatically.** Detections made now are one per run of flagged windows. Detections and Auto drive labels saved by earlier versions are merged once, quietly, the first time a version that knows about it starts (gaps up to 2 s; the most confident detection kept; each Auto drive keeps its original labels in `labels_before_merge.csv`; a trip that ended less than 10 minutes ago is left for the next launch).
 
 ## Not built yet
 

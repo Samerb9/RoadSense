@@ -4,7 +4,7 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 ## 2026-12-01
 
-- Settings now has Merge repeated detections, which applies the repeat merging to detections and Auto drives saved before the app merged runs itself (gaps up to 2 s; the most confident detection kept; an Auto drive's original labels are saved once as `labels_before_merge.csv`). JavaScript only, sent as an over-the-air update.
+- Detections and Auto drive labels saved before the app merged runs itself are now merged automatically, once, the first time this version starts (no button): gaps up to 2 s become one, the most confident detection is kept, and each Auto drive's original labels are saved once as `labels_before_merge.csv`. JavaScript only, sent as an over-the-air update.
 
 - Sensitivity tiles now also work for the RoadSense model, as a cut-off on the hit probability (Low 0.75, Medium 0.65, High 0.55). Measured on held-out recordings, 0.65 to 0.70 removes about a third of the false alerts for about a sixth of the hits found. This is a JavaScript-only change, and it was sent as the first over-the-air update (channel `device`, 1 December 2026) to build 12 (1.0.0, build 12, runtime fingerprint 0df9e3bc), then checked on the phone: after two launches the Detect screen showed the Low, Medium and High tiles with Medium selected.
 

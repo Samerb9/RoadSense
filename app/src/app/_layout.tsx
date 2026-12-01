@@ -7,6 +7,7 @@ import { session } from '@/recording/session';
 import { recoverUnfinished } from '@/storage/drives';
 import { restoreAuto } from '@/auto/service';
 import { loadModel } from '@/detection/model';
+import { mergeOldRepeatsOnce } from '@/detection/migrate';
 import { loadPrefs } from '@/settings/prefs';
 import { useTheme } from '@/theme';
 
@@ -18,7 +19,9 @@ export default function RootLayout() {
     // The imported model first, so Auto uses it. Then watch again if Auto was on.
     loadModel().finally(() => restoreAuto());
     // Interrupted drives are repaired quietly. Their rows say "recovered".
-    recoverUnfinished(session.driveId ?? undefined).catch((e) => console.warn('recovery failed', e));
+    recoverUnfinished(session.driveId ?? undefined)
+      .catch((e) => console.warn('recovery failed', e))
+      .finally(() => mergeOldRepeatsOnce());
   }, []);
 
   return (
