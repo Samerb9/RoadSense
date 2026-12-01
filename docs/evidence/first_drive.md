@@ -36,6 +36,10 @@ The same merging ran on the saved data of the phone itself, automatically, when 
 
 `docs/evidence/first_drive_detections_anonymous.csv` holds the 253 detections of the drive with times relative to each trip's first detection (no clock times and no positions). `python ml/dedupe_detections.py docs/evidence/first_drive_detections_anonymous.csv` prints `253 detections -> 66 alerts`, with 196 to 39 for trip 1 and 57 to 27 for trip 2.
 
+## Counts
+
+The phone sent 260 detections to the local server: the 253 of this drive plus 7 older ones from two Auto drives of 19 November. The analysis uses the 253 of 1 December.
+
 ## Still to measure
 
 Whether the alerts are real (the Review step), recall (nobody labelled events), battery per hour (from the trip log), and the effect of merging drives.

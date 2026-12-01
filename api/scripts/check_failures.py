@@ -3,11 +3,12 @@ Failure and recovery checks against a running RoadSense API. Prints expected ver
 
     python scripts/check_failures.py [--url http://localhost:8000] [--key SECRET]
 
-Run it on a server started with a key to include the 401 cases (docker run ... -e ROADSENSE_API_KEY=SECRET).
+Run it on a server started with a key to include the 401 cases (docker run ... -e ROADSENSE_API_KEY=SECRET). The key is read from --key or from the ROADSENSE_API_KEY environment variable.
 Exit code 1 if any case differs from what is expected.
 """
 import argparse
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -35,7 +36,7 @@ def det(i, **kw):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:8000")
-    ap.add_argument("--key", default=None)
+    ap.add_argument("--key", default=os.environ.get("ROADSENSE_API_KEY"))
     a = ap.parse_args()
     u, k = a.url.rstrip("/"), a.key
     post = lambda body=None, raw=None, key=k: call(u + "/detections", "POST", body, key, raw)

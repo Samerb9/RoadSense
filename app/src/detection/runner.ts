@@ -18,6 +18,7 @@ import type { Detection, Detector, WindowSample } from './types';
 import { SlidingWindow } from './windowing';
 import { STRIDE, WINDOW_SIZE } from './types';
 import { Resampler } from './roadsense/resample';
+import { FixTrack } from './position';
 import { RunMerger, runGapMs } from './runs';
 
 /** A GPS fix older than this is not used for a detection's position. */
@@ -87,6 +88,7 @@ class DetectionRunner {
   private driveId = '';
   private startedAt = 0;
   private runs = new RunMerger();
+  private track = new FixTrack();
   private lastDetectionAt = 0;
   private latencies: number[] = [];
   private windows = 0;
@@ -113,7 +115,7 @@ class DetectionRunner {
 
   /** Position and speed from outside, used with `gpsFeed`. */
   feedFix(f: GpsFix) {
-    this.fix = f;
+    this.setFix(f);
   }
 
   async start(detector: Detector, onDetect?: (d: Detection) => void, opts: StartOptions = {}) {
@@ -126,6 +128,7 @@ class DetectionRunner {
     this.clock = new SensorClock();
     this.rate = new RateMeter(5000);
     this.fix = null;
+    this.track.reset();
     this.driveId = `det-${newDriveId()}`;
     this.startedAt = Date.now();
     this.lastDetectionAt = 0;
@@ -163,9 +166,28 @@ class DetectionRunner {
       const w = this.window.push(ws);
       if (w) this.process(w);
     });
-    this.gpsSub = opts.gpsFeed ? null : await watchGps((f) => (this.fix = f));
+    this.gpsSub = opts.gpsFeed ? null : await watchGps((f) => this.setFix(f));
     this.uiTimer = setInterval(() => this.emit(), 500);
     this.emit();
+  }
+
+  private setFix(f: GpsFix) {
+    this.fix = f;
+    this.track.push(f);
+  }
+
+  /** Time of the strongest vertical jolt in the window, which is where the alert belongs. */
+  private peakTime(w: WindowSample[]): number {
+    let best = w[w.length - 1].t_ms;
+    let top = -1;
+    for (const s of w) {
+      const a = Math.abs(s.vert ?? verticalOne(s));
+      if (a > top) {
+        top = a;
+        best = s.t_ms;
+      }
+    }
+    return best;
   }
 
   private process(w: WindowSample[]) {
@@ -191,14 +213,16 @@ class DetectionRunner {
       this.skippedNoGps++;
       return;
     }
+    // Place the alert where the jolt was, not where the car was when the window ended (up to 2.5 s later).
+    const pos = this.track.at(this.peakTime(w)) ?? { lat: fix.lat, lon: fix.lon };
     this.lastDetectionAt = t;
     this.detections++;
     const d: Detection = {
       id: `${this.driveId}-${Math.round(t)}`,
       drive_id: this.driveId,
       t_ms: Math.round(t),
-      lat: fix.lat,
-      lon: fix.lon,
+      lat: pos.lat,
+      lon: pos.lon,
       class: out.class,
       confidence: Math.round(out.confidence * 1000) / 1000,
       uploaded: false,

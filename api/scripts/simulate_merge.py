@@ -78,6 +78,15 @@ def main():
             res = [one_run(rng, drives, a.km, a.defects_per_km, a.detect, a.fa_km, a.noise, share) for _ in range(a.reps)]
             n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
             L.append(f"| {label} | {drives} | {n:.0f} | {p:.2f} | {r:.2f} |")
+    L += ["", "## Sensitivity to position error", "",
+          "A detection takes the GPS fix at the end of its window, but the jolt can be up to 2.5 s earlier, which is 35 to 40 m at 50 to 60 km/h, and the API merges only places within 15 m. The row below varies the position error (along the road) with the fixed-site share at the measured 0.19, to show how fast merging degrades.", "",
+          "| position error (sd, m) | drives | places listed | share of the top 20 that are real | share of defects found |", "|---|---|---|---|---|"]
+    for sd in (4, 10, 20, 30):
+        for drives in (2, 3):
+            res = [one_run(rng, drives, a.km, a.defects_per_km, a.detect, a.fa_km, sd, 0.19) for _ in range(a.reps)]
+            n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
+            L.append(f"| {sd} | {drives} | {n:.0f} | {p:.2f} | {r:.2f} |")
+    L += ["", "Reading: merging relies on detections of the same defect landing within 15 m of each other. As the position error grows past the merge distance, fewer defects are confirmed by a second drive, so fewer places are listed, and the precision of the top 20 falls as well (with two drives, 0.75 at 4 m, 0.58 at 20 m and 0.44 at 30 m). Placing each alert at the strongest jolt of its window, and not at the end of the window (which can be 35 to 40 m later), is how the app keeps the error small."]
     L += ["", f"For comparison, one drive on its own (nothing merged) would be right about {single:.2f} of the time under the same assumptions "
           f"({a.defects_per_km * a.detect:.1f} real hits per km against {a.fa_km:g} false alerts per km); the API never lists a place seen by only one drive.", "",
           "**Reading the three blocks:** with random false alerts (share 0) two drives almost never agree on one, which is a ceiling. Real false alarms partly come from fixed features (manholes, joints, patched strips; `ml/results/07_errors/summary.md`) that every drive hits the same way, and merging confirms those. The 0.19 block uses the share of false alarms that are isolated strong jolts in `ml/results/e11_proxy.md`; the 1.0 block is the floor if every false alert repeated. The real merged precision lies somewhere between the floor and the ceiling, and the drives decide where."]

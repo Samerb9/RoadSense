@@ -116,7 +116,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 
 | Figure | What it counts | Where |
 |---|---|---|
-| 3.9 per minute | Separate false alerts per minute of driving, as counted in the model card (overlapping windows merged); quoted from the model card, not recomputed by a script here | `ml/models/model_card.md` |
+| 3.9 per minute | Separate false alerts per minute of driving, as counted in the model card (overlapping windows merged); `false_alert_events_per_min` 3.93 for the model and 3.66 for the threshold rule | `ml/results/e1/M2/metrics.json`, `B1/metrics.json` (computed by `alert_events()` in `ml/src/common.py`) |
 | 2.3 per minute | Runs of flagged windows (gaps up to 1.5 s) in which every window is labelled normal | `ml/results/e10_followup.md` |
 | 23.5 per minute | Flagged normal windows, every overlapping window counted | `ml/results/e1/table.md` |
 
