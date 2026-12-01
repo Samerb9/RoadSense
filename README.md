@@ -8,7 +8,7 @@ The full write-up, organised by the grading rubric with a check for every claim,
 
 **Who has the problem, and what this does for them.** A municipal road-maintenance team does not know which streets are worst. RoadSense lets phones in ordinary cars survey the roads, and gives the team a ranked list of places to inspect, each confirmed on more than one drive.
 
-**One representative case, its expected result, and the baseline** (2 seconds, no phone, no Docker; Python 3.13 and `pip install -r ml/requirements.txt`):
+**One representative case, its expected result, and the baseline** (2 seconds, no phone, no Docker; Python 3.13; use a virtualenv: `python3.13 -m venv .venv && . .venv/bin/activate && pip install -r ml/requirements.txt`):
 
 ```bash
 python ml/reproduce.py
@@ -49,7 +49,7 @@ Python 3.13 with the pinned versions in `ml/requirements.txt` (scikit-learn must
 pip install -r ml/requirements.txt
 python ml/inference/test_parity.py                 # model, features and exported weights agree: prints ALL PARITY TESTS PASSED
 python ml/reproduce.py                             # threshold rule vs logistic regression, fold by fold: prints PASS (quick, approximate)
-(cd ml/src && python p3_run_model.py B1 M2)        # Samer's own code: rewrites ml/results/e1/B1 and M2 metrics.json identically (0.484, 0.502); it also writes oof.csv files, and info.json differs only in the last digit of a number
+(cd ml/src && python p3_run_model.py B1 M2)        # Samer's own code: rewrites ml/results/e1/B1 and M2 metrics.json identically (0.484, 0.502); it also writes oof.csv files, and info.json differs only in the last digit of a number, so run it in a copy of the repository if you want to keep the git tree clean
 python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and follow-up tests: ml/results/e11_proxy.md, e10_followup.md
 (cd api && python scripts/simulate_merge.py)       # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
 python ml/threshold_sweep.py                       # confidence cut-off sweep: ml/results/e13_threshold_sweep.md
@@ -76,7 +76,7 @@ python ml/score_drive.py <drive_folder>
 
 ```bash
 docker build -t roadsense-api api
-docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api   # a fresh container: the checks add test detections
+docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api   # use a fresh container (remove an old one first: `docker rm -f roadsense`): the checks add test detections to whatever is running
 python3 api/scripts/check_failures.py             # expected vs observed for bad inputs (all must say ok)
 # with an API key: docker run -d -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api, then
 #   python3 api/scripts/check_failures.py --key SECRET   (adds the two 401 cases)
@@ -145,7 +145,7 @@ They count the same false alarms three ways; the app now reports one alert per r
 ## Status and limits
 
 - Single-window precision is low: about 22% of the model's pothole calls on held-out recordings are real potholes (136 of 620), so a single detection is a candidate, not a finding. That is why the output is a ranked list that a person reviews, why alerts are merged per run, and why the success condition is about the merged list. See `docs/REPORT.md` sections 2, 6 and 7.
-- Model against threshold rule: the overall difference is **not statistically established** (McNemar p = 0.67). The model is ahead in 5 of 5 folds, but folds 6 and 8 are ties (+0.002 and +0.001 macro-F1), and it finds more potholes (136 against 80 of 254).
+- Model against threshold rule: the overall difference is **not statistically established** (McNemar p = 0.67). The model is ahead in 5 of 5 folds, but in the published nested run folds 6 and 8 are ties (+0.002 and +0.001 macro-F1; the quick `reproduce.py` rerun, which uses a fixed regularisation, shows fold 6 at +0.042 and only fold 8 as a tie), and it finds more potholes (136 against 80 of 254).
 - First real drive (two Auto trips, unlabelled): what it showed and what was changed is in `docs/evidence/first_drive.md`. Real precision and recall are still to be measured. Battery: one non-charging 23 minute Auto trip showed no full 1% drop, so at most about 2.6% per hour (`docs/evidence/second_drive.md`), to be tightened with a longer trip. The drives already use a different phone and car from the training data.
 
 ## Run the app on an iPhone
