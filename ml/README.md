@@ -18,3 +18,7 @@ python score_drive.py <drive_folder>        # data.csv and labels.csv exported f
 Compares the model with the threshold rule on the same 2.5 s windows (hit recall, precision, false alerts per minute).
 Needs a drive recorded with the rotation-rate columns (`wx, wy, wz`), so only drives from a build that includes them.
 Checked on Samer's example recording converted to the app's format: it flags the same 134 of 186 windows as his expected output.
+
+## Merging repeated detections: `dedupe_detections.py`
+
+Detections saved before the app merged runs of flagged windows contain trains of repeats. `python dedupe_detections.py detections.csv -o merged.csv` keeps one alert per run (gaps up to 2 s merged, highest confidence kept). On the first real drives it turned 253 detections into 79 alerts.

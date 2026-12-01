@@ -3,12 +3,12 @@
  * tested with plain numbers. off -> armed (watching speed) -> driving -> armed again after a stop.
  */
 export const AUTO = {
-  /** 20 km/h. Above this for `driveHoldMs` counts as driving. */
-  driveSpeedMps: 5.5,
+  /** About 14 km/h. Above this for `driveHoldMs` counts as driving, so slow traffic still starts a trip. */
+  driveSpeedMps: 4,
   driveHoldMs: 10_000,
-  /** About 5 km/h. Below this for `stopHoldMs` ends the trip. */
+  /** About 5 km/h. Below this for `stopHoldMs` ends the trip. Five minutes, so a jam or a long light does not end it. */
   stopSpeedMps: 1.5,
-  stopHoldMs: 120_000,
+  stopHoldMs: 300_000,
   /** A fix with a worse accuracy than this is ignored. */
   maxAccuracyM: 50,
   /** Below this, and not charging, Auto stops and switches itself off. */

@@ -6,6 +6,8 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 - First real Auto drives (two trips, 253 detections) looked too high. Checked on the detections themselves: in the 8:55 AM drive 140 of 195 gaps between detections were exactly 1.5 s, the repeat guard, so one jolt or one rough stretch fired a train of detections (runs of up to 27). The model flags every overlapping 2.5 s window that still contains a jolt. Detections are now merged into one per run of flagged windows (`detection/runs.ts`, gaps under 1.5 s join a run). Merging the saved detections the same way gives about 49 alerts for the 196 in that drive and 30 for the 57 in the other, so roughly three times fewer. Needs a new build; detections already saved keep their duplicates.
 
+- Auto made two trips in what felt like one continuous drive. From the saved detections: trip 1 ran 08:55 to 09:07 at about 60 km/h, trip 2 started 09:36:54 and averaged about 18 km/h, so there was a gap of about 29 minutes with no trip. Most likely cause (the trip log, not yet read, would confirm it): a jam below about 5 km/h for 2 minutes ended trip 1, and a new trip needs 20 km/h for 10 s, which slow traffic never reaches. Changed: a trip now starts above about 14 km/h and ends only after 5 minutes nearly stopped.
+
 ## 2026-11-30
 
 - The built-in RoadSense model is now the default detector, with the training signal rebuilt on the phone, rotation rate (`wx, wy, wz`) recorded in drives, and an automatic trip log with latency, Hz and battery. Made-up data removed from release builds: no sample points on the map, and the Mock detector is development only. Needs a new build (the gyroscope columns and trip log only exist in builds made after this).

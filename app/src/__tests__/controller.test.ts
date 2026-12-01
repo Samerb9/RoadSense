@@ -12,7 +12,7 @@ describe('AutoController', () => {
     expect(c.state).toBe('off');
   });
 
-  it('starts after 10 s above 20 km/h, not before', () => {
+  it('starts after 10 s above about 14 km/h, not before', () => {
     const c = new AutoController();
     c.arm();
     expect(run(c, [fix(0, 8), fix(5000, 8), fix(9999, 8)])).toEqual([null, null, null]);
@@ -35,7 +35,7 @@ describe('AutoController', () => {
     expect(run(c, [fix(0, 8), fix(4000, null), fix(6000, -1), fix(8000, 30, 200), fix(10_000, 8)])).toEqual([null, null, null, null, 'start']);
   });
 
-  it('stops after 2 minutes nearly stopped, and goes back to armed', () => {
+  it('stops after 5 minutes nearly stopped, and goes back to armed', () => {
     const c = new AutoController();
     c.arm();
     run(c, [fix(0, 10), fix(10_000, 10)]);
@@ -46,14 +46,23 @@ describe('AutoController', () => {
     expect(c.state).toBe('armed');
   });
 
-  it('a red light shorter than the stop time does not end the trip', () => {
+  it('a jam or a light shorter than the stop time does not end the trip', () => {
     const c = new AutoController();
     c.arm();
     run(c, [fix(0, 10), fix(10_000, 10)]);
-    run(c, [fix(20_000, 0), fix(80_000, 0), fix(100_000, 9)]);
+    run(c, [fix(20_000, 0), fix(200_000, 0), fix(240_000, 9)]);
     expect(c.state).toBe('driving');
-    expect(c.onFix(fix(200_000, 0))).toBeNull(); // the slow timer restarted
+    expect(c.onFix(fix(340_000, 0))).toBeNull(); // the slow timer restarted
     expect(c.state).toBe('driving');
+  });
+
+  it('starts in slow traffic above about 14 km/h but not at cycling speed in the 5 to 10 km/h range', () => {
+    const c = new AutoController();
+    c.arm();
+    expect(run(c, [fix(0, 2), fix(10_000, 2), fix(20_000, 2)])).toEqual([null, null, null]);
+    expect(c.state).toBe('armed');
+    c.onFix(fix(30_000, 4.5));
+    expect(c.onFix(fix(40_000, 4.5))).toBe('start');
   });
 
   it('ignores fixes that arrive out of order', () => {
