@@ -12,8 +12,8 @@ measured on recordings and places the model never saw (nested leave-one-fold-out
 | Over- or under-fitting? | The good models (logistic regression, SVM, Naive Bayes, MLP) have small train–test gaps (0.018–0.032) and pick their most regularized settings, so they are limited by what the features can tell. KNN, boosting and the forest over-fit (gaps 0.27–0.55). More data helps logistic regression only a little (learning curve flattens) | `e4/table.md` |
 | What if we had split randomly? | The forest would look far better than it is: 0.659 instead of 0.410 | `e5/table.md` |
 | Can unsupervised learning find the classes? | No (k = 3 clusters vs labels: ARI 0.075). An "unusual window" score finds hits above chance (AUC 0.748) but below the rule (0.859) | `e6/table.md` |
-| Does it fit on a phone? | Yes: 2.5 KB, about 0.001 ms per window | `e8/table.md` |
-| Does it work with another car and phone? | Not tested. Every test fold holds out whole recordings and places the model never saw (unseen routes), but all recordings come from one data collection | limitation |
+| Does it fit on a phone? | Yes: 2.5 KB; about 0.001 ms per window for the model alone in a batch on a laptop (`e8`), 0.544 ms per window for features plus model on the phone (`docs/evidence/latency.md`) | `e8/table.md` |
+| Does it work with another car and phone? | Not tested inside the training data (all recordings come from one data collection; folds hold out whole recordings, but route tags do not exist, so shared roads between folds were not checked). The app's real drives on a different phone and car are the test: `docs/evidence/first_drive.md`, `second_drive.md` | limitation, real drives |
 | What goes wrong? | Potholes vs bumps (157 bumps → pothole, 82 potholes → bump); false alarms on the strongest normal-road jolts (74 % of the top fifth flagged), many of which look like real, unlabelled jolts; missed potholes are weak jolts | `07_errors/summary.md` |
 
 **Recommendation.** On this data a simple, well-tuned model is as good as anything more complex, and it beats the

@@ -9,4 +9,4 @@
 | one call with one window (median / 95th percentile of 300) | 0.699 / 1.012 ms |
 | arithmetic of the model itself | 16 log/scale steps + 48 multiply-adds + softmax over 3 classes |
 
-The single-call time is mostly scikit-learn's per-call overhead; on the phone the model is 3 × 16 weights + 3 biases, which can be written out in a few lines of code. Laptop: x86_64, 2 cores. Phone latency and battery are measured on the app side.
+The single-call time is mostly scikit-learn's per-call overhead; on the phone the model is 3 × 16 weights + 3 biases, which can be written out in a few lines of code. Laptop: x86_64, 2 cores. These are model-only laptop times. The phone's 0.544 ms mean covers feature extraction plus the model (`docs/evidence/latency.md`), and the jest benchmark's 2.5 ms is the same path on a laptop under test. Phone latency and battery are measured on the app side.
