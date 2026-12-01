@@ -115,6 +115,8 @@ for d in a b; do curl -s -X POST localhost:8000/detections -H 'Content-Type: app
 curl -s localhost:8000/potholes
 ```
 
+The same check as a script, with a random place and fresh ids so it also works on a container that already holds data (it asserts: one drive alone is never listed, two drives give one merged pothole with `confirmations: 2` and confidence 0.96, a third drive gives 3, the dashboard loads): `python3 api/scripts/check_workflow.py` (prints `ALL OK`).
+
 Expected, on a freshly started container: one pothole with `confirmations: 2` and confidence 0.96 (two independent drives agree). The pothole id (`p-1` on a fresh container) and the list differ if the container already holds other data. One drive alone is not listed, by design. Open `http://localhost:8000` for the same list on the map. On the phone: Settings, Server, enter `http://<laptop-ip>:8000` and switch on "Send detections"; Auto trips and Detect runs then upload on their own.
 
 ## Reliability: what happens when things go wrong

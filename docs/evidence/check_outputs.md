@@ -67,3 +67,7 @@ Tests:       60 passed, 60 total
 .....s..                                                                 [100%]
 8 passed, 1 skipped in 2.0s
 ```
+
+## check_workflow.py (1 Dec 2026)
+
+Run twice against a freshly built container (the second time on a container that already held the first run's data): every line `ok`, `ALL OK`, exit 0.
