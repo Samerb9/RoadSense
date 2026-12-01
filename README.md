@@ -14,6 +14,18 @@ The full write-up, organised by the grading rubric with a check for every claim,
 | Battery | at most 2.6% per hour with Auto on and the screen off (a bound from one 23 minute trip) | `docs/evidence/second_drive.md` |
 | Real roads (own phone and car) | Auto's alerts against taps on two labelled drives (match window 2.5 s): **precision 0.40 (17 of 43), recall 0.46 (19 of 41 hit taps)**; as tapped, before relabelling 15 manhole-button taps as potholes on drive A (a post hoc correction), 0.23 and 0.42; with a 1.5 s window 0.26, with 3.5 s 0.56; at matched recall the threshold rule does about as well as the model on these drives (the model beats the rule only against the rule's default 3 m/s2 setting). Two drives only; **merged precision across drives is still not measured** | `docs/evidence/third_drive.md` |
 
+### Which number is which
+
+| Figure | Which model and setting it comes from |
+|---|---|
+| Potholes found: 136 of 254 | the published nested run (`ml/results/e1`), most-likely-class rule |
+| Potholes found: 156 of 254 | the quick `reproduce.py` rerun (fixed regularisation C = 0.01, leave-one-fold-out) |
+| Potholes found: 147 of 254 | the same rerun at the app's default cut-off 0.70 (`ml/results/e13`) |
+| False alerts 1.3 per minute | cut-off 0.70, runs joined across 3 s, quick rerun (`e13`); the one to use |
+| False alerts 2.3 per minute | most-likely-class rule, runs joined across 1.5 s (`e10`) |
+| False alerts 3.9 per minute | the model card's count of separate alerts, no cut-off (`e1`) |
+| False flagged windows 23.5 per minute | every overlapping flagged window counted (`e1/table.md`) |
+
 ## First ten minutes
 
 **Who has the problem, and what this does for them.** A municipal road-maintenance team does not know which streets are worst. RoadSense lets phones in ordinary cars survey the roads, and gives the team a ranked list of places to inspect, each confirmed on more than one drive.

@@ -75,3 +75,8 @@ Other facts a reviewer asked for: the drive files' `meta.json` records the car a
 | rule, 1.5 m/s2 | 682 | 0.60 | 0.19 | 26.4 |
 
 At about the same recall (0.42 against 0.44) the rule and the model have the same precision (0.19 against 0.20) and the same false-flag rate. This agrees with the offline result, where the model's advantage is small and not statistically established (`e7`). The model does more than a single cut-off can: it separates potholes from speed bumps and its cut-off can be raised to trade recall for fewer false alerts (`e13`). On these drives it called almost everything a pothole (41 of 43 Auto alerts), and Auto missed 13 of 27 pothole taps and 9 of 14 speed-bump taps.
+
+## Two notes on how the figures are counted
+
+- **Different denominators:** the per-minute rates in the Auto-against-taps table use the 19.2 minutes where Auto and Record both ran; the recording table (model against the rule) uses the 20.8 minutes of moving windows (2,500 windows) on the Record drives. They are not the same stretch of time.
+- **The 1.35 against 1.29 comparison is loose:** the real-drive figure counts every alert not at a pothole or bump tap as false, including 10 alerts that lined up with rough-patch, manhole or other taps; the offline figure counts an alert as false only when every window in it is labelled normal. Read the agreement as "the same order of magnitude", not as a match.
