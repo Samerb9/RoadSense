@@ -87,6 +87,22 @@ def main():
             n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
             L.append(f"| {sd} | {drives} | {n:.0f} | {p:.2f} | {r:.2f} |")
     L += ["", "Reading: merging relies on detections of the same defect landing within 15 m of each other. As the position error grows past the merge distance, fewer defects are confirmed by a second drive, so fewer places are listed, and the precision of the top 20 falls as well (with two drives, 0.75 at 4 m, 0.58 at 20 m and 0.44 at 30 m). Placing each alert at the strongest jolt of its window, and not at the end of the window (which can be 35 to 40 m later), is how the app keeps the error small."]
+    L += ["", "## Sensitivity to the share of false alerts that repeat at fixed places", "",
+          "Two drives, position error 4 m. The share of false alerts that come from fixed features (manholes, joints) that every drive hits is the assumption that matters most for merging. The last column compares the top-20 precision with the single-drive precision of the same assumptions.", "",
+          "| share repeating | places listed | share of the top 20 that are real | ratio to single-drive precision |", "|---|---|---|---|"]
+    single_p = (a.defects_per_km * a.detect) / (a.defects_per_km * a.detect + a.fa_km)
+    for share in (0.0, 0.19, 0.4, 0.6, 0.8, 1.0):
+        res = [one_run(rng, 2, a.km, a.defects_per_km, a.detect, a.fa_km, a.noise, share) for _ in range(a.reps)]
+        n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
+        L.append(f"| {share:.2f} | {n:.0f} | {p:.2f} | {p / single_p:.1f} |")
+    L += ["", "## Sensitivity to the density of real defects", "",
+          "Two drives, position error 4 m, 19% of false alerts repeating. The single-drive precision is the share of alerts that are real without merging.", "",
+          "| real defects per km | single-drive precision | places listed | share of the top 20 that are real | ratio |", "|---|---|---|---|---|"]
+    for dens in (1.0, 3.0, 6.0):
+        sp = (dens * a.detect) / (dens * a.detect + a.fa_km)
+        res = [one_run(rng, 2, a.km, dens, a.detect, a.fa_km, a.noise, 0.19) for _ in range(a.reps)]
+        n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
+        L.append(f"| {dens:g} | {sp:.2f} | {n:.0f} | {p:.2f} | {p / sp:.1f} |")
     L += ["", f"For comparison, one drive on its own (nothing merged) would be right about {single:.2f} of the time under the same assumptions "
           f"({a.defects_per_km * a.detect:.1f} real hits per km against {a.fa_km:g} false alerts per km); the API never lists a place seen by only one drive.", "",
           "**Reading the three blocks:** with random false alerts (share 0) two drives almost never agree on one, which is a ceiling. Real false alarms partly come from fixed features (manholes, joints, patched strips; `ml/results/07_errors/summary.md`) that every drive hits the same way, and merging confirms those. The 0.19 block uses the share of false alarms that are isolated strong jolts in `ml/results/e11_proxy.md`; the 1.0 block is the floor if every false alert repeated. The real merged precision lies somewhere between the floor and the ceiling, and the drives decide where."]

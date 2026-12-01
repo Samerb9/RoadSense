@@ -1,6 +1,6 @@
 # Second real drive (1 December 2026, 12:10 PM): Auto, on the updated app
 
-An Auto trip with the app after the repeat-merging, slow-traffic and distance changes. Figures from the phone's Drives list and from the trip log shared as CSV (`docs/evidence/trip_log_1dec.csv`, the three Auto trips of the day; the first two are the morning's trips on build 8). **The alerts have not been reviewed yet**, so there is no precision figure. Positions are not published.
+An Auto trip on build 12 with the over-the-air updates applied that morning (repeat merging across 3 s, the Auto distance count, slow-traffic thresholds and the Medium sensitivity cut-off of 0.70; the alert-position change came later and is not in this trip). Figures from the phone's Drives list and from the trip log shared as CSV (`docs/evidence/trip_log_1dec.csv`, the three Auto trips of the day; the first two are the morning's trips on build 8). **The alerts have not been reviewed yet**, so there is no precision figure. Positions are not published.
 
 | | Value |
 |---|---|

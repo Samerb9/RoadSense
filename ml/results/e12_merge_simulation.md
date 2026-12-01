@@ -37,6 +37,29 @@ A detection takes the GPS fix at the end of its window, but the jolt can be up t
 
 Reading: merging relies on detections of the same defect landing within 15 m of each other. As the position error grows past the merge distance, fewer defects are confirmed by a second drive, so fewer places are listed, and the precision of the top 20 falls as well (with two drives, 0.75 at 4 m, 0.58 at 20 m and 0.44 at 30 m). Placing each alert at the strongest jolt of its window, and not at the end of the window (which can be 35 to 40 m later), is how the app keeps the error small.
 
+## Sensitivity to the share of false alerts that repeat at fixed places
+
+Two drives, position error 4 m. The share of false alerts that come from fixed features (manholes, joints) that every drive hits is the assumption that matters most for merging. The last column compares the top-20 precision with the single-drive precision of the same assumptions.
+
+| share repeating | places listed | share of the top 20 that are real | ratio to single-drive precision |
+|---|---|---|---|
+| 0.00 | 24 | 0.89 | 2.3 |
+| 0.19 | 28 | 0.76 | 1.9 |
+| 0.40 | 33 | 0.67 | 1.7 |
+| 0.60 | 37 | 0.56 | 1.4 |
+| 0.80 | 42 | 0.51 | 1.3 |
+| 1.00 | 47 | 0.47 | 1.2 |
+
+## Sensitivity to the density of real defects
+
+Two drives, position error 4 m, 19% of false alerts repeating. The single-drive precision is the share of alerts that are real without merging.
+
+| real defects per km | single-drive precision | places listed | share of the top 20 that are real | ratio |
+|---|---|---|---|---|
+| 1 | 0.18 | 16 | 0.46 | 2.5 |
+| 3 | 0.40 | 29 | 0.77 | 1.9 |
+| 6 | 0.57 | 47 | 0.89 | 1.6 |
+
 For comparison, one drive on its own (nothing merged) would be right about 0.40 of the time under the same assumptions (2.5 real hits per km against 3.8 false alerts per km); the API never lists a place seen by only one drive.
 
 **Reading the three blocks:** with random false alerts (share 0) two drives almost never agree on one, which is a ceiling. Real false alarms partly come from fixed features (manholes, joints, patched strips; `ml/results/07_errors/summary.md`) that every drive hits the same way, and merging confirms those. The 0.19 block uses the share of false alarms that are isolated strong jolts in `ml/results/e11_proxy.md`; the 1.0 block is the floor if every false alert repeated. The real merged precision lies somewhere between the floor and the ceiling, and the drives decide where.

@@ -9,7 +9,7 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 | 2:00 | Success and the constraint | Merged list at least 1.5 times as precise as single drives; the top-20 share reported against a crew's break-even (no published threshold exists). Constraint: runs on the phone in real time with a battery budget. | Acceptance condition from the README |
 | 3:00 | Baseline vs model | Threshold rule against logistic regression, same windows, same metric, whole recordings held out. | `ml/results/SUMMARY.md`: 54% vs 31% of potholes found, overall gain not significant (p = 0.67) |
 | 4:30 | Choice defended | Why the simplest model: forests and KNN overfit, random splits inflate scores (0.659 vs 0.410). | `ml/results/e4`, `e5` |
-| 5:30 | On the phone | Same 16 features and probabilities in the app, checked to 1e-6. 0.8 ms per window. Battery per hour from the trip log. | `roadsense.test.ts`, trip log CSV |
+| 5:30 | On the phone | Same 16 features and probabilities in the app, checked to 1e-6. 0.54 ms per window on the phone's benchmark and 3.4 ms mean on real driving windows (95th percentile 4.5 ms of 500 ms). Battery from the trip log: at most about 2.6% per hour. | `roadsense.test.ts`, trip log CSV |
 | 6:30 | Real drive | Review-confirmed precision, model vs threshold on the same windows (`ml/score_drive.py`). | The table from the drive |
 | 7:30 | Failures and limits | Potholes vs bumps, about 4 false alerts a minute, trained on another car and phone than the test drives, bumps the model never saw. | `ml/results/07_errors`, failure table in the README |
 | 8:30 | Responsible ML | Privacy (only detections leave the phone), human review, robustness (sign flip changes probabilities by at most 0.09). | README table, `check_failures.py` |
