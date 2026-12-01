@@ -4,7 +4,7 @@ Newest first. Store builds, decisions and known issues. Not a list of commits.
 
 ## 2026-12-01
 
-- First real Auto drives (two trips, 261 detections in about 54 minutes, around 2.6 to 6 a minute) looked too high. Likely cause: the repeat guard between detections was 1.5 s, written for 1 s windows, but the RoadSense model uses 2.5 s windows, so one jolt (in five windows in a row) could fire twice. The guard now covers the window length plus 0.5 s (3 s for the RoadSense model). Needs a new build; detections already saved from these drives keep their duplicates.
+- First real Auto drives (two trips, 253 detections) looked too high. Checked on the detections themselves: in the 8:55 AM drive 140 of 195 gaps between detections were exactly 1.5 s, the repeat guard, so one jolt or one rough stretch fired a train of detections (runs of up to 27). The model flags every overlapping 2.5 s window that still contains a jolt. Detections are now merged into one per run of flagged windows (`detection/runs.ts`, gaps under 1.5 s join a run). Merging the saved detections the same way gives about 49 alerts for the 196 in that drive and 30 for the 57 in the other, so roughly three times fewer. Needs a new build; detections already saved keep their duplicates.
 
 ## 2026-11-30
 
