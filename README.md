@@ -142,15 +142,16 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Robustness | The model was trained on another car and another phone than the ones used in the test drives (the training data are Samer's recordings, the test drives use Christopher's iPhone 15 Pro and car), so the real drives test it on a different phone and car; the training data itself has no per-phone or per-car breakdown. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
 | Safety | The passenger labels; the driver never uses the phone. |
 
-### The three false-alert figures
+### The false-alert figures
 
 | Figure | What it counts | Where |
 |---|---|---|
+| **1.3 per minute** (the one to use) | Runs of flagged windows with no real hit, at the app's default setting (cut-off 0.70 on the hit probability, runs joined across 3 s), offline on the held-out predictions | `ml/results/e13_threshold_sweep.md` |
 | 3.9 per minute | Separate false alerts per minute of driving, as counted in the model card (overlapping windows merged); `false_alert_events_per_min` 3.93 for the model and 3.66 for the threshold rule | `ml/results/e1/M2/metrics.json`, `B1/metrics.json` (computed by `alert_events()` in `ml/src/common.py`) |
 | 2.3 per minute | Runs of flagged windows (gaps up to 1.5 s) in which every window is labelled normal | `ml/results/e10_followup.md` |
 | 23.5 per minute | Flagged normal windows, every overlapping window counted | `ml/results/e1/table.md` |
 
-They count the same false alarms three ways; the app now reports one alert per run of flagged windows (gaps up to 3 s for the RoadSense model).
+The first is what the app ships with; the others count the same false alarms differently (the 3.9 and 2.3 use the plain most-likely-class rule, with no cut-off); the app now reports one alert per run of flagged windows (gaps up to 3 s for the RoadSense model).
 
 ## Status and limits
 
