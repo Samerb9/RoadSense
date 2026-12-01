@@ -108,14 +108,14 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 |---|---|
 | Privacy | GPS reveals where people drive. Only detection fields (id, drive, time, position, class, confidence) are uploaded, and the server rejects anything else (422 case above). Raw sensor traces stay on the phone. |
 | Errors and human oversight | About 3.9 false alerts per minute of driving (the model card's count; see `docs/REPORT.md` section 7 for the 2.3 and 23.5 figures and why they count differently). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
-| Robustness | Only one car and phone were in the training data, so other cars and phones are untested. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
+| Robustness | The model was trained on another car and another phone than the ones used in the test drives (the training data are Samer's recordings, the test drives use Christopher's iPhone 15 Pro and car), so the real drives test it on a different phone and car; the training data itself has no per-phone or per-car breakdown. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
 | Safety | The passenger labels; the driver never uses the phone. |
 
 ## Status and limits
 
 - Single-window precision is low: about 22% of the model's pothole calls on held-out recordings are real potholes (136 of 620), so a single detection is a candidate, not a finding. That is why the output is a ranked list that a person reviews, why alerts are merged per run, and why the success condition is about the merged list. See `docs/REPORT.md` sections 2, 6 and 7.
 - Fold results: the model is ahead in 5 of 5 folds, but folds 6 and 8 are ties (+0.002 and +0.001 macro-F1) and the overall difference is not statistically established.
-- First real drive (two Auto trips, unlabelled): what it showed and what was changed is in `docs/evidence/first_drive.md`. Real precision, recall and battery per hour are still to be measured, along with a second car or phone.
+- First real drive (two Auto trips, unlabelled): what it showed and what was changed is in `docs/evidence/first_drive.md`. Real precision, recall and battery per hour are still to be measured; the drives already use a different phone and car from the training data.
 - Model vs threshold rule: ahead in 5 of 5 folds (folds 6 and 8 are ties) and finds more potholes, but the overall difference is not statistically established (McNemar p = 0.67). See `ml/results/SUMMARY.md`.
 
 ## Run the app on an iPhone

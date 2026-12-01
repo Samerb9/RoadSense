@@ -11,7 +11,7 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 | 4:30 | Choice defended | Why the simplest model: forests and KNN overfit, random splits inflate scores (0.659 vs 0.410). | `ml/results/e4`, `e5` |
 | 5:30 | On the phone | Same 16 features and probabilities in the app, checked to 1e-6. 0.8 ms per window. Battery per hour from the trip log. | `roadsense.test.ts`, trip log CSV |
 | 6:30 | Real drive | Review-confirmed precision, model vs threshold on the same windows (`ml/score_drive.py`). | The table from the drive |
-| 7:30 | Failures and limits | Potholes vs bumps, about 4 false alerts a minute, one car and phone, bumps the model never saw. | `ml/results/07_errors`, failure table in the README |
+| 7:30 | Failures and limits | Potholes vs bumps, about 4 false alerts a minute, trained on another car and phone than the test drives, bumps the model never saw. | `ml/results/07_errors`, failure table in the README |
 | 8:30 | Responsible ML | Privacy (only detections leave the phone), human review, robustness (sign flip changes probabilities by at most 0.09). | README table, `check_failures.py` |
 | 9:30 | Recommendation | Use it for a ranked inspection list with a person checking, not for driver warnings. Withdraw the recommendation if merged precision is not clearly above single-drive precision on new roads. | The drive numbers |
 
@@ -19,5 +19,5 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 
 - Why does the model barely beat the threshold? (Not significant overall, wins 5 of 5 folds and finds more potholes. The data, not the model, is the limit.)
 - What did the app add over the notebook? (Same features on the device, a Review screen that gives real precision, an API that merges drives.)
-- What would change your conclusion? (A second car or phone where it fails, or a real-drive precision under the target.)
+- What would change your conclusion? (Failing on the different phone and car of the test drives, or a merged list that is not clearly more precise than single drives.)
 - What is your own contribution? (Say it in one sentence each.)
