@@ -129,6 +129,9 @@ export async function recoverUnfinished(activeId?: string): Promise<string[]> {
 export async function labelPoints(): Promise<MapPoint[]> {
   const out: MapPoint[] = [];
   for (const m of await listDrives()) {
+    // An Auto drive's labels are the model's own alerts, which the map already shows as Detected pins. Once you have
+    // reviewed the drive (labels_raw.csv exists) the labels you kept are shown as labels.
+    if (m.auto && !new File(driveDir(m.drive_id), 'labels_raw.csv').exists) continue;
     (await readLabels(m.drive_id)).forEach((l) => {
       if (l.lat == null || l.lon == null) return;
       const iso = new Date(l.t_ms).toISOString();
@@ -150,7 +153,7 @@ export async function labelPoints(): Promise<MapPoint[]> {
 }
 
 /**
- * Merge repeated detections in the Auto drives' labels (labels less than 2 s apart become one, the first kept). The
+ * Merge repeated detections in the Auto drives' labels (labels less than 3 s apart become one, the first kept). The
  * labels as they were are saved once as labels_before_merge.csv. Drives whose labels were already corrected in Review
  * (labels_raw.csv exists) are left alone.
  */

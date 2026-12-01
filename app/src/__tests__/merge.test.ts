@@ -28,9 +28,9 @@ describe('mergeRepeats', () => {
     expect(out).toEqual([{ t_ms: 1000, g: 'a', c: 0.9 }, { t_ms: 1500, g: 'b', c: 0.4 }]);
   });
 
-  it('merges a gap of exactly 2 s but not a longer one', () => {
-    expect(mergeRepeats([{ t_ms: 0 }, { t_ms: 2000 }]).length).toBe(1);
-    expect(mergeRepeats([{ t_ms: 0 }, { t_ms: 2001 }]).length).toBe(2);
+  it('merges a gap of exactly 3 s but not a longer one', () => {
+    expect(mergeRepeats([{ t_ms: 0 }, { t_ms: 3000 }]).length).toBe(1);
+    expect(mergeRepeats([{ t_ms: 0 }, { t_ms: 3001 }]).length).toBe(2);
   });
 });
 

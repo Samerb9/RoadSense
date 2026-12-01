@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { RunMerger } from '../detection/runs';
+import { RunMerger, runGapMs } from '../detection/runs';
 
 describe('one alert per run of flagged windows', () => {
   it('reports the first flagged window of a train and none of the following ones', () => {
@@ -22,5 +22,18 @@ describe('one alert per run of flagged windows', () => {
     expect([r.push(0), r.push(1_400), r.push(2_900)]).toEqual([true, false, true]);
     r.reset();
     expect(r.push(2_950)).toBe(true);
+  });
+});
+
+describe('run gap by window length', () => {
+  it('is 1.5 s for 1 s windows and 3 s for the 2.5 s windows of the RoadSense model', () => {
+    expect(runGapMs(undefined)).toBe(1500);
+    expect(runGapMs(50)).toBe(1500);
+    expect(runGapMs(125)).toBe(3000);
+  });
+
+  it('joins flagged windows 2.5 s apart (one jolt flagged by two runs) for the RoadSense model', () => {
+    const r = new RunMerger(runGapMs(125));
+    expect([r.push(10_000), r.push(12_500), r.push(15_500)]).toEqual([true, false, true]);
   });
 });

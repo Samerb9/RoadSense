@@ -3,7 +3,7 @@
  * flagged windows itself: consecutive items in one group whose gap is at most `gapMs` become one, and `better` picks the
  * one that stays. The same rule as `ml/dedupe_detections.py`.
  */
-export const MERGE_GAP_MS = 2000;
+export const MERGE_GAP_MS = 3000;
 
 export function mergeRepeats<T extends { t_ms: number }>(items: T[], opts: { gapMs?: number; group?: (x: T) => string; better?: (a: T, b: T) => boolean } = {}): T[] {
   const gapMs = opts.gapMs ?? MERGE_GAP_MS;

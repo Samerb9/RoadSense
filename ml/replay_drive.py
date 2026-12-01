@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "inference"))
 from predict import Model  # noqa: E402
 from score_drive import load, windows_table  # noqa: E402
 
-RUN_GAP_S = 1.5   # as in the app (detection/runs.ts): flagged windows less than this apart are one run, reported once
+RUN_GAP_S = 3.0   # as in the app (detection/runs.ts): flagged windows less than the window length plus one step (2.5 s + 0.5 s) apart are one run, reported once
 
 
 def detections(folder, drive_id):

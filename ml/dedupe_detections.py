@@ -1,9 +1,9 @@
 """
 Merge detections that belong to the same jolt: consecutive detections in one drive whose gap is at most --gap seconds
-(default 2.0, a little over the old 1.5 s repeat guard) become one alert, kept as the highest-confidence member.
+(default 3.0, the 2.5 s window plus the 0.5 s step: flagged windows that far apart can contain the same jolt) become one alert, kept as the highest-confidence member.
 Use it on detections saved before the app merged runs itself.
 
-    python dedupe_detections.py detections.csv  [--gap 2.0] [-o merged.csv]
+    python dedupe_detections.py detections.csv  [--gap 3.0] [-o merged.csv]
     python dedupe_detections.py labels.csv      (an Auto drive's labels.csv; no confidence column, so the first is kept)
 
 Input columns: t_ms, and either `class` or `label`; optional drive_id, lat, lon, confidence.
@@ -15,7 +15,7 @@ import sys
 import pandas as pd
 
 
-def merge(df, gap_s=2.0):
+def merge(df, gap_s=3.0):
     cls = "class" if "class" in df.columns else "label"
     if "drive_id" not in df.columns:
         df = df.assign(drive_id="drive")
@@ -32,7 +32,7 @@ def merge(df, gap_s=2.0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
-    ap.add_argument("--gap", type=float, default=2.0)
+    ap.add_argument("--gap", type=float, default=3.0)
     ap.add_argument("-o", "--out", default=None)
     a = ap.parse_args()
     df = pd.read_csv(a.csv)

@@ -18,7 +18,7 @@ import type { Detection, Detector, WindowSample } from './types';
 import { SlidingWindow } from './windowing';
 import { STRIDE, WINDOW_SIZE } from './types';
 import { Resampler } from './roadsense/resample';
-import { RunMerger } from './runs';
+import { RunMerger, runGapMs } from './runs';
 
 /** A GPS fix older than this is not used for a detection's position. */
 const MAX_FIX_AGE_MS = 30_000;
@@ -108,6 +108,7 @@ class DetectionRunner {
     // A detector with its own window length needs a fresh window.
     this.window = new SlidingWindow(d.windowSize ?? WINDOW_SIZE, STRIDE);
     this.resampler.reset();
+    this.runs = new RunMerger(runGapMs(d.windowSize));
   }
 
   /** Position and speed from outside, used with `gpsFeed`. */

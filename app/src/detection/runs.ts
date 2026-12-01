@@ -6,6 +6,15 @@
  */
 export const RUN_GAP_MS = 1500;
 
+/**
+ * Two flagged windows can contain the same jolt as long as they are no more than one window length plus one step apart,
+ * so that is how far apart flagged windows can be and still be one alert: 1.5 s for the 1 s windows of the threshold
+ * detectors and 3 s for the 2.5 s windows of the RoadSense model.
+ */
+export function runGapMs(windowSamples: number | undefined, fs = 50, stepMs = 500): number {
+  return windowSamples ? Math.round((windowSamples / fs) * 1000) + stepMs : RUN_GAP_MS;
+}
+
 export class RunMerger {
   private last = -Infinity;
 
