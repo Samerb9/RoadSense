@@ -4,6 +4,16 @@ EECE 490 (AUB) semester project: detecting and mapping potholes with smartphone 
 
 The full write-up, organised by the grading rubric with a check for every claim, is `docs/REPORT.md`. If you cannot run the iPhone app, `docs/SHOWCASE.md` walks through it with screenshots.
 
+## Headline numbers
+
+| What | The number | Where it comes from |
+|---|---|---|
+| Potholes found, held-out recordings | 136 of 254 (recall 0.54, 95% interval 0.47 to 0.60) for the model; 80 of 254 (0.31) for the threshold rule | `ml/results/e1`, `e7` (published nested run) |
+| False alerts a crew would see | **1.3 per minute of driving** at the app's default setting (the other figures below count the same alerts differently) | `ml/results/e13_threshold_sweep.md` |
+| Time per window on the phone | 0.544 ms mean on an iPhone 15 Pro (a window arrives every 500 ms) | `docs/evidence/latency.md` |
+| Battery | at most 2.6% per hour with Auto on and the screen off (a bound from one 23 minute trip) | `docs/evidence/second_drive.md` |
+| Precision on real roads | **not yet measured**: the real drives are unreviewed and no road has been driven twice | `docs/REPORT.md` section 6 |
+
 ## First ten minutes
 
 **Who has the problem, and what this does for them.** A municipal road-maintenance team does not know which streets are worst. RoadSense lets phones in ordinary cars survey the roads, and gives the team a ranked list of places to inspect, each confirmed on more than one drive.
@@ -143,6 +153,8 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 They count the same false alarms three ways; the app now reports one alert per run of flagged windows (gaps up to 3 s for the RoadSense model).
 
 ## Status and limits
+
+**Unresolved:** the recordings are not tagged by area, so whether a road in a test fold also appears in a training fold cannot be checked. The folds hold out whole recordings, which is the protection we have.
 
 - Single-window precision is low: about 22% of the model's pothole calls on held-out recordings are real potholes (136 of 620), so a single detection is a candidate, not a finding. That is why the output is a ranked list that a person reviews, why alerts are merged per run, and why the success condition is about the merged list. See `docs/REPORT.md` sections 2, 6 and 7.
 - Model against threshold rule: the overall difference is **not statistically established** (McNemar p = 0.67). The model is ahead in 5 of 5 folds, but in the published nested run folds 6 and 8 are ties (+0.002 and +0.001 macro-F1; the quick `reproduce.py` rerun, which uses a fixed regularisation, shows fold 6 at +0.042 and only fold 8 as a tie), and it finds more potholes (136 against 80 of 254).
