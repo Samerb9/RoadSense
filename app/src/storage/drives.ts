@@ -167,13 +167,16 @@ export async function mergeAutoDriveLabels(): Promise<{ drives: number; before: 
     if (new File(driveDir(id), 'labels_raw.csv').exists) continue;
     // A trip that is still being written is left for the next launch.
     if (meta.ended_at && Date.now() - Date.parse(meta.ended_at) < 10 * 60_000) continue;
-    const labels = await readLabels(id);
+    // Merge from the original labels when an earlier pass already saved them, so a wider gap gives the same result as
+    // merging the originals once, not a second merge of labels that were already merged.
+    const backup = new File(driveDir(id), 'labels_before_merge.csv');
+    const hadBackup = backup.exists;
+    const labels = hadBackup ? parseLabelsCsv(await backup.text()) : await readLabels(id);
     const merged = mergeRepeats(labels);
     before += labels.length;
     after += merged.length;
-    if (merged.length >= labels.length) continue;
-    const backup = new File(driveDir(id), 'labels_before_merge.csv');
-    if (!backup.exists) await backup.write(labelsToCsv(labels));
+    if (!hadBackup && merged.length >= labels.length) continue; // nothing repeated: leave the drive alone
+    if (!hadBackup) await backup.write(labelsToCsv(labels));
     await writeLabels(id, merged);
     const counts = emptyCounts();
     merged.forEach((l) => (counts[l.label] += 1));

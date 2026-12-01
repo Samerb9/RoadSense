@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { mergeAutoDriveLabels } from '@/storage/drives';
 import { mergeSavedDetections } from './queue';
 
-const KEY = 'roadsense.merged-repeats.v2'; // v1 merged with a 2 s gap, v2 with 3 s
+const KEY = 'roadsense.merged-repeats.v3'; // v1 merged with a 2 s gap, v2 with 3 s, v3 with 3 s from the saved originals
 
 /**
  * Detections and Auto drive labels saved before the app merged runs of flagged windows contain one jolt several
