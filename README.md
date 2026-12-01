@@ -61,7 +61,8 @@ python ml/inference/test_parity.py                 # model, features and exporte
 python ml/reproduce.py                             # threshold rule vs logistic regression, fold by fold: prints PASS (quick, approximate)
 (cd ml/src && python p3_run_model.py B1 M2)        # Samer's own code: rewrites ml/results/e1/B1 and M2 metrics.json identically (0.484, 0.502); it also writes oof.csv files, and info.json differs only in the last digit of a number, so run it in a copy of the repository if you want to keep the git tree clean
 python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and follow-up tests: ml/results/e11_proxy.md, e10_followup.md
-(cd api && python scripts/simulate_merge.py)       # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
+# (needs the API's packages, which pin a different scikit-learn, so use a second virtualenv: python3.13 -m venv .venv-api && .venv-api/bin/pip install -r api/requirements-dev.txt)
+(cd api && ../.venv-api/bin/python scripts/simulate_merge.py)   # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
 python ml/threshold_sweep.py                       # confidence cut-off sweep: ml/results/e13_threshold_sweep.md
 python ml/operating_limits.py                      # signal-quality test on the sample recording: ml/results/e14_operating_limits.md
 python -m pytest -q ml/tests                       # includes the replay regression check
