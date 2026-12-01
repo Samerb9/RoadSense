@@ -43,7 +43,7 @@ def main():
          "| in a different fold (training data for that window's fold) | " + " | ".join(f"{np.nanquantile(cross, x):.3f}" for x in q) + " |",
          "| in the same fold, not an overlapping neighbour (start time more than 2.5 s apart) | " + " | ".join(f"{np.nanquantile(same, x):.3f}" for x in q) + " |", "",
          f"Windows with a cross-fold neighbour closer than 0.05: {int((cross < 0.05).sum())} of {len(d)} ({100 * (cross < 0.05).mean():.2f}%); same-fold: {int((same < 0.05).sum())} ({100 * (same < 0.05).mean():.2f}%).", "",
-         "How to read it: if folds shared recordings or near-duplicate segments, the cross-fold distances would be clearly smaller than the same-fold ones. They are of the same order, so the folds do not look like copies of each other. This cannot say whether the same *road* appears in two folds (there are no area tags), only that no window has a near-identical twin elsewhere.", ""]
+         "How to read it: if folds shared recordings or near-duplicate segments, the cross-fold distances would be clearly smaller than the same-fold ones. They are of the same order (cross-fold slightly smaller, partly because the cross-fold pool is four times larger than a single fold), so the folds do not look like copies of each other. This cannot say whether the same *road* appears in two folds (there are no area tags), only that no window has a near-identical twin elsewhere.", ""]
     out = os.path.join(HERE, "results", "e15_crossfold_neighbours.md")
     open(out, "w").write("\n".join(L) + "\n")
     print("\n".join(L))

@@ -17,7 +17,7 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 
 ## Questions to be ready for
 
-- Why does the model barely beat the threshold? (Not significant overall, wins 5 of 5 folds and finds more potholes. The data, not the model, is the limit.)
+- Why does the model barely beat the threshold? (Not significant overall, wins 5 of 5 folds (two of them are ties, +0.002 and +0.001, in the published run) and finds more potholes. The data, not the model, is the limit.)
 - What did the app add over the notebook? (Same features on the device, a Review screen that gives real precision, an API that merges drives.)
 - What would change your conclusion? (Failing on the different phone and car of the test drives, or a merged list that is not clearly more precise than single drives.)
 - What is your own contribution? (Say it in one sentence each.)
@@ -26,4 +26,6 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 - Why use the model if it only beats the rule at p = 0.67 and precision is 0.22? (We do not claim a clear win. The model finds more potholes (136 against 80 of 254, intervals that do not overlap) and ranks hits better, while the rule is cheaper. Neither is precise enough alone, which is why the output is a ranked list a person checks and a place is listed only when several drives agree.)
 - Is 1.3 false alerts a minute optimistic, since the cut-off was picked on held-out predictions? (It comes from the quick fixed-regularisation rerun, not the shipped model file, and the cut-off was chosen on the same predictions it is scored on. We checked the choice by picking it per fold from the other folds, which gives 0.70 in four folds and 0.65 in one, and the pooled score barely moves. It is not fully nested, so read 1.3 as an estimate, not a guarantee.)
 - Real drives show 5 to 12 times fewer alerts than offline. A better road or a worse model? (We cannot tell without labels: the offline recordings were made on rough roads with many events, 14.5% of windows are hits, and the real drives are unreviewed. That is exactly what the Review step and the passenger-labelled drive are for.)
+- How do you know the folds do not share roads? (We do not: there are no area tags, so a road can appear in a training and a test fold. What we checked: folds hold out whole recordings, a random split inflates the forest from 0.410 to 0.659 so we know leakage would show, and the nearest-neighbour check (`e15`) finds no window with a near-identical twin in another fold. Cross-fold neighbours are slightly closer than same-fold ones (0.384 against 0.412 at the 1st percentile), which is partly pool size. It remains an open limit, and the real drives, on another phone and car, are the independent test.)
+- Why call the pothole gain significant with z = 5.03 when windows overlap? (We do not: that z-test treats overlapping windows as independent. Our claim uses non-overlapping 95% intervals, 0.47 to 0.60 against 0.26 to 0.37, and says the overall model-against-rule difference is not established, p = 0.67.)
 
