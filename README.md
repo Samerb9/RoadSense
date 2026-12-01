@@ -22,7 +22,7 @@ It runs the baseline (a threshold rule on the vertical jolt, `B1`) and the model
 
 **What would change our conclusion.** We would withdraw the recommendation if, on new roads, the merged list is not clearly more precise than single-drive detections (our bar is 1.5 times, section 2), or if a crew's own break-even says the confirmed share is too low to justify a visit (`docs/REPORT.md` section 12).
 
-**No iPhone?** `docs/SHOWCASE.md` has screenshots of every screen, and `docs/evidence/demo.mp4` is a 30 second screen recording of the app on the phone (Detect running at 50 Hz, Record setup, Performance latency, Settings). It is silent and stationary: it shows the screens, not a drive, and the map is left out because it holds real drive positions.
+**No iPhone?** `docs/SHOWCASE.md` has screenshots of every screen, and `docs/evidence/demo.mp4` is a 68 second captioned screen recording of the app on the phone: launch from the home screen, Drives with Auto mode, the map and its filters, the ranked list, a real recording with two label taps, Detect running at 50 Hz, Sensor check (the GPS position is hidden), Performance with the trip log, and Settings. It is silent and the phone was still, so it shows the screens, not a drive. The map is at city level and the Server screen is left out.
 
 **Problem.** Municipalities do not know which streets are worst, because road damage is reported ad hoc and manual surveys are slow and expensive. RoadSense turns phones in ordinary cars into a survey: each phone classifies 2.5 s windows of its motion sensors as normal, speed bump or pothole, and a server merges detections from many drives into a ranked list of places for a maintenance crew to inspect.
 

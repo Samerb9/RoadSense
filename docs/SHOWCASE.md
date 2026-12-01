@@ -23,4 +23,4 @@ For a reader who cannot run the iPhone app. These are screenshots of the release
 
 The map is left out until the drive because it shows the phone's location; it will be cropped or shown on a test area before it is added.
 
-**Video.** `evidence/demo.mp4` is a 30 second screen recording taken from the phone (script: `evidence/record_demo.sh`): the Drives screen, Record setup, Detect running live at 50 Hz, Performance (latency 0.544 ms mean) and Settings. It is silent, taken with the phone still, and leaves out the map because the map shows real drive positions.
+**Video.** `evidence/demo.mp4` is a 68 second captioned screen recording taken from the phone (scripts: `evidence/record_demo.sh` and `evidence/make_demo.py`): launch from the home screen, Drives with Auto mode on and the real Auto trips, the map at city level with its filters, the ranked list, a recording with a pothole and a speed bump label, Detect running live at 50 Hz, Sensor check (the GPS position is hidden), Performance (0.544 ms mean per window) with the trip log of Auto runs, and Settings. It is silent and the phone was still. The Server screen is left out because it shows the server address.
