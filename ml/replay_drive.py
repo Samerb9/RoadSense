@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "inference"))
 from predict import Model  # noqa: E402
 from score_drive import load, windows_table  # noqa: E402
 
-COOLDOWN_S = 1.5   # the app skips repeats inside this time
+RUN_GAP_S = 1.5   # as in the app (detection/runs.ts): flagged windows less than this apart are one run, reported once
 
 
 def detections(folder, drive_id):
@@ -31,10 +31,12 @@ def detections(folder, drive_id):
     pred = Model().predict_features(w)
     t0_ms = float(d.t_ms.iloc[0])
     lat = d.lat.to_numpy(float); lon = d.lon.to_numpy(float)
-    out, last = [], -1e9
+    out, last_flag = [], -1e9
     for i in np.flatnonzero((pred.label != "normal").to_numpy()):
         centre = (w.t_start.iloc[i] + w.t_end.iloc[i]) / 2
-        if centre - last < COOLDOWN_S:
+        starts_run = centre - last_flag >= RUN_GAP_S
+        last_flag = centre
+        if not starts_run:
             continue
         j = int(np.searchsorted(t, centre))
         j = min(j, len(t) - 1)
@@ -44,7 +46,6 @@ def detections(folder, drive_id):
         out.append({"id": f"{drive_id}-{int(round(t0_ms + centre * 1000))}", "drive_id": drive_id,
                     "t_ms": int(round(t0_ms + centre * 1000)), "lat": float(lat[j]), "lon": float(lon[j]),
                     "class": cls, "confidence": round(float(pred[f"p_{cls}"].iloc[i]), 3)})
-        last = centre
     return out
 
 

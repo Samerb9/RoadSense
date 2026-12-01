@@ -21,6 +21,8 @@ ok   bad-input checks after recovery (expected 0, observed 0)
 
 ## `python3 api/scripts/check_failures.py --url http://localhost:8040 --key SECRET`
 
+The container was started with `docker run -d -p 8040:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api`.
+
 ```
 ok   expected 200 observed 200  normal detection is accepted
 ok   expected 200 observed 200  same id sent again is a duplicate, not an error  {'accepted': 0, 'duplicates': 1}
@@ -39,17 +41,19 @@ ok   expected 401 observed 401  wrong key is refused
 
 ## `python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8040 --drive-id a --again b` (fresh container)
 
+Detections are one per run of flagged windows, as in the app. The second drive is a copy of the first, so each place gets 2 confirmations by construction.
+
 ```
-drive a: 50 detections (44 pothole, 6 speed bump)
-  API: {'accepted': 50, 'duplicates': 0}
-drive b: 50 detections (44 pothole, 6 speed bump)
-  API: {'accepted': 50, 'duplicates': 0}
-merged list: 9 places
-  p-7 pothole confidence 0.969 confirmations 2 rank 1.0646
-  p-1 pothole confidence 0.9188 confirmations 2 rank 1.0094
-  p-9 pothole confidence 0.874 confirmations 2 rank 0.9602
-  p-4 speed_bump confidence 0.8624 confirmations 2 rank 0.9474
-  p-2 pothole confidence 0.8579 confirmations 2 rank 0.9425
+drive a: 6 detections (6 pothole, 0 speed bump)
+  API: {'accepted': 6, 'duplicates': 0}
+drive b: 6 detections (6 pothole, 0 speed bump)
+  API: {'accepted': 6, 'duplicates': 0}
+merged list: 6 places
+  p-4 pothole confidence 0.969 confirmations 2 rank 1.0646
+  p-6 pothole confidence 0.7856 confirmations 2 rank 0.8631
+  p-3 pothole confidence 0.7409 confirmations 2 rank 0.814
+  p-1 pothole confidence 0.7337 confirmations 2 rank 0.8061
+  p-5 pothole confidence 0.6762 confirmations 2 rank 0.7429
 ```
 
 ## `cd app && npx jest src/__tests__/runs src/__tests__/controller src/__tests__/roadsense`
