@@ -4,6 +4,26 @@ EECE 490 (AUB) semester project: detecting and mapping potholes with smartphone 
 
 The full write-up, organised by the grading rubric with a check for every claim, is `docs/REPORT.md`. If you cannot run the iPhone app, `docs/SHOWCASE.md` walks through it with screenshots.
 
+## First ten minutes
+
+**Who has the problem, and what this does for them.** A municipal road-maintenance team does not know which streets are worst. RoadSense lets phones in ordinary cars survey the roads, and gives the team a ranked list of places to inspect, each confirmed on more than one drive.
+
+**One representative case, its expected result, and the baseline** (2 seconds, no phone, no Docker; Python 3.13 and `pip install -r ml/requirements.txt`):
+
+```bash
+python ml/reproduce.py
+```
+
+It runs the baseline (a threshold rule on the vertical jolt, `B1`) and the model (logistic regression on 16 window features, `M2`) on the same held-out recordings and prints, fold by fold, the macro-F1 of each. Expected: `B1` pooled 0.484 and 80 of 254 potholes found; `M2` pooled 0.513 and 156 of 254 found (0.502 and 136 in the published nested run); `PASS`. The honest reading: the model finds more potholes than the rule, but the overall difference is not statistically established (McNemar p = 0.67, `ml/results/e7`).
+
+**A difficult case.** False alerts: about 1.3 per minute of driving at the shipped setting, where the model has only three classes. In the held-out analysis 73% of false alarms fall near a labelled event and 19% are strong isolated jolts (an unlabelled manhole or joint is the likely cause, not tested). We tested a filter, rejected it, and chose a confidence cut-off instead: `docs/REPORT.md` section 7, `ml/results/e13_threshold_sweep.md`.
+
+**The evidence behind the strongest claim.** That merging drives is what makes the list trustworthy: `ml/results/e12_merge_simulation.md` (simulated, with its limits stated) and the two real drives in `docs/evidence/first_drive.md` and `second_drive.md`.
+
+**What would change our conclusion.** We would withdraw the recommendation if, on new roads, the merged list is not clearly more precise than single-drive detections (our bar is 1.5 times, section 2), or if a crew's own break-even says the confirmed share is too low to justify a visit (`docs/REPORT.md` section 12).
+
+**No iPhone?** `docs/SHOWCASE.md` has screenshots of every screen, and the video linked there (once recorded) walks through a drive.
+
 **Problem.** Municipalities do not know which streets are worst, because road damage is reported ad hoc and manual surveys are slow and expensive. RoadSense turns phones in ordinary cars into a survey: each phone classifies 2.5 s windows of its motion sensors as normal, speed bump or pothole, and a server merges detections from many drives into a ranked list of places for a maintenance crew to inspect.
 
 **Intended user.** Municipal road-maintenance teams. The output is a ranked list for human inspection, not an automatic decision and not a driver warning.
