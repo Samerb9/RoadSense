@@ -71,6 +71,16 @@ Two drives, position error 4 m, 19% of false alerts repeating, 3 real defects pe
 | 2 | 0.55 | 24 | 0.85 | 1.5 |
 | 3.8 | 0.40 | 28 | 0.77 | 1.9 |
 
+## Sensitivity to the operating point (per-event recall)
+
+The detection chance used above (0.83) is the per-window hit recall of the most-likely-class rule. What a drive needs is the chance of noticing a labelled event, which `ml/threshold_sweep.py` computes per event with intervals (`ml/results/e13_threshold_sweep.md`). Each row pairs a cut-off's event recall with its false-alert rate per kilometre (rate per minute x 100 / 60 at 10 m/s). Two drives, position error 4 m, 19% of false alerts repeating, 3 real defects per km.
+
+| operating point | detection chance | false alerts per km | single-drive precision | places listed | share of the top 20 that are real | ratio |
+|---|---|---|---|---|---|---|
+| cut-off 0.50 (0.92 event recall, 2.90 per minute) | 0.92 | 4.8 | 0.36 | 35 | 0.76 | 2.1 |
+| most-likely-class rule (window recall, 2.30 per minute) | 0.83 | 3.8 | 0.39 | 28 | 0.76 | 1.9 |
+| shipped cut-off 0.70 (0.78 event recall, 1.29 per minute, 3 s runs) | 0.78 | 2.1 | 0.52 | 22 | 0.84 | 1.6 |
+
 Run-to-run noise: each table draws its own simulated roads (200 per row, one fixed seed for the whole run), so the same setting can differ by about 0.01 to 0.02 between tables.
 
 For comparison, one drive on its own (nothing merged) would be right about 0.40 of the time under the same assumptions (2.5 real hits per km against 3.8 false alerts per km); the API never lists a place seen by only one drive.

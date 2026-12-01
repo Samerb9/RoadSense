@@ -100,6 +100,33 @@ def main():
         L.append(f"| {c:g} | {r['hit_recall']:.2f} | {r['precision']:.2f} | {r['false_alerts_per_min']:.2f} | {mc:.2f} | {mr['hit_recall']:.2f} | {mr['precision']:.2f} | {mr['false_alerts_per_min']:.2f} |")
     L += ["", "At a hit recall of 0.84 the model has somewhat higher precision (0.41 against 0.36) and a lower false-alert rate (2.32 against 2.80), and at a recall of about 0.6 the two are nearly the same (1.62 against 1.67). That is the model's modest advantage on hit windows (the model was tuned on training folds and the rule's cut-off here is a curve over all windows, so the rule gets the benefit of the doubt)."]
     L += ["", "Read it as a trade: a higher cut-off removes alerts (and false alerts) but misses more real hits. The rows are the options a sensitivity setting could offer; none is the right one without a crew's own cost of a visit against a missed defect (see the success condition in `docs/REPORT.md`)."]
+    # Per labelled event instead of per window: consecutive hit windows of one recording (start times 0.5 s apart) are one
+    # event, found when any of its windows is flagged. This is the figure the merge simulation (e12) needs: the chance
+    # that a drive notices a defect it passes. Intervals resample whole events (cluster bootstrap, 2000 draws, seed 0).
+    lab = d.label.to_numpy(); ev_id = np.zeros(len(d), int); cur = 0
+    for i in range(len(d)):
+        if lab[i] == "normal":
+            ev_id[i] = -1
+            continue
+        same = i > 0 and lab[i - 1] != "normal" and fold[i - 1] == fold[i] and 0 < t[i] - t[i - 1] <= 0.6
+        if not same:
+            cur += 1
+        ev_id[i] = cur
+    n_ev = cur
+    rng = np.random.default_rng(0)
+    L += ["", "## Per labelled event (the input to the merge simulation)", "",
+          f"A labelled event is a run of consecutive hit windows of one recording; {n_ev} events in the {int(hit.sum())} hit windows. An event counts as found when any of its windows is flagged. 95% interval: resampling whole events.", "",
+          "| cut-off | events found | event recall | 95% interval |", "|---|---|---|---|"]
+    for c in (0.5, 0.6, 0.7, 0.8):
+        found = np.zeros(n_ev + 1, bool)
+        for i in np.flatnonzero(ev_id > 0):
+            if score[i] >= c:
+                found[ev_id[i]] = True
+        f_ev = found[1:]
+        boots = [f_ev[rng.integers(0, n_ev, n_ev)].mean() for _ in range(2000)]
+        lo, hi = np.percentile(boots, [2.5, 97.5])
+        L.append(f"| {c:.2f} | {int(f_ev.sum())} of {n_ev} | {f_ev.mean():.2f} | {lo:.2f} to {hi:.2f} |")
+    L += ["", "Per-event recall is higher than per-window hit recall because one flagged window is enough to find an event whose neighbouring windows are missed.", ""]
     out = os.path.join(HERE, "results", "e13_threshold_sweep.md")
     open(out, "w").write("\n".join(L) + "\n")
     print("\n".join(L))

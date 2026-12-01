@@ -57,3 +57,17 @@ Matched by hit recall (1.5 s gap, windows as above): for each rule cut-off, the 
 At a hit recall of 0.84 the model has somewhat higher precision (0.41 against 0.36) and a lower false-alert rate (2.32 against 2.80), and at a recall of about 0.6 the two are nearly the same (1.62 against 1.67). That is the model's modest advantage on hit windows (the model was tuned on training folds and the rule's cut-off here is a curve over all windows, so the rule gets the benefit of the doubt).
 
 Read it as a trade: a higher cut-off removes alerts (and false alerts) but misses more real hits. The rows are the options a sensitivity setting could offer; none is the right one without a crew's own cost of a visit against a missed defect (see the success condition in `docs/REPORT.md`).
+
+## Per labelled event (the input to the merge simulation)
+
+A labelled event is a run of consecutive hit windows of one recording; 461 events in the 690 hit windows. An event counts as found when any of its windows is flagged. 95% interval: resampling whole events.
+
+| cut-off | events found | event recall | 95% interval |
+|---|---|---|---|
+| 0.50 | 422 of 461 | 0.92 | 0.89 to 0.94 |
+| 0.60 | 394 of 461 | 0.85 | 0.82 to 0.89 |
+| 0.70 | 358 of 461 | 0.78 | 0.74 to 0.81 |
+| 0.80 | 293 of 461 | 0.64 | 0.59 to 0.68 |
+
+Per-event recall is higher than per-window hit recall because one flagged window is enough to find an event whose neighbouring windows are missed.
+
