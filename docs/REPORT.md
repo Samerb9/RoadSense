@@ -131,6 +131,8 @@ The constraint approved in the proposal: the model must run on the phone in real
 
 ## 9. Responsible ML
 
+**Three topics, the main risk, and what remains.** The three topics are location privacy, human oversight of false alerts, and distribution shift (a different phone and car from the training data). The most consequential risk is a false alert sending a crew to an empty street, because it costs a visit and, if frequent, makes crews ignore the list. We tested it directly: the held-out false-alert rates (about 1.3 per minute at the shipped setting, `e13`), the cut-off that trades recall for fewer false alerts, and the merge simulation of how requiring two drives changes precision (`e12`, simulated). What remains: precision on real roads is not yet measured, because the Review step on the real drives is empty and the merge test needs the same road driven twice (both marked Pending). The other bullets below are supporting checks on the same system.
+
 The topics below are each tied to the system:
 
 - **Privacy:** GPS reveals where people drive. Only the detection (id, drive, time, position, class, confidence) is sent, and the server refuses anything else; the check is `api/scripts/check_failures.py` (raw samples get a 422). Raw sensor traces stay on the phone, and sending is off by default.
