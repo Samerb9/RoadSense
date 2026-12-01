@@ -73,7 +73,7 @@ def main():
          "| drives | places listed | share of the top 20 that are real | share of defects found |", "|---|---|---|---|"]
     single = (a.defects_per_km * a.detect) / (a.defects_per_km * a.detect + a.fa_km)
     L[-2:] = ["| fixed-site share of false alerts | drives | places listed | share of the top 20 that are real | share of defects found |", "|---|---|---|---|---|"]
-    for share, label in ((0.0, "0 (random, ceiling)"), (0.19, "0.19 (measured share of isolated strong jolts, e11)"), (1.0, "1.0 (every false alert repeats: floor)")):
+    for share, label in ((0.0, "0 (random, ceiling)"), (0.19, "0.19 (stand-in: the share of false alarms that are isolated strong jolts, e11; not a measured repeat rate)"), (1.0, "1.0 (every false alert repeats: floor)")):
         for drives in range(2, 7):
             res = [one_run(rng, drives, a.km, a.defects_per_km, a.detect, a.fa_km, a.noise, share) for _ in range(a.reps)]
             n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
@@ -121,6 +121,15 @@ def main():
         res = [one_run(rng, 2, a.km, a.defects_per_km, det, fa, a.noise, 0.19) for _ in range(a.reps)]
         n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
         L.append(f"| {label} | {det:.2f} | {fa:.1f} | {sp:.2f} | {n:.0f} | {p:.2f} | {p / sp:.1f} |")
+    L += ["", "## Sensitivity to driving speed", "",
+          "The per-kilometre false-alert rate is the per-minute rate divided by the distance covered in a minute, so it depends on speed: the 10 m/s used above is about 36 km/h, while the real drives averaged about 25 km/h (first drive, in traffic) and about 61 km/h. Shipped setting (detection chance 0.78, 1.29 false alerts per minute), two drives, position error 4 m, 19% repeating, 3 real defects per km.", "",
+          "| speed | false alerts per km | single-drive precision | places listed | share of the top 20 that are real | ratio |", "|---|---|---|---|---|---|"]
+    for kmh in (25, 36, 61):
+        fa = 1.29 * 60 / kmh
+        sp = (a.defects_per_km * 0.78) / (a.defects_per_km * 0.78 + fa)
+        res = [one_run(rng, 2, a.km, a.defects_per_km, 0.78, fa, a.noise, 0.19) for _ in range(a.reps)]
+        n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
+        L.append(f"| {kmh} km/h | {fa:.1f} | {sp:.2f} | {n:.0f} | {p:.2f} | {p / sp:.1f} |")
     L += ["", "Run-to-run noise: each table draws its own simulated roads (200 per row, one fixed seed for the whole run), so the same setting can differ by about 0.01 to 0.02 between tables.",
           "", f"For comparison, one drive on its own (nothing merged) would be right about {single:.2f} of the time under the same assumptions "
           f"({a.defects_per_km * a.detect:.1f} real hits per km against {a.fa_km:g} false alerts per km); the API never lists a place seen by only one drive.", "",

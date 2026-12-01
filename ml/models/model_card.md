@@ -49,3 +49,8 @@ thresholds chosen on training folds only. Numbers are out-of-fold over all 4,751
 - **Fairness:** rougher roads produce more strong jolts and so more false alarms; some neighbourhoods could be flooded with alerts or start being ignored. Check per area before deployment.
 - **Accountability and oversight:** the output is a ranked list for people to inspect.
 - **Transparency:** a linear model; each class score is a weighted sum of the 16 features (`coefficients.csv`).
+
+## Notes from the app team (added when the model was combined with the phone app)
+
+- The app and the project report do **not** use the model to warn drivers. Output is a ranked list of places for a person to inspect, built from several drives that agree. The "possibly warn drivers" wording above predates that decision.
+- The phone and car used to record the training data are not recorded in this repository, so "another car and phone" for the app's own test drives is the team's account (Samer's data, Christopher's iPhone 15 Pro and car), not something this card can show.
