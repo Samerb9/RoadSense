@@ -165,7 +165,7 @@ Three traced decisions:
 
 ## 13. Independent reproduction
 
-One-line summary for a reviewer: `python ml/reproduce.py` (quick), `cd ml/src && python p3_run_model.py B1 M2` (Samer's own code, identical published numbers), `python -m pytest -q ml/tests` (7 pass and 1 skipped; 8 pass once `p3_run_model.py` has written the prediction file), `python ml/replay_drive.py ml/examples/sample_drive ...` (sensor rows to merged list).
+One-line summary for a reviewer: `python ml/reproduce.py` (quick), `cd ml/src && python p3_run_model.py B1 M2` (Samer's own code, identical published numbers), `python -m pytest -q ml/tests` (8 pass and 1 skipped; 9 pass once `p3_run_model.py` has written the prediction file), `python ml/replay_drive.py ml/examples/sample_drive ...` (sensor rows to merged list), and `cd api && pip install -r requirements-dev.txt && python -m pytest -q` (17 pass).
 
 ```bash
 pip install -r ml/requirements.txt

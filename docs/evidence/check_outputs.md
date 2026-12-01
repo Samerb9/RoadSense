@@ -65,5 +65,5 @@ Tests:       44 passed, 44 total
 
 ```
 .....s..                                                                 [100%]
-7 passed, 1 skipped in 2.02s
+8 passed, 1 skipped in 2.0s
 ```

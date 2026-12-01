@@ -13,7 +13,7 @@ On the installed release build (version 1.0.0, build 8), 30 November 2026, iPhon
 - **Where read:** Performance screen, "Measure latency" (`app/src/app/performance.tsx`, `app/src/perf/benchmark.ts`).
 - **Device and build:** iPhone 15 Pro, iOS 27.0, the development client "RoadSense Dev", 30 November 2026.
 - **Values read from the screen:** mean 0.800 ms, 95th percentile 0.822 ms.
-- **How it was captured:** the values were read from the screen's text by an automated helper and written down. A screenshot was not saved at that time. **To add:** a screenshot of the same screen from the installed release build (build 8) once the phone is connected.
+- **How it was captured:** the values were read from the screen's text by an automated helper and written down. A screenshot was not saved at that time. The release build's screenshot is `screenshots/performance.png` (see the section above).
 
 ## Latency on a development machine (reproducible)
 

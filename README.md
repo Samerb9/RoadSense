@@ -43,7 +43,7 @@ The full training and evaluation (all experiments, tables, figures) is `python m
 The phone app computes the same 16 features and the same probabilities in TypeScript, checked against the reference windows (`app/src/__tests__/roadsense.test.ts`, within 1e-6):
 
 ```bash
-cd app && npm install && npx jest src/__tests__/roadsense
+cd app && npm install && npx jest src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/upload src/__tests__/latency_bench
 ```
 
 Score a drive recorded with the app, model against the threshold rule on the same windows:
@@ -61,6 +61,7 @@ python3 api/scripts/check_failures.py             # expected vs observed for bad
 # with an API key: docker run -d -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api, then
 #   python3 api/scripts/check_failures.py --key SECRET   (adds the two 401 cases)
 bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
+(cd api && pip install -r requirements-dev.txt && python -m pytest -q)   # the API's own tests (17)
 ```
 
 Details, merging rules and endpoints are in `api/README.md`. The API and the ML code are separate environments: the API pins scikit-learn 1.6.1 (it only uses DBSCAN), while `ml/requirements.txt` pins 1.9.1 because the saved model file must load in the version that wrote it. The data `seed.py` posts is synthetic and only for demonstrating the dashboard.
@@ -111,12 +112,21 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Robustness | The model was trained on another car and another phone than the ones used in the test drives (the training data are Samer's recordings, the test drives use Christopher's iPhone 15 Pro and car), so the real drives test it on a different phone and car; the training data itself has no per-phone or per-car breakdown. Two checks: flipping the vertical signal changes probabilities by at most 0.09 (the gravity direction convention does not matter), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
 | Safety | The passenger labels; the driver never uses the phone. |
 
+### The three false-alert figures
+
+| Figure | What it counts | Where |
+|---|---|---|
+| 3.9 per minute | Separate false alerts per minute of driving, as counted in the model card (overlapping windows merged) | `ml/models/model_card.md` |
+| 2.3 per minute | Runs of flagged windows (gaps up to 1.5 s) in which every window is labelled normal | `ml/results/e10_followup.md` |
+| 23.5 per minute | Flagged normal windows, every overlapping window counted | `ml/results/e1/table.md` |
+
+They count the same false alarms three ways; the app now reports one alert per run of flagged windows (gaps up to 3 s for the RoadSense model).
+
 ## Status and limits
 
 - Single-window precision is low: about 22% of the model's pothole calls on held-out recordings are real potholes (136 of 620), so a single detection is a candidate, not a finding. That is why the output is a ranked list that a person reviews, why alerts are merged per run, and why the success condition is about the merged list. See `docs/REPORT.md` sections 2, 6 and 7.
-- Fold results: the model is ahead in 5 of 5 folds, but folds 6 and 8 are ties (+0.002 and +0.001 macro-F1) and the overall difference is not statistically established.
+- Model against threshold rule: the overall difference is **not statistically established** (McNemar p = 0.67). The model is ahead in 5 of 5 folds, but folds 6 and 8 are ties (+0.002 and +0.001 macro-F1), and it finds more potholes (136 against 80 of 254).
 - First real drive (two Auto trips, unlabelled): what it showed and what was changed is in `docs/evidence/first_drive.md`. Real precision, recall and battery per hour are still to be measured; the drives already use a different phone and car from the training data.
-- Model vs threshold rule: ahead in 5 of 5 folds (folds 6 and 8 are ties) and finds more potholes, but the overall difference is not statistically established (McNemar p = 0.67). See `ml/results/SUMMARY.md`.
 
 ## Run the app on an iPhone
 
@@ -145,7 +155,7 @@ Before the first real drive, open **Drives → Sensor check** with the phone in 
 Tests (pure logic only, for example the model and signal tests):
 
 ```bash
-cd app && npx jest src/__tests__/csv.test.ts src/__tests__/roadsense
+cd app && npx jest src/__tests__/csv.test.ts src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/upload
 ```
 
 ## Recording flow
