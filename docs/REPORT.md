@@ -191,5 +191,5 @@ Samer is the other team member and owns the data and the ML. Status of what was 
 |---|---|
 | The success condition in section 2 (merged precision at least 1.5 times single-drive precision, and the top-20 share reported with counts and an interval) | Agreed. |
 | The training data come from another car and another phone than the test drives (his recordings, against Christopher's iPhone 15 Pro and car) | Agreed. His phone and car models are not recorded. |
-| The recording count (97 in the model card; at least 88 file-order runs in the code check, section 5) | Open. Needs his answer. |
+| The recording count (97 in the model card; 88 file-order runs in the code check) | Reconciled from the code (section 5): 88 is exactly the number of runs `load_clean()` finds and a lower bound on the recordings, consistent with 97. No answer needed; no result depends on it. |
 | Whether the raw observer presses from before labels were refined to individual jolts still exist | Open. Needs his answer. |
