@@ -22,3 +22,5 @@ For a reader who cannot run the iPhone app. These are screenshots of the release
 - A second phone.
 
 The map is left out until the drive because it shows the phone's location; it will be cropped or shown on a test area before it is added.
+
+**Video.** `evidence/demo.mp4` is a 30 second screen recording taken from the phone (script: `evidence/record_demo.sh`): the Drives screen, Record setup, Detect running live at 50 Hz, Performance (latency 0.544 ms mean) and Settings. It is silent, taken with the phone still, and leaves out the map because the map shows real drive positions.
