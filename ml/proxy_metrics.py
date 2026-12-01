@@ -90,7 +90,7 @@ def main():
 
     lm, hm = ci(tm); lr, hr = ci(tr_)
     L += [f"| all {len(folds)} folds | {tm.mean():.2f} ({int(tm.sum())}/{len(tm)}), 95% interval {lm:.2f} to {hm:.2f} | {tr_.mean():.2f} ({int(tr_.sum())}/{len(tr_)}), 95% interval {lr:.2f} to {hr:.2f} |", "",
-          "The success condition in the report is at least 40% of the top 20 places on the merged list. This table is the same question asked of one held-out recording set per fold, with no merging across drives. The baseline share of hits among all windows is "
+          "The success condition in the report asks for the share of the top 20 merged places that hold a real defect, reported with counts and an interval, and for the merged list to be at least 1.5 times as precise as single-drive detections. This table is the same top-20 question asked of one held-out recording set per fold, with no merging across drives. The baseline share of hits among all windows is "
           f"{hit.mean():.2f}.", "",
           "## 3. Pothole recall with an interval", ""]
     segs = np.unique(seg)

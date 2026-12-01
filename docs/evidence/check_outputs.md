@@ -1,6 +1,6 @@
 # Recorded output of the check scripts
 
-Captured on 2026-11-30 from a clean build of the API image on the team's laptop, so a reviewer can read what the scripts print without running Docker. Rerun them to confirm.
+Captured on 2026-12-01 from a clean build of the API image and the current code on the team's laptop (after the repeat-merging, Auto-threshold and sensitivity changes of 1 December), so a reader can see what the scripts print without running Docker. Rerun them to confirm.
 
 ## `bash api/scripts/check_recovery.sh`
 
@@ -52,10 +52,16 @@ merged list: 9 places
   p-2 pothole confidence 0.8579 confirmations 2 rank 0.9425
 ```
 
-## The five-minute workflow from the README (fresh container)
+## `cd app && npx jest src/__tests__/runs src/__tests__/controller src/__tests__/roadsense`
 
 ```
-{"accepted":1,"duplicates":0}
-{"accepted":1,"duplicates":0}
-{"generated_at":"2026-11-30T15:04:05Z","potholes":[{"id":"p-1","lat":33.8999,"lon":35.4781,"class":"pothole","confidence":0.96,"confirmations":2,"first_seen":"2024-11-17T08:00:00Z","last_seen":"2024-11-17T08:00:00Z","rank":1.0547,"feedback":null}]}
+Test Suites: 5 passed, 5 total
+Tests:       44 passed, 44 total
+```
+
+## `python -m pytest -q ml/tests`
+
+```
+.....s..                                                                 [100%]
+7 passed, 1 skipped in 2.02s
 ```

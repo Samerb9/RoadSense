@@ -23,7 +23,7 @@ If the one-feature model matches the full model, the extra features add little; 
 | 10 | 0.80 (16/20) | 0.80 (16/20) |
 | all 5 folds | 0.72 (72/100), 95% interval 0.63 to 0.80 | 0.69 (69/100), 95% interval 0.59 to 0.78 |
 
-The success condition in the report is at least 40% of the top 20 places on the merged list. This table is the same question asked of one held-out recording set per fold, with no merging across drives. The baseline share of hits among all windows is 0.15.
+The success condition in the report asks for the share of the top 20 merged places that hold a real defect, reported with counts and an interval, and for the merged list to be at least 1.5 times as precise as single-drive detections. This table is the same top-20 question asked of one held-out recording set per fold, with no merging across drives. The baseline share of hits among all windows is 0.15.
 
 ## 3. Pothole recall with an interval
 

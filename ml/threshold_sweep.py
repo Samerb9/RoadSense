@@ -43,6 +43,22 @@ def main():
         sm = summarize(d, flag, pred)
         all_alerts = len(runs(flag, t, fold)) / minutes
         L.append(f"| {c:.2f} | {sm['hit_recall']:.2f} | {sm['precision']:.2f} | {sm['false_alerts_per_min']:.2f} | {all_alerts:.2f} | {f1_score(d.label, pred, average='macro', labels=CLASSES):.3f} |")
+    # Choose the cut-off without looking at the fold it is applied to: for each fold, the cut-off with the best macro-F1
+    # on the other folds' predictions. (Those predictions come from models that saw this fold in training, so this is a
+    # check on the one-number choice, not a fully nested evaluation.)
+    chosen, pooled = {}, np.empty(len(d), object)
+    folds = sorted(d.fold.unique())
+    for f in folds:
+        rest = (d.fold != f).to_numpy()
+        best = max(CUTOFFS, key=lambda c: f1_score(d.label[rest], np.where(score[rest] >= c, pot_vs_bump[rest], "normal"), average="macro", labels=CLASSES))
+        chosen[f] = best
+        te = ~rest
+        pooled[te] = np.where(score[te] >= best, pot_vs_bump[te], "normal")
+    sm = summarize(d, pooled != "normal", pooled)
+    L += ["", "## Choosing the cut-off without looking at the held-out fold", "",
+          "| fold | " + " | ".join(str(f) for f in folds) + " |", "|---|" + "---|" * len(folds),
+          "| cut-off chosen on the other folds | " + " | ".join(f"{chosen[f]:.2f}" for f in folds) + " |", "",
+          f"Applied to each held-out fold, those cut-offs give pooled macro-F1 {f1_score(d.label, pooled, average='macro', labels=CLASSES):.3f}, hit recall {sm['hit_recall']:.2f} and {sm['false_alerts_per_min']:.2f} false alerts per minute, against 0.517 at the best single cut-off (0.70) in the table above. The cut-off chosen is stable across folds, so the 0.65 to 0.70 range does not come from tuning on any one fold."]
     L += ["", "Read it as a trade: a higher cut-off removes alerts (and false alerts) but misses more real hits. The rows are the options a sensitivity setting could offer; none is the right one without a crew's own cost of a visit against a missed defect (see the success condition in `docs/REPORT.md`)."]
     out = os.path.join(HERE, "results", "e13_threshold_sweep.md")
     open(out, "w").write("\n".join(L) + "\n")

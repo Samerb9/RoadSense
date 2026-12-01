@@ -33,6 +33,7 @@ python ml/reproduce.py                             # threshold rule vs logistic 
 python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and follow-up tests: ml/results/e11_proxy.md, e10_followup.md
 (cd api && python scripts/simulate_merge.py)       # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
 python ml/threshold_sweep.py                       # confidence cut-off sweep: ml/results/e13_threshold_sweep.md
+python ml/operating_limits.py                      # signal-quality test on the sample recording: ml/results/e14_operating_limits.md
 python -m pytest -q ml/tests                       # includes the replay regression check
 cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
 ```
