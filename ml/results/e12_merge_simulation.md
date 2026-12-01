@@ -62,7 +62,7 @@ Two drives, position error 4 m, 19% of false alerts repeating. The single-drive 
 
 ## Sensitivity to the false-alert density
 
-Two drives, position error 4 m, 19% of false alerts repeating, 3 real defects per km. The first real drive with an alert count per kilometre gave 2.7 alerts per kilometre in total (31 alerts in 11.5 km, unreviewed), so the lower rows are closer to what the first real drive showed than the 3.8 false alerts per km measured offline. The two slow labelled drives (about 15 km/h) had about 5 false alerts per km and about 7 hit taps per km, outside every row here.
+Two drives, position error 4 m, 19% of false alerts repeating, 3 real defects per km. The noon Auto trip gave 2.7 alerts per kilometre in total (31 alerts in 11.5 km, unreviewed, `docs/evidence/second_drive.md`), so the lower rows are closer to what the first real drive showed than the 3.8 false alerts per km measured offline. The two slow labelled drives (about 15 km/h) had about 5 false alerts per km and about 7 hit taps per km, outside every row here.
 
 | false alerts per km | single-drive precision | places listed | share of the top 20 that are real | ratio |
 |---|---|---|---|---|

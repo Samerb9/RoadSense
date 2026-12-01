@@ -82,9 +82,13 @@ def main():
     ap.add_argument("folder")
     ap.add_argument("--reaction", type=float, default=0.8, help="seconds a tap comes after the event")
     ap.add_argument("--k", type=float, default=3.0, help="threshold rule: flag when |vertical| peak exceeds this (m/s2)")
+    ap.add_argument("--swap", default=None, help="re-label one tap type as another in memory, e.g. manhole=pothole (a tap pressed on the wrong button)")
     a = ap.parse_args()
 
     d, lab = load(a.folder)
+    if a.swap:
+        old, new = a.swap.split("=")
+        lab["label"] = lab["label"].replace(old, new)
     w, t = windows_table(d)
     moving = ~(w.speed < 2 / 3.6)  # unknown speed counts as moving
     w = w[moving].reset_index(drop=True)

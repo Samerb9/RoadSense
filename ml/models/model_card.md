@@ -29,7 +29,7 @@ thresholds chosen on training folds only. Numbers are out-of-fold over all 4,751
 | at 80 % hit recall | precision 0.42 (552 of 1,313 flagged windows are real hits) |
 | macro ROC AUC (one-vs-rest) | 0.857 |
 | versus the threshold rule (B1, 0.484) | better in 5/5 folds and finds more potholes (136 vs 80, z = 5.03), but the overall gain is **not statistically established** (McNemar p = 0.67; bootstrap CI of the difference −0.017 to +0.057) |
-| another car and phone | not tested (unseen recordings and places only) |
+| another car and phone | not tested inside the training data; the app team's two labelled drives on an iPhone 15 Pro are in `docs/evidence/third_drive.md` (see the note at the end) |
 | model time | about 0.001 ms per window in a batch; 2.5 KB |
 
 ## Known failure modes (`results/07_errors/summary.md`)
