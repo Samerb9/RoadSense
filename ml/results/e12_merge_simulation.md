@@ -91,6 +91,7 @@ The per-kilometre false-alert rate is the per-minute rate divided by the distanc
 | 36 km/h | 2.2 | 0.52 | 22 | 0.84 | 1.6 |
 | 61 km/h | 1.3 | 0.65 | 20 | 0.90 | 1.4 |
 
+Note on the false-alert input: the shipped-setting rows use 1.29 false alerts per minute; the fully nested estimate is 1.57 (`ml/results/e18_nested_cutoff.md`), about 20% more false alerts per kilometre, which lowers the single-drive precision a little and the merged top-20 share by less (see the false-alert density table for the direction).
 Run-to-run noise: each table draws its own simulated roads (200 per row, one fixed seed for the whole run), so the same setting can differ by about 0.01 to 0.02 between tables.
 
 For comparison, one drive on its own (nothing merged) would be right about 0.40 of the time under the same assumptions (2.5 real hits per km against 3.8 false alerts per km); the API never lists a place seen by only one drive.

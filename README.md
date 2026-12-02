@@ -21,7 +21,7 @@ The full write-up, organised by the grading rubric with a check for every claim,
 | Potholes found: 136 of 254 | the published nested run (`ml/results/e1`), most-likely-class rule |
 | Potholes found: 156 of 254 | the quick `reproduce.py` rerun (fixed regularisation C = 0.01, leave-one-fold-out) |
 | Potholes found: 147 of 254 | the same rerun at the app's default cut-off 0.70 (`ml/results/e13`) |
-| False alerts 1.3 per minute | cut-off 0.70, runs joined across 3 s, quick rerun (`e13`); the one to use |
+| False alerts 1.3 per minute (1.57 fully nested) | cut-off 0.70, runs joined across 3 s, quick rerun (`e13`); 1.57 is the fully nested estimate at cut-off 0.65 (`e18`); use about 1.3 to 1.6 |
 | False alerts 2.3 per minute | most-likely-class rule, runs joined across 1.5 s (`e10`) |
 | False alerts 3.9 per minute | the model card's count of separate alerts, no cut-off (`e1`) |
 | False flagged windows 23.5 per minute | every overlapping flagged window counted (`e1/table.md`) |
@@ -38,7 +38,7 @@ python ml/reproduce.py
 
 It runs the baseline (a threshold rule on the vertical jolt, `B1`) and the model (logistic regression on 16 window features, `M2`) on the same held-out recordings and prints, fold by fold, the macro-F1 of each. Expected: `B1` pooled 0.484 and 80 of 254 potholes found; `M2` pooled 0.513 and 156 of 254 found (0.502 and 136 in the published nested run); `PASS`. The honest reading: the model finds more potholes than the rule, but the overall difference is not statistically established (McNemar p = 0.67, `ml/results/e7`).
 
-**A difficult case.** False alerts: about 1.3 per minute of driving at the shipped setting, where the model has only three classes. In the held-out analysis 73% of false alarms fall near a labelled event and 19% are strong isolated jolts (an unlabelled manhole or joint is the likely cause, not tested). We tested a filter, rejected it, and chose a confidence cut-off instead: `docs/REPORT.md` section 7, `ml/results/e13_threshold_sweep.md`.
+**A difficult case.** False alerts: about 1.3 per minute of driving at the shipped setting (1.57 fully nested), where the model has only three classes. In the held-out analysis 73% of false alarms fall near a labelled event and 19% are strong isolated jolts (an unlabelled manhole or joint is the likely cause, not tested). We tested a filter, rejected it, and chose a confidence cut-off instead: `docs/REPORT.md` section 7, `ml/results/e13_threshold_sweep.md`.
 
 **The evidence behind the strongest claim.** That merging drives is what makes the list trustworthy (so far supported only by simulation; on our own repeat Auto passes the agreement between passes was 0.19 against 0.18 for shuffled alerts, an inconclusive result (14 of 72, 95% interval 0.12 to 0.30, and the 15 m test is biased toward no agreement) that gives no real-road support yet, `docs/evidence/third_drive.md`): `ml/results/e12_merge_simulation.md` (simulated, with its limits stated) and the two real drives in `docs/evidence/first_drive.md` and `second_drive.md`.
 
@@ -155,7 +155,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Topic | What the system does, and the evidence |
 |---|---|
 | Privacy | GPS reveals where people drive. Only detection fields (id, drive, time, position, class, confidence) are uploaded, and the server rejects anything else (422 case above). Raw sensor traces stay on the phone. |
-| Errors and human oversight | About 1.3 false alerts per minute of driving at the setting the app ships (3.9 by the model card's count with no cut-off; see the table below and `docs/REPORT.md` section 7 for why the figures differ). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
+| Errors and human oversight | About 1.3 false alerts per minute of driving at the setting the app ships (1.57 fully nested; 3.9 by the model card's count with no cut-off; see the table below and `docs/REPORT.md` section 7 for why the figures differ). So the output is a ranked list that a person checks, and the Review screen lets a person confirm or reject each detection. Not suitable for driver warnings. |
 | Robustness | The model was trained on another car and another phone than the ones used in the test drives (the training data are Samer's recordings, the test drives use Christopher's iPhone 15 Pro and car), so the real drives test it on a different phone and car; the training data itself has no per-phone or per-car breakdown. Two checks: flipping the vertical signal changes probabilities by at most 0.094 over the 20 reference windows (`ml/sign_flip_check.py`, `ml/results/e17_sign_flip.md`; the gravity direction convention is not a large risk), and the phone app rebuilds the training signal exactly (resampler test). The remaining risk is suspension, mount and speed. |
 | Safety | The driver never touches the phone while driving; labels are meant to be tapped by a passenger or added afterwards (the app does not record who tapped). |
 
@@ -163,7 +163,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 
 | Figure | What it counts | Where |
 |---|---|---|
-| **1.3 per minute** (the one to use) | Runs of flagged windows with no real hit, at the app's default setting (cut-off 0.70 on the hit probability, runs joined across 3 s), offline on the held-out predictions | `ml/results/e13_threshold_sweep.md` |
+| **1.3 per minute** (1.57 fully nested; read it as about 1.3 to 1.6) | Runs of flagged windows with no real hit, at the app's default setting (cut-off 0.70 on the hit probability, runs joined across 3 s), offline on the held-out predictions | `ml/results/e13_threshold_sweep.md` |
 | 3.9 per minute | Separate false alerts per minute of driving, as counted in the model card (overlapping windows merged); `false_alert_events_per_min` 3.93 for the model and 3.66 for the threshold rule | `ml/results/e1/M2/metrics.json`, `B1/metrics.json` (computed by `alert_events()` in `ml/src/common.py`) |
 | 2.3 per minute | Runs of flagged windows (gaps up to 1.5 s) in which every window is labelled normal | `ml/results/e10_followup.md` |
 | 23.5 per minute | Flagged normal windows, every overlapping window counted | `ml/results/e1/table.md` |
