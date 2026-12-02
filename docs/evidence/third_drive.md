@@ -7,7 +7,7 @@ Same phone (iPhone 15 Pro) and the team's car, recorded with the app's Record mo
 | drive | length | taps |
 |---|---|---|
 | A (10.6 min, 2.9 km) | 10 min 35 s | 8 speed bumps, 15 taps on the **manhole** button, 18 rough patches, 1 other |
-| B (14.3 min, 3.5 km) | 14 min 14 s | 15 potholes, 7 speed bumps, 21 rough patches |
+| B (14 min 14 s, 3.5 km) | 14 min 14 s | 15 potholes, 7 speed bumps, 21 rough patches |
 
 On drive A the driver reports that the 15 manhole-button taps were potholes, pressed on the wrong button. Both readings are shown below; the corrected one is marked. The correction was made after seeing the first results, which is why the as-tapped numbers are kept.
 

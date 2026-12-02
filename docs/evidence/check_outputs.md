@@ -64,7 +64,7 @@ Tests:       60 passed, 60 total
 ## `python -m pytest -q ml/tests`
 
 ```
-.....s..                                                                 [100%]
+......s..                                                                 [100%]
 8 passed, 1 skipped in 2.0s
 ```
 
