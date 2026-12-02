@@ -11,7 +11,7 @@ drives over a simulated road, using error rates measured on held-out recordings:
 
     python scripts/simulate_merge.py [--defects-per-km 3] [--km 10] [--reps 200]   (from the api folder)
 
-A listed place counts as correct when a simulated real defect lies within 20 m. Also repeats it with a share of the false alerts placed at fixed sites that every drive hits (0, the measured 0.19, and 1.0 as a floor). Writes ../ml/results/e12_merge_simulation.md.
+A listed place counts as correct when a simulated real defect lies within 20 m. Also repeats it with a share of the false alerts placed at fixed sites that every drive hits (0, a stand-in 0.19, and 1.0 as a floor). Writes ../ml/results/e12_merge_simulation.md.
 The inputs are assumptions taken from other experiments, so this shows the direction and rough size of the effect of
 merging, not what a real road will give. The real figure needs real drives.
 """
@@ -79,7 +79,7 @@ def main():
             n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
             L.append(f"| {label} | {drives} | {n:.0f} | {p:.2f} | {r:.2f} |")
     L += ["", "## Sensitivity to position error", "",
-          "A detection takes the GPS fix at the end of its window, but the jolt can be up to 2.5 s earlier, which is 35 to 40 m at 50 to 60 km/h, and the API merges only places within 15 m. The row below varies the position error (along the road) with the fixed-site share at the measured 0.19, to show how fast merging degrades.", "",
+          "A detection takes the GPS fix at the end of its window, but the jolt can be up to 2.5 s earlier, which is 35 to 40 m at 50 to 60 km/h, and the API merges only places within 15 m. The row below varies the position error (along the road) with the fixed-site share at a stand-in 0.19 (the share of false alarms that are isolated strong jolts, not a measured repeat rate), to show how fast merging degrades.", "",
           "| position error (sd, m) | drives | places listed | share of the top 20 that are real | share of defects found |", "|---|---|---|---|---|"]
     for sd in (4, 10, 20, 30):
         for drives in (2, 3):

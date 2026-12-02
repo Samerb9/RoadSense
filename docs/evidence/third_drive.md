@@ -18,7 +18,7 @@ On drive A the driver reports that the 15 manhole-button taps were potholes, pre
 | Drive B | 12.5 min | 20 | 18 | 7 (0.39) | 6 (0.30) | 3 | 11 (0.88 per minute) |
 | Drive A, 15 manhole taps counted as potholes | 6.7 min | 23 | 23 | 12 (0.52) | 11 (0.48) | 7 | 5 (0.75 per minute) |
 | Drive A, as tapped | 6.7 min | 23 | 8 | 4 (0.50) | 4 (0.17) | 14 | 5 (0.75 per minute) |
-| **A (corrected) and B together** | 19.2 min | 43 | 41 | **19 (0.46)** | **17 (0.40)** | 10 | 16 (0.83 per minute) |
+| **A (corrected) and B together** | 19.2 min | 43 | 41 | **19 (0.46)** | **17 (0.40)** | 10 | 16 (0.84 per minute) |
 
 ## Model against the threshold rule on the recordings (same windows, same taps; `ml/score_drive.py`)
 
