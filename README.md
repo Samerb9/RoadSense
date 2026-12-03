@@ -26,6 +26,28 @@ The full write-up, organised by the grading rubric with a check for every claim,
 | False alerts 3.9 per minute | the model card's count of separate alerts, no cut-off (`e1`) |
 | False flagged windows 23.5 per minute | every overlapping flagged window counted (`e1/table.md`) |
 
+## Project structure
+
+| Folder | What | Owner |
+|---|---|---|
+| `app/` | Expo (React Native) iPhone app: drive recorder, labelling, Review, map, live detection with the built-in model, Auto mode | Christopher |
+| `api/` | FastAPI service that receives detections and merges them across drives with DBSCAN, plus the web map dashboard. Dockerized | Christopher |
+| `ml/` | Samer's model, data, inference code and results, vendored from github.com/Samerb9/RoadSense (see `ml/README.md`) | Samer |
+| `docs/` | Feature spec, API contract, UI rules | both |
+
+## Installation
+
+Needs Python 3.13, and Docker for the API. The commands in this README are written for Linux and macOS; we have run them on Linux only.
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate && pip install -r ml/requirements.txt   # model and experiments
+docker build -t roadsense-api api                                                        # API and dashboard
+```
+
+**On Windows** (not tested): the simplest route is WSL, where the commands work as written. In PowerShell use `py -3.13 -m venv .venv`, `.venv\Scripts\activate` and `python` instead of `python3`, and run `python api/scripts/check_workflow.py` in place of the `curl` loop (`check_recovery.sh` needs Bash).
+
+The iPhone app is installed separately: `docs/APP.md`.
+
 ## First ten minutes
 
 **Who has the problem, and what this does for them.** A municipal road-maintenance team does not know which streets are worst. RoadSense lets phones in ordinary cars survey the roads, and gives the team a ranked list of places to inspect, each confirmed on more than one drive.
@@ -55,13 +77,6 @@ It runs the baseline (a threshold rule on the vertical jolt, `B1`) and the model
 **How it is handled today.** Potholes get fixed after drivers complain or a crew happens to see them. There is no continuous measurement, so the worst streets are not known and crews inspect by hearsay.
 
 **Definition of success** (proposed by Christopher; Samer agreed to it). We searched and found no published acceptance threshold for crowdsourced pothole detection, so we do not invent a number. The tool is worth using if, on our drives, (1) the merged list is **clearly more precise than single-drive detections** on the same drives (at least 1.5 times), because merging is what justifies the server, and (2) the share of the top 20 merged places that hold a real defect is reported with counts and an interval, to be compared with a crew's own break-even (a visit pays off when the share exceeds visit cost divided by fix value). Precision matters more than recall: an empty street costs more than a missed pothole. Details and the published benchmarks used for context are in `docs/REPORT.md` section 2. Checked from the Review screen after the test drives.
-
-| Folder | What | Owner |
-|---|---|---|
-| `app/` | Expo (React Native) iPhone app: drive recorder, labelling, Review, map, live detection with the built-in model, Auto mode | Christopher |
-| `api/` | FastAPI service that receives detections and merges them across drives with DBSCAN, plus the web map dashboard. Dockerized | Christopher |
-| `ml/` | Samer's model, data, inference code and results, vendored from github.com/Samerb9/RoadSense (see `ml/README.md`) | Samer |
-| `docs/` | Feature spec, API contract, UI rules | both |
 
 ## Reproduce the main results
 
@@ -129,6 +144,8 @@ for d in a b; do curl -s -X POST localhost:8000/detections -H 'Content-Type: app
   -d "{\"detections\":[{\"id\":\"try-$d\",\"drive_id\":\"drive-$d\",\"t_ms\":1731830400000,\"lat\":33.8999,\"lon\":35.4781,\"class\":\"pothole\",\"confidence\":0.8}]}"; done
 curl -s localhost:8000/potholes
 ```
+
+**In the browser instead:** open `http://localhost:8000`, open **Try a fresh case**, click any spot on the map, press **Send as drive 1** and then **Send as drive 2**. The panel shows what the server should list beside what it does list (nothing after one drive; one place, 2 drives, confidence 96% after two). It tests the merging with detections you place yourself, not the model or its accuracy on a road.
 
 The same check as a script, with a random place and fresh ids so it also works on a container that already holds data (it asserts: one drive alone is never listed, two drives give one merged pothole with `confirmations: 2` and confidence 0.96, a third drive gives 3, the dashboard loads): `python3 api/scripts/check_workflow.py` (prints `ALL OK`).
 

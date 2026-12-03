@@ -83,3 +83,5 @@ app/static/      dashboard (HTML, JS, CSS, Leaflet 1.9.4 from unpkg)
 scripts/seed.py  synthetic data
 tests/           pytest suite
 ```
+
+The dashboard's **Try a fresh case** panel sends one spot as two separate drives and shows the expected result beside the listed one; the test detections stay in the database.

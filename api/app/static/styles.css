@@ -77,3 +77,14 @@ button.primary { background: var(--accent); color: var(--on-accent); border-colo
   .panel { border-right: 0; border-top: 1px solid var(--line); }
   .bar { flex-direction: column; gap: 2px; }
 }
+.try { border-bottom: 1px solid var(--line); padding: 10px 16px; max-height: 60%; overflow-y: auto; flex: none; }
+.try summary { cursor: pointer; font-weight: 600; }
+.try p { margin: 8px 0; font-size: 13px; }
+.try label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.trybar { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+button:disabled { opacity: .45; cursor: default; }
+.trytable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.trytable th, .trytable td { text-align: left; vertical-align: top; padding: 5px 6px 5px 0; border-top: 1px solid var(--line); }
+.trytable td.ok { color: #2e7d32; font-weight: 600; }
+.trytable td.bad { color: var(--error); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .trytable td.ok { color: #7bd88f; } }

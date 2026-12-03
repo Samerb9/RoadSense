@@ -143,6 +143,79 @@
     }).catch(showError);
   }
 
+  // "Try a fresh case": send one place as two separate drives and compare what the server lists with what it should.
+  var trial = null;      // { id, lat, lon, cls }
+  var spot = null, spotMark = null;
+
+  function metres(a, b) {
+    var k = Math.PI / 180, x = (b.lon - a.lon) * k * Math.cos((a.lat + b.lat) / 2 * k), y = (b.lat - a.lat) * k;
+    return Math.sqrt(x * x + y * y) * 6371000;
+  }
+  function listedNear(t) {
+    return api('/potholes?min_confirmations=1&limit=5000&class=' + t.cls).then(function (r) {
+      return r.potholes.filter(function (p) { return metres(p, t) < 20; });
+    });
+  }
+  function describe(found) {
+    if (!found.length) return 'no place listed';
+    return found.length + (found.length === 1 ? ' place, ' : ' places, ') + found[0].confirmations + ' drives, confidence ' +
+      Math.round(found[0].confidence * 100) + '%';
+  }
+  function verdict(cell, text, ok) {
+    cell.textContent = (ok ? 'OK: ' : 'DIFFERENT: ') + text;
+    cell.className = ok ? 'ok' : 'bad';
+  }
+  function send(t, drive) {
+    return api('/detections', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ detections: [{ id: t.id + '-' + drive, drive_id: t.id + '-drive-' + drive, t_ms: Date.now(),
+        lat: t.lat, lon: t.lon, class: t.cls, confidence: 0.8 }] })
+    });
+  }
+  function newCase() {
+    trial = null;
+    $('t-1').disabled = false; $('t-2').disabled = true; $('t-class').disabled = false;
+    ['t-o1', 't-o2'].forEach(function (id) { $(id).textContent = 'not sent yet'; $(id).className = ''; });
+    $('t-msg').textContent = '';
+  }
+  map.on('click', function (e) {
+    if (!$('try').open || trial) return;
+    spot = { lat: e.latlng.lat, lon: e.latlng.wrap().lng };
+    if (spotMark) map.removeLayer(spotMark);
+    spotMark = L.circleMarker([spot.lat, spot.lon], { radius: 9 }).addTo(map);
+    $('t-spot').textContent = 'Spot: ' + spot.lat.toFixed(5) + ', ' + spot.lon.toFixed(5);
+  });
+  $('t-1').addEventListener('click', function () {
+    var c = map.getCenter();
+    var where = spot || { lat: c.lat, lon: c.wrap().lng };
+    var t = { id: 'try-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6), lat: where.lat, lon: where.lon, cls: $('t-class').value };
+    $('t-1').disabled = true;
+    listedNear(t).then(function (before) {
+      if (before.length) {
+        $('t-1').disabled = false;
+        $('t-msg').textContent = 'There is already a listed place here, so the expected result would not apply. Click an empty spot.';
+        return;
+      }
+      trial = t; $('t-class').disabled = true; $('t-msg').textContent = '';
+      return send(t, 1).then(function () { return listedNear(t); }).then(function (found) {
+        verdict($('t-o1'), describe(found), found.length === 0);
+        $('t-2').disabled = false;
+        return load();
+      });
+    }).catch(function (e) { newCase(); showError(e); });
+  });
+  $('t-2').addEventListener('click', function () {
+    var t = trial;
+    $('t-2').disabled = true;
+    send(t, 2).then(function () { return listedNear(t); }).then(function (found) {
+      var ok = found.length === 1 && found[0].confirmations === 2 && Math.round(found[0].confidence * 100) === 96;
+      verdict($('t-o2'), describe(found), ok);
+      return load().then(function () { if (found.length) select(found[0].id, true); });
+    }).catch(function (e) { $('t-2').disabled = false; showError(e); });
+  });
+  $('t-new').addEventListener('click', newCase);
+
   ['f-class', 'f-min', 'f-hide'].forEach(function (id) {
     $(id).addEventListener('change', function () { fitted = false; id === 'f-hide' ? render() : load(); });
   });

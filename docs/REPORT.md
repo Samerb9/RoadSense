@@ -154,6 +154,8 @@ One caution on the ratio: the simulation compares the top 20 merged places with 
 
 ## 10. Working application
 
+**A fresh task in the browser.** The dashboard has a **Try a fresh case** panel: the reviewer picks a spot and a class, sends it as one drive (nothing must be listed), then as a second drive (one place with 2 drives and confidence 96% must appear), with expected and observed shown side by side (`README.md`, five-minute section). It exercises the server and dashboard, not the iPhone app or the model's accuracy.
+
 A walkthrough of the app's screens with screenshots is in `docs/SHOWCASE.md`. A complete workflow runs end to end: the phone records or detects, detections queue locally and upload to a Dockerized FastAPI service that merges drives with DBSCAN and shows them on a map.
 
 Try it in five minutes with the commands in `README.md` ("Try the whole workflow"). It posts the same pothole from two drives and expects one merged pothole with 2 confirmations.
