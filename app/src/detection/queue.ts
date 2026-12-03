@@ -45,7 +45,7 @@ export async function clearDetections() {
 }
 
 /**
- * Merge repeated detections in the saved queue: within one drive, detections less than 2 s apart become one alert,
+ * Merge repeated detections in the saved queue: within one drive, detections close together (`MERGE_GAP_MS`, 3 s) become one alert,
  * keeping the most confident. For detections saved before the app merged runs itself.
  */
 export async function mergeSavedDetections(): Promise<{ before: number; after: number }> {

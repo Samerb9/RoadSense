@@ -17,7 +17,7 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 
 ## Questions to be ready for
 
-- Why does the model barely beat the threshold? (Not significant overall, wins 5 of 5 folds (two of them are ties, +0.002 and +0.001, in the published run) and finds more potholes. The data, not the model, is the limit.)
+- Why does the model barely beat the threshold? (Not significant overall, wins 5 of 5 folds (two of them are ties, +0.002 and +0.001, in the published run) and finds more potholes. We think the data is the limit more than the model, but have not proven it.)
 - What did the app add over the notebook? (Same features on the device, a Review screen that can give Review-confirmed precision (not yet done), tap-based real-drive numbers, and an API that merges drives.)
 - What would change your conclusion? (It already changed once: the merged test missed our bar, so we withdrew the merged ranking. It would change back if the same test on more roads gave merged precision at least 1.5 times single-drive precision.)
 - What is your own contribution? (One sentence each; drafts to adapt in your own words. Samer: collected and labelled the recordings and built the features, the 13-model evaluation with the by-recording nested protocol, and the final model and its inference code. Christopher: built the iPhone app with the on-device model and Auto mode, the API and map dashboard, the reliability checks and the reproduction scripts, and ran the real drives.)

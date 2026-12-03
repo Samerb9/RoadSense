@@ -8,10 +8,10 @@ The full write-up, organised by the grading rubric with a check for every claim,
 
 | What | The number | Where it comes from |
 |---|---|---|
-| Potholes found, held-out recordings | 136 of 254 (recall 0.54, 95% interval 0.47 to 0.60) for the model; 80 of 254 (0.31) for the threshold rule | `ml/results/e1`, `e7` (published nested run) |
+| Potholes found, held-out recordings | 136 of 254 (recall 0.54, 95% interval 0.47 to 0.60, which is too narrow because windows overlap; `docs/REPORT.md` section 6) for the model; 80 of 254 (0.31) for the threshold rule | `ml/results/e1`, `e7` (published nested run) |
 | False alerts a crew would see | **1.3 per minute of driving** at the app's default setting, offline (cut-off 0.70, runs joined across 3 s; with C and the cut-off chosen fully nested inside the training folds it is **1.57**, at cut-off 0.65, `ml/results/e18_nested_cutoff.md`); the 3.9, 2.3 and 23.5 below count alerts differently (no cut-off, different merge rules and denominators; see the notes under the table) | `ml/results/e13_threshold_sweep.md` |
 | Time per window on the phone | 0.544 ms mean on an iPhone 15 Pro in the benchmark, 2.6 to 3.7 ms mean per window on real Auto trips (a window arrives every 500 ms) | `docs/evidence/latency.md` |
-| Battery | about 2.2% per hour by hand reading (the driver read 73% on the phone before and 70% after the 82 minute Auto trip of 3 December, (1.5 to 2.9 given 1% display steps)); inside our 5% budget (the driver confirms unplugged, screen off, Auto only). The app's own log only bounds it at about 13% per hour, since it reads 5% steps | `docs/REPORT.md` section 8 |
+| Battery | about 2.2% per hour by hand reading (the driver read 73% on the phone before and 70% after the 82 minute Auto trip of 3 December (1.5 to 2.9 given 1% display steps)); inside our 5% budget (the driver confirms unplugged, screen off, Auto only). The app's own log only bounds it at about 13% per hour, since it reads 5% steps | `docs/REPORT.md` section 8 |
 | Real roads (own phone and car) | Auto's alerts against taps on two labelled drives (match window 2.5 s): **precision 0.40 (17 of 43), recall 0.46 (19 of 41 hit taps)**; as tapped, before relabelling 15 manhole-button taps as potholes on drive A (a post hoc correction), 0.23 and 0.42; with a 1.0 s window 0.14, 1.5 s 0.26, 3.5 s 0.56; at matched recall the threshold rule does about as well as the model on these drives (the model beats the rule only against the rule's default 3 m/s2 setting). Two drives only | `docs/evidence/third_drive.md` |
 | Merged against single, real roads (the acceptance test) | merged places right **10 of 14 (0.71, 95% 0.45 to 0.88)** against 41 of 70 (0.59) for single passes: ratio **1.22 (roughly 0.77 to 1.71), short of our 1.5 bar**; chance 0.42 | `docs/evidence/fourth_drive.md` |
 
@@ -124,6 +124,7 @@ The Docker setup serves the system around the model (receiving detections, mergi
 docker build -t roadsense-api api
 docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api   # use a fresh container (remove an old one first: `docker rm -f roadsense`): the checks add test detections to whatever is running
 python3 api/scripts/check_failures.py             # expected vs observed for bad inputs (all must say ok)
+# only one container can use port 8000 at a time: `docker rm -f roadsense` before starting another
 # with an API key: docker run -d -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api, then
 #   python3 api/scripts/check_failures.py --key SECRET   (adds the two 401 cases)
 bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
@@ -145,7 +146,7 @@ This is a smoke test of the pipeline, not evidence of precision (the sample is a
 One server, two drives that hit the same pothole, and the merged result. No phone needed (the phone does the same through the Server screen):
 
 ```bash
-docker build -t roadsense-api api && docker run -d --name roadsense -p 8000:8000 roadsense-api
+docker rm -f roadsense 2>/dev/null; docker build -t roadsense-api api && docker run -d --name roadsense -p 8000:8000 roadsense-api
 for d in a b; do curl -s -X POST localhost:8000/detections -H 'Content-Type: application/json' \
   -d "{\"detections\":[{\"id\":\"try-$d\",\"drive_id\":\"drive-$d\",\"t_ms\":1731830400000,\"lat\":33.8999,\"lon\":35.4781,\"class\":\"pothole\",\"confidence\":0.8}]}"; done
 curl -s localhost:8000/potholes
@@ -167,7 +168,7 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 | Missing or wrong API key (when a key is set) | 401 |
 | Unknown pothole id | 404 |
 | Container restarted or killed without warning | Same detections afterwards, and re-sending them stores nothing twice (`check_recovery.sh`, data is on a Docker volume) |
-| Server unreachable while driving | Detections stay in the phone's queue, the error is reported, and they are sent when the server is back (`upload.test.ts`) |
+| Server unreachable while driving | Detections stay in the phone's queue (capped at 2,000; uploaded ones are dropped first, and the oldest unsent only beyond 2,000 unsent), the error is reported, and they are sent when the server is back (`upload.test.ts`) |
 | No GPS fix for a detection | Skipped and counted as "skipped, no GPS", never uploaded with a made-up position |
 | Phone sensors drop out for over 100 ms | The RoadSense detector restarts its window, nothing is invented across the gap |
 
