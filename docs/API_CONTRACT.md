@@ -32,7 +32,7 @@ Response `200`:
 
 ## GET /potholes
 
-Merged potholes, ranked best first. Optional query: `class`, `min_confirmations` (default 1), `bbox` (`min_lon,min_lat,max_lon,max_lat`), `limit` (default 500).
+Merged candidate places, sorted by a score (not a validated ranking). Optional query: `class`, `min_confirmations` (default 1), `bbox` (`min_lon,min_lat,max_lon,max_lat`), `limit` (default 500).
 
 Response `200`:
 

@@ -53,7 +53,7 @@ export async function benchmarkLatency(detector: Detector, n = 2000): Promise<La
 
 export type BatteryResult = { detector: string; minutes: number; startPct: number; endPct: number; perHour: number; at: number };
 
-/** Percent per hour from two battery readings. Battery levels have 1% resolution, so short runs are coarse. */
+/** Percent per hour from two battery readings. iOS reports battery levels in 5% steps, so short runs say little. */
 export function drainPerHour(startPct: number, endPct: number, minutes: number): number {
   return minutes > 0 ? ((startPct - endPct) * 60) / minutes : 0;
 }

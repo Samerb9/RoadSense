@@ -1,6 +1,6 @@
 # RoadSense API and dashboard
 
-FastAPI service that receives pothole detections from the phone app, merges repeated detections of the same defect across drives, and serves them ranked as JSON and as a web map. The JSON shapes are defined in `docs/API_CONTRACT.md`; this service follows it exactly.
+FastAPI service that receives pothole detections from the phone app, merges repeated detections of the same defect across drives, and serves them, sorted by a score (not a validated ranking), as JSON and as a web map. The JSON shapes are defined in `docs/API_CONTRACT.md`; this service follows it exactly.
 
 Privacy: only detection fields (id, drive_id, t_ms, lat, lon, class, confidence) are accepted. Any extra field, such as raw sensor `samples`, is rejected with 422.
 

@@ -167,7 +167,7 @@ export default function MapScreen() {
             contentContainerStyle={{ paddingTop: insets.top + 56, paddingHorizontal: 16, paddingBottom: bottomInset + 24, gap: 10 }}
             ListHeaderComponent={
               <Text variant="caption" tone="muted" style={{ marginBottom: 4 }}>
-                {ranked.length} {ranked.length === 1 ? 'point' : 'points'}, most confirmed first
+                {ranked.length} {ranked.length === 1 ? 'point' : 'points'}, unverified, most repeated first
               </Text>
             }
             ListEmptyComponent={loaded ? <EmptyState title="No points match" /> : undefined}
@@ -184,7 +184,7 @@ export default function MapScreen() {
                       {feedback[item.id] ? `, ${feedback[item.id] === 'fixed' ? 'fixed' : 'false alarm'}` : ''}
                     </Text>
                     <Text variant="caption" tone="muted" tabular>
-                      {Math.round(item.confidence * 100)}% · confirmed {item.confirmations}×
+                      {Math.round(item.confidence * 100)}% · seen {item.confirmations}×
                     </Text>
                   </View>
                   <Text tabular tone="muted">

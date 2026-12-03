@@ -41,12 +41,15 @@ The drive folders carry positions and are not in the repository; `fourth_drive_f
 
 ## Other choices (all stay below the bar)
 
-| variation | merged | ratio to single |
-|---|---|---|
-| match distance 15 m | 9 of 14 = 0.64 | 1.36 |
-| match distance 35 m | 12 of 14 = 0.86 | 1.36 |
-| drive A's taps as originally pressed | 7 of 14 = 0.50 | 1.17 |
-| adding the 1 December noon trip as a third pass on road B | 12 of 16 = 0.75 | 1.28 |
+| variation | merged (real coordinates) | ratio | merged (position-free rerun) | ratio |
+|---|---|---|---|---|
+| match distance 15 m | 9 of 14 = 0.64 | 1.36 | 9 of 14 = 0.64 | 1.41 |
+| match distance 25 m (main) | 10 of 14 = 0.71 | 1.22 | 10 of 14 = 0.71 | 1.25 |
+| match distance 35 m | 12 of 14 = 0.86 | 1.36 | 11 of 14 = 0.79 | 1.34 |
+| drive A's taps as originally pressed | 7 of 14 = 0.50 | 1.17 | not in the position-free file | |
+| adding the 1 December noon trip as a third pass on road B | 12 of 16 = 0.75 | 1.28 | not in the position-free file | |
+
+The two columns differ because the position-free file flattens each road to a distance along and across it (`ml/merged_from_csv.py --tol N`), which moves a few points near the match distance, mostly on bends. Every figure in both columns stays below 1.5.
 
 ## Limits
 
