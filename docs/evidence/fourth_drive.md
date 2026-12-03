@@ -70,6 +70,10 @@ With the 3 December trips, the same spots are found again far more often than ch
 
 The 1.5 times condition is not met on this sample, and with 14 places we can neither show that merging helps nor rule out that it would reach the bar. By the report's own withdrawal rule (the merged list must be clearly more precise than single-drive detections) we withdraw the recommendation to use the merged list as a ranking (report section 12).
 
-## Battery, driver's report
+## Battery, read by hand
 
-The driver reports a drain of about 2.8% per hour. The app's trip log has no entry for the 3 December trips, so this is not a logged figure, and which trip it was and the screen state are not recorded. It is slightly above the logged noon-trip bound of 2.6% per hour or less, and within the 5% per hour budget.
+The driver read 73% on the phone before and 70% after the 82 minute Auto trip of 3 December, about 2.2% per hour (1.5 to 2.9 given 1% display steps). Whether the phone was unplugged and the screen off was not stated. The app's trip log has no entry for the 3 December trips, so nothing logged confirms it. The driver's earlier estimate from their own testing was about 2.8% per hour. Both are inside the 5% per hour budget.
+
+## Rerunning from the repository
+
+`python ml/merged_from_csv.py` reruns the merged test from `fourth_drive_inputs.csv` (for each tap and alert: metres along the road and across it, no coordinates). In that flat frame it gives merged places 10 of 14 (the same) and single alerts 40 of 70 (one fewer than on real coordinates, 41), a ratio of 1.25 against 1.22.

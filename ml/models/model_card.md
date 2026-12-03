@@ -14,7 +14,7 @@ Real recordings: 4,751 unique windows from 97 recordings (85.5 % normal, 9.2 % b
 labels from an observer's start/end presses, refined to individual jolts. 106 exact duplicate rows removed. No GPS, speed or IDs used.
 
 ## How it was evaluated
-Nested leave-one-fold-out over 5 folds of whole recordings (test places never seen in training); hyperparameters and
+Nested leave-one-fold-out over 5 folds of whole recordings (test recordings never seen in training; shared roads between folds cannot be checked, there are no area tags); hyperparameters and
 thresholds chosen on training folds only. Numbers are out-of-fold over all 4,751 windows (`results/e1/`).
 
 | measure | value |

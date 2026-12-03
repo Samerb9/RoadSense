@@ -41,7 +41,8 @@ def top_k_spread(score, t, k=20, gap=3.0):
 def main():
     d = pd.read_csv(os.path.join(HERE, "data", "Dataset.csv")).drop_duplicates().reset_index(drop=True)
     folds = sorted(d.fold.unique())
-    seg = ((d.t_start.diff().fillna(1) != 0.5) | (d.fold.diff().fillna(1) != 0)).cumsum().to_numpy()
+    # recording segments as in common.load_clean: a new one starts when the fold changes or t_start goes down
+    seg = ((d.fold != d.fold.shift()) | (d.t_start.diff() < 0)).cumsum().to_numpy()
     p_model = np.empty(len(d), object)
     p_rule = np.empty(len(d), object)
     p_one = np.empty(len(d), object)
@@ -114,7 +115,7 @@ def main():
     for name, p in (("threshold rule", p_rule), ("final model", p_model)):
         r, (lo, hi) = boot(p)
         L.append(f"| {name} | {r:.2f} | {lo:.2f} to {hi:.2f} |")
-    L += ["", f"Segments are runs of consecutive windows ({len(segs)} found); the model card counts 97 recordings and the bootstrap in `e7` uses 88, so the interval is approximate.", "",
+    L += ["", f"Segments are the recording runs used by `e7` ({len(segs)} found: a new one starts when the fold changes or the start time goes down); the model card counts 97 recordings, so the intervals are approximate. An earlier version resampled 755 much shorter fragments, which made the intervals too narrow.", "",
           "## 4. False alerts per minute by fold (final model, any single window)", "", "| fold | false alerts per minute |", "|---|---|"]
     vals = []
     for f in folds:

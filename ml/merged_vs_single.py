@@ -48,6 +48,35 @@ def labels(folder):
             if r["lat"] not in ("", "nan")]
 
 
+def along_line(points):
+    """The road as a local flat polyline in metres, with the distance run so far; no coordinates survive."""
+    lat0, lon0 = points[0]
+    k = 111320 * math.cos(math.radians(lat0))
+    xy = [((lon - lon0) * k, (lat - lat0) * 111320) for lat, lon in points]
+    run = [0.0]
+    for (x0, y0), (x1, y1) in zip(xy, xy[1:]):
+        run.append(run[-1] + math.hypot(x1 - x0, y1 - y0))
+    return xy, run, (lat0, lon0, k)
+
+
+def along(line, q):
+    """(metres along the road, metres to its left or right) of point q."""
+    xy, run, (lat0, lon0, k) = line
+    px, py = (q[1] - lon0) * k, (q[0] - lat0) * 111320
+    best = None
+    for n, ((x0, y0), (x1, y1)) in enumerate(zip(xy, xy[1:])):
+        dx, dy = x1 - x0, y1 - y0
+        L = math.hypot(dx, dy)
+        if L == 0:
+            continue
+        t = min(max(((px - x0) * dx + (py - y0) * dy) / (L * L), 0), 1)
+        d = math.hypot(px - x0 - t * dx, py - y0 - t * dy)
+        if best is None or d < best[0]:
+            side = 1 if dx * (py - y0) - dy * (px - x0) >= 0 else -1
+            best = (d, run[n] + t * L, side * d)
+    return round(best[1], 1), round(best[2], 1)
+
+
 def ratio_interval(flags, draws=4000, seed=0):
     """Rough 95% interval of merged precision over pooled single precision. Treats places and alerts as independent
     draws (they are not quite), so read it as a lower bound on the real uncertainty."""
@@ -64,6 +93,7 @@ def main():
     ap.add_argument("--road", action="append", required=True, help="record_folder,old_auto_folder")
     ap.add_argument("--also", action="append", default=[], help="N,auto_folder: a further pass for --road number N")
     ap.add_argument("--flags", default=None, help="write position-free right/wrong flags (road, pass or merged, 0/1) to this CSV")
+    ap.add_argument("--export", default=None, help="write position-free inputs (metres along and across each road) for merged_from_csv.py")
     ap.add_argument("--tol", type=float, default=25)
     ap.add_argument("--swap", default=None)
     ap.add_argument("--swap-road", type=int, default=0, help="which --road (1-based) the --swap applies to; 0 = none")
@@ -71,12 +101,17 @@ def main():
     new_track = track(a.new)
     single, merged, found, chance = {}, [0, 0], [0, 0], [0.0, 0]
     flags, found_single = [], 0
+    export = []
     for i, spec in enumerate(a.road, 1):
         record, old = spec.split(",")
         stretch = [p for p in track(record) if near(p, new_track, 30)]
         swap = dict([a.swap.split("=")]) if a.swap and a.swap_road == i else {}
         taps = [p for p, c in labels(record) if swap.get(c, c) in HIT and near(p, stretch, 30)]
         detections = []
+        if a.export:
+            line = along_line(track(record))
+            export += [(i, "stretch", "") + along(line, q) for q in stretch]
+            export += [(i, "tap", "") + along(line, q) for q in taps]
         passes = [("first pass", old), ("new pass", a.new)] + [("extra pass", x.split(",")[1]) for x in a.also if int(x.split(",")[0]) == i]
         alert_points = []
         for name, folder in passes:
@@ -86,6 +121,8 @@ def main():
             s[1] += len(alerts)
             flags += [(i, name, int(near(p, taps, a.tol))) for p, _ in alerts]
             alert_points += [p for p, _ in alerts]
+            if a.export:
+                export += [(i, "alert", name) + along(line, q) for q, _ in alerts]
             detections += [{"id": f"{name}-{i}-{j}", "drive_id": name, "t_ms": j, "lat": p[0], "lon": p[1], "class": c, "confidence": 0.8}
                            for j, (p, c) in enumerate(alerts)]
         places = [(c["lat"], c["lon"]) for c in cluster_detections(detections)]
@@ -105,6 +142,9 @@ def main():
     mp = merged[0] / max(merged[1], 1)
     print(f"all single alerts: {sk}/{sn} = {sk / max(sn, 1):.2f}")
     print(f"merged places: {merged[0]}/{merged[1]} = {mp:.2f}; ratio to single {mp / max(sk / max(sn, 1), 1e-9):.2f}")
+    if a.export:
+        with open(a.export, "w", newline="") as fh:
+            w = csv.writer(fh); w.writerow(["road", "kind", "pass", "along_m", "across_m"]); w.writerows(export)
     if a.flags:
         with open(a.flags, "w", newline="") as fh:
             w = csv.writer(fh); w.writerow(["road", "kind", "right"]); w.writerows(flags)

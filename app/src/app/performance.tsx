@@ -147,7 +147,7 @@ export default function PerformanceScreen() {
           <SettingsRow divider title="Drain" value={b ? `${b.perHour.toFixed(1)}% per hour` : '–'} />
         </Card>
         <Text variant="caption" tone="muted">
-          Runs live detection for {RUN_MINUTES} minutes with the screen on and the phone unplugged. Battery level moves in 1% steps, so a short run is coarse.
+          Runs live detection for {RUN_MINUTES} minutes with the screen on and the phone unplugged. The iPhone reports the battery in 5% steps, so a short run says little.
         </Text>
         {run ? (
           <>

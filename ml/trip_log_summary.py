@@ -4,8 +4,8 @@ Recompute the figures quoted from the trip log (docs/evidence/trip_log_1dec.csv,
     python trip_log_summary.py [trip_log.csv]
 
 Prints, for each trip: minutes, windows per minute (120 means one window every 0.5 s, none dropped), latency, battery and
-the bound on battery per hour. A trip with the phone charging gives no battery figure. Battery levels move in 1% steps,
-so a trip with no change is only known to have used less than one step: that is at most 60 / minutes percent per hour.
+the bound on battery per hour. A trip with the phone charging gives no battery figure. Battery levels are read in 5% steps on iOS (every logged value is a multiple of 5),
+so a trip with no change is only known to have used less than one step: that is at most 300 / minutes percent per hour.
 """
 import os
 import sys
@@ -24,7 +24,7 @@ for r in t.itertuples():
     if r.charging:
         line += " (charging: no battery figure)"
     elif r.battery_start_pct == r.battery_end_pct:
-        line += f", no full 1% step: at most {60 / r.minutes:.1f}% per hour"
+        line += f", no 5% step seen: at most about {5 * 60 / r.minutes:.0f}% per hour"
     else:
         line += f", {(r.battery_start_pct - r.battery_end_pct) * 60 / r.minutes:.1f}% per hour"
     print(line)

@@ -8,14 +8,14 @@ An Auto trip on build 12 with the over-the-air updates applied that morning (rep
 | Distance | 11.5 km (counted from the trip's location fixes; the first Auto drive with a distance) |
 | Alerts | 31 (23 potholes, 8 speed bumps), one per run of flagged windows |
 | Alert rate | 31 alerts in 22.84 minutes is about 1.36 a minute, and 2.7 per kilometre. These are all alerts, unreviewed; they are not the README's 1.3 false alerts per minute (1.57 fully nested), which is an offline rate that counts only alerts with no real hit in them |
-| Trip log entry | 22.84 min, 50 Hz, 2,736 windows, 31 detections, battery 85% to 85% (not charging), battery per hour 0 (no full 1% step, so 0 is a bound of about 2.6% per hour or less, not a measured zero) |
+| Trip log entry | 22.84 min, 50 Hz, 2,736 windows, 31 detections, battery read 85% to 85% (not charging). The log's "0 per hour" is not a measurement: the app reads the battery in 5% steps, so this bounds drain only at about 13% per hour |
 | Per-window latency while driving | mean 3.38 ms, 95th percentile 4.48 ms, maximum 11.41 ms (features, resampling and prediction, measured on the real windows of the trip) |
 
 ## What it shows
 
 - **Repeats are merged as the alerts are made.** The morning's first drive reported 196 detections between its first and last detection, about 12 minutes apart (the trip itself lasted 32.5 minutes), before the fix; this trip reports 31 alerts in 23 minutes.
 - **Auto counts distance.** The earlier Auto drives showed 0.0 km because an Auto drive holds only short clips; this one shows the trip's real distance.
-- **Battery cost of Auto is small.** The battery level did not drop by a full 1% in 23 minutes of Auto with the screen off (the team's account; the trip log does not record screen state), so the drain is at most about one step in 23 minutes, which is about 2.6% per hour or less (battery levels move in 1% steps, so this is a bound, not a measurement). The trip log reports battery per hour only for runs over 10 minutes while not charging, and this run qualified.
+- **Battery cost of Auto: only loosely bounded.** An earlier version of this file claimed about 2.6% per hour or less, assuming 1% steps. That was wrong: the app can only read the battery in 5% steps (iOS rounds it; every value in the trip log is a multiple of 5). The unchanged 85% over 23 minutes (screen off by the team's account) shows only less than about one 5% step, at most about 13% per hour. A trip of two hours or more is needed.
 
 ## Real windows, from the trip log
 

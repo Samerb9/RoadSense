@@ -1,7 +1,7 @@
 # RoadSense ML v2: results in one page
 
 Data: 4,751 real windows (after removing 106 duplicates): 4,061 normal, 436 speed bump, 254 pothole. Every score below is
-measured on recordings and places the model never saw (nested leave-one-fold-out over 5 folds).
+measured on recordings the model never saw (nested leave-one-fold-out over 5 folds). Whether the same road appears in two folds cannot be checked, since there are no area tags.
 
 | Question | Answer | Evidence |
 |---|---|---|

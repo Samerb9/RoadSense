@@ -32,4 +32,4 @@ a mean of about 2.5 ms and a 95th percentile of about 3 ms. That is slower than 
 
 ## Not measured yet
 
-A battery per hour from a long trip: the 23 minute trip of 1 December gives only a bound (about 2.6% per hour or less; `second_drive.md`). Runs while driving are in the trip log (`trip_log_1dec.csv`): three Auto trips of 22 to 45 minutes at 50 Hz.
+A battery per hour from a long trip: the 23 minute trip of 1 December gives only a loose bound (about 13% per hour or less, since the app reads the battery in 5% steps; `second_drive.md`). Runs while driving are in the trip log (`trip_log_1dec.csv`): three Auto trips of 22 to 45 minutes at 50 Hz.

@@ -29,10 +29,10 @@ The success condition in the report asks for the share of the top 20 merged plac
 
 | detector | pothole recall | 95% interval (resampling recording segments) |
 |---|---|---|
-| threshold rule | 0.31 | 0.24 to 0.39 |
-| final model | 0.61 | 0.54 to 0.68 |
+| threshold rule | 0.31 | 0.23 to 0.41 |
+| final model | 0.61 | 0.52 to 0.71 |
 
-Segments are runs of consecutive windows (755 found); the model card counts 97 recordings and the bootstrap in `e7` uses 88, so the interval is approximate.
+Segments are the recording runs used by `e7` (88 found: a new one starts when the fold changes or the start time goes down); the model card counts 97 recordings, so the intervals are approximate. An earlier version resampled 755 much shorter fragments, which made the intervals too narrow.
 
 ## 4. False alerts per minute by fold (final model, any single window)
 

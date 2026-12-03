@@ -5,7 +5,7 @@ const KEY = 'roadsense.triplog.v1';
 const KEEP = 200;
 /** Shorter runs are tests of the button, not trips. */
 export const MIN_LOGGED_MS = 60_000;
-/** Battery drain per hour is only quoted for runs at least this long, because levels move in 1% steps. */
+/** Battery drain per hour is only quoted for runs at least this long, because iOS reports the level in 5% steps, so short runs say little. */
 const MIN_DRAIN_MS = 10 * 60_000;
 
 export type TripLogEntry = {
