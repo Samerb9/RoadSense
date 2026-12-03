@@ -43,3 +43,23 @@ describe('upload when the server is unreachable', () => {
     expect(await pendingDetections(10)).toHaveLength(1);
   });
 });
+
+describe('upload when the server refuses one detection', () => {
+  beforeEach(async () => {
+    await clearDetections();
+    post.mockReset();
+  });
+
+  it('sends the others and does not retry the refused one', async () => {
+    await addDetection(det('bad'));
+    await addDetection(det('good'));
+    post.mockImplementation(async (_s: unknown, list: unknown) => {
+      if ((list as Detection[]).some((d) => d.id === 'bad')) throw new Error('HTTP 422');
+      return { accepted: 1, duplicates: 0 };
+    });
+    const r = await uploadPending(server);
+    expect(r.sent).toBe(1);
+    expect(r.error).toBeUndefined();
+    expect(await pendingDetections(10)).toHaveLength(0);
+  });
+});

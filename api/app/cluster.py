@@ -5,7 +5,7 @@ from typing import Dict, List
 import numpy as np
 from sklearn.cluster import DBSCAN
 
-from .models import CLASSES
+from .models import CLASSES, MAX_T_MS
 from .ranking import combined_confidence, rank
 
 EARTH_RADIUS_M = 6371008.8
@@ -27,6 +27,8 @@ def cluster_detections(rows: List[dict], eps_m: float = EPS_M) -> List[dict]:
     A cluster needs detections from at least MIN_DRIVES distinct drives to be listed;
     DBSCAN noise and single-drive clusters are dropped.
     """
+    # Rows stored before the upper bound existed must not break the list.
+    rows = [r for r in rows if 0 <= r["t_ms"] <= MAX_T_MS]
     if len(rows) < MIN_SAMPLES:
         return []
     coords = np.radians(np.array([[r["lat"], r["lon"]] for r in rows], dtype=float))

@@ -4,6 +4,7 @@ import threading
 from datetime import datetime, timezone
 from typing import Iterable, List, Optional
 
+from .models import MAX_T_MS
 from .cluster import cluster_detections
 from .ranking import sort_ranked
 
@@ -94,7 +95,7 @@ class Database:
             det = c.execute("SELECT COUNT(*) FROM detections").fetchone()[0]
             drives = c.execute("SELECT COUNT(DISTINCT drive_id) FROM detections").fetchone()[0]
             pot = c.execute("SELECT COUNT(*) FROM potholes").fetchone()[0]
-            last = c.execute("SELECT MAX(t_ms) FROM detections").fetchone()[0]
+            last = c.execute("SELECT MAX(t_ms) FROM detections WHERE t_ms <= ?", (MAX_T_MS,)).fetchone()[0]
         last_iso = (
             datetime.fromtimestamp(last / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             if last is not None

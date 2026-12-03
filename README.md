@@ -107,7 +107,7 @@ The full training and evaluation (all experiments, tables, figures) is `python m
 The phone app computes the same 16 features and the same probabilities in TypeScript, checked against the reference windows (`app/src/__tests__/roadsense.test.ts`, within 1e-6):
 
 ```bash
-cd app && npm install && npx jest src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/position src/__tests__/upload src/__tests__/latency_bench
+cd app && npm install && npx jest src/__tests__/roadsense src/__tests__/runs src/__tests__/controller src/__tests__/merge src/__tests__/distance src/__tests__/position src/__tests__/upload src/__tests__/queue src/__tests__/latency_bench
 ```
 
 Score a drive recorded with the app, model against the threshold rule on the same windows:
@@ -128,7 +128,7 @@ python3 api/scripts/check_failures.py             # expected vs observed for bad
 # with an API key: docker run -d -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api, then
 #   python3 api/scripts/check_failures.py --key SECRET   (adds the two 401 cases)
 bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
-(cd api && pip install -r requirements-dev.txt && python -m pytest -q)   # the API's own tests (17)
+(cd api && pip install -r requirements-dev.txt && python -m pytest -q)   # the API's own tests (19)
 ```
 
 Details, merging rules and endpoints are in `api/README.md`. The API and the ML code are separate environments: the API pins scikit-learn 1.6.1 (it only uses DBSCAN), while `ml/requirements.txt` pins 1.9.1 because the saved model file must load in the version that wrote it. The data `seed.py` posts is synthetic and only for demonstrating the dashboard.
@@ -164,11 +164,13 @@ Checked with `api/scripts/check_failures.py` against the Docker container (with 
 |---|---|
 | Raw sensor samples or any extra field sent | Refused with 422, so raw traces cannot leave the phone by mistake |
 | Latitude out of range, confidence above 1, unknown class, empty or 501-item batch, body not JSON | 422 |
+| Not-a-number position or confidence, impossible timestamp | 422, and the list keeps working |
+| One detection the server refuses | The phone sends the others and stops retrying that one (`upload.test.ts`) |
 | Same detection id sent twice | 200, counted as a duplicate, stored once |
 | Missing or wrong API key (when a key is set) | 401 |
 | Unknown pothole id | 404 |
 | Container restarted or killed without warning | Same detections afterwards, and re-sending them stores nothing twice (`check_recovery.sh`, data is on a Docker volume) |
-| Server unreachable while driving | Detections stay in the phone's queue (capped at 2,000; uploaded ones are dropped first, and the oldest unsent only beyond 2,000 unsent), the error is reported, and they are sent when the server is back (`upload.test.ts`) |
+| Server unreachable while driving | Detections stay in the phone's queue (capped at 2,000; uploaded ones are dropped first, and the oldest unsent only beyond 2,000 unsent), the error is reported, and they are sent when the server is back (`upload.test.ts`; the cap in `queue.test.ts`) |
 | No GPS fix for a detection | Skipped and counted as "skipped, no GPS", never uploaded with a made-up position |
 | Phone sensors drop out for over 100 ms | The RoadSense detector restarts its window, nothing is invented across the gap |
 

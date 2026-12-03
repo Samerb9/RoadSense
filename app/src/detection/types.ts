@@ -51,6 +51,8 @@ export type Detection = {
   class: LabelClass;
   confidence: number;
   uploaded: boolean;
+  /** The server refused it (422): kept on the phone, not sent again. */
+  rejected?: boolean;
   /** Local only, never sent: whether it came from a manual Detect run or from Auto mode. */
   source?: 'manual' | 'auto';
   /** Local only: which detector made it. */

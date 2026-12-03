@@ -40,6 +40,12 @@ export async function markUploaded(ids: string[]) {
   await write((await read()).map((d) => (set.has(d.id) ? { ...d, uploaded: true } : d)));
 }
 
+/** A refused detection leaves the pending list so it cannot block the ones behind it. */
+export async function markRejected(ids: string[]) {
+  const set = new Set(ids);
+  await write((await read()).map((d) => (set.has(d.id) ? { ...d, uploaded: true, rejected: true } : d)));
+}
+
 export async function clearDetections() {
   await AsyncStorage.removeItem(KEY);
 }

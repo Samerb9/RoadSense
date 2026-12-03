@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -56,6 +57,12 @@ def create_app(db_path: Optional[str] = None, api_key: Optional[str] = None) -> 
 
     app = FastAPI(title="RoadSense API", version="1.0.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+    @app.exception_handler(RequestValidationError)
+    def invalid(request: Request, exc: RequestValidationError):
+        # Do not echo the input: a NaN in it cannot be written as JSON and would turn the 422 into a 500.
+        errors = [{"loc": list(e.get("loc", ())), "msg": e.get("msg", "")} for e in exc.errors()[:20]]
+        return JSONResponse(status_code=422, content={"detail": errors})
 
     def auth(x_api_key: Optional[str] = Header(default=None)):
         if key and not (x_api_key and hmac.compare_digest(x_api_key, key)):
