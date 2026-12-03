@@ -14,7 +14,6 @@ For a reader who cannot run the iPhone app. These are screenshots of the release
 | ![Server](evidence/screenshots/server-sharing.png) | **Server sharing.** The "Send detections" switch (off by default) and the statement that only position, type and confidence leave the phone. Seven detections wait to send. The address field is cropped out. | Responsible ML, privacy (section 9) |
 | ![Settings](evidence/screenshots/settings.png) | **Settings.** Units, haptics, data on the phone and its deletion, and the version, 1.0.0 (8), confirming which build these screenshots come from. | Section 13 (version traceable) |
 | ![Dashboard](evidence/screenshots/dashboard.png) | **Dashboard.** The map and ranked list of merged potholes, bumps and rough road, with class and minimum-confirmation filters. The positions are synthetic seed data (270 detections in 12 simulated drives), not real roads or real drives. | Sections 8 and 10 (merging, map) |
-| ![Fresh case](evidence/screenshots/dashboard-try.jpg) | **Dashboard, Try a fresh case.** Anyone can pick a spot, send it as two drives and compare the expected result with the observed one. The two places shown are test points placed in the browser, not road data. | Section 10 (a fresh task through the interface) |
 
 ## What is not shown yet
 

@@ -31,30 +31,6 @@
         </label>
         <label class="check"><input id="f-hide" type="checkbox"> Hide fixed and false alarms</label>
       </form>
-      <details class="try" id="try">
-        <summary>Try a fresh case</summary>
-        <p class="muted">Check the merging yourself: one drive alone must not list a place, a second drive must. Click the map to pick a spot, then send. This stores two test detections on this server.</p>
-        <label>Class
-          <select id="t-class">
-            <option value="pothole">Pothole</option>
-            <option value="speed_bump">Speed bump</option>
-          </select>
-        </label>
-        <p id="t-spot" class="meta">No spot picked: the centre of the map will be used.</p>
-        <div class="trybar">
-          <button type="button" id="t-1" class="primary">Send as drive 1</button>
-          <button type="button" id="t-2" disabled>Send as drive 2</button>
-          <button type="button" id="t-new">New case</button>
-        </div>
-        <table class="trytable">
-          <thead><tr><th>Step</th><th>Expected</th><th>Observed</th></tr></thead>
-          <tbody>
-            <tr><td>After drive 1</td><td>no place listed</td><td id="t-o1">not sent yet</td></tr>
-            <tr><td>After drive 2</td><td>1 place, 2 drives, confidence 96%</td><td id="t-o2">not sent yet</td></tr>
-          </tbody>
-        </table>
-        <p id="t-msg" class="meta" aria-live="polite"></p>
-      </details>
       <p id="error" class="error" role="alert" hidden></p>
       <ol id="list" class="list"></ol>
       <p id="empty" class="muted" hidden>No potholes match. Seed some drives or lower the filters.</p>
