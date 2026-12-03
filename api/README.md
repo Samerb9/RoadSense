@@ -46,7 +46,7 @@ ROADSENSE_DB=roadsense.db .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8
 | Method and path | Purpose |
 |---|---|
 | `POST /detections` | Batch of 1 to 500 detections. Idempotent by `id`. Returns `{accepted, duplicates}`. |
-| `GET /potholes` | Merged potholes ranked best first. Query: `class`, `min_confirmations` (default 1), `bbox` (`min_lon,min_lat,max_lon,max_lat`), `limit` (default 500). |
+| `GET /potholes` | Merged candidate places, sorted by a score (a sort order, not a validated ranking). Query: `class`, `min_confirmations` (default 1), `bbox` (`min_lon,min_lat,max_lon,max_lat`), `limit` (default 500). |
 | `GET /potholes/{id}` | One pothole, 404 if unknown. |
 | `POST /feedback` | `{pothole_id, kind}` with `kind` of `false_alarm`, `fixed` or `null` (clear). |
 | `GET /stats` | Counts and the time of the latest detection. |

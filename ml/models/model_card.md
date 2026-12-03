@@ -6,7 +6,7 @@ File: `final_model.joblib` (2.5 KB). Feature order, transforms and classes: `fea
 
 ## Intended use
 Classify each 2.5 s window of phone motion in a moving car (a new window every 0.5 s) as `normal`, `speed_bump` or `pothole`,
-to build a **ranked list of places for a road-maintenance team to inspect**. It is not for warning drivers.
+to build a **list of candidate places, sorted by score, for a road-maintenance team to check** (the order is not a validated ranking). It is not for warning drivers.
 Not for automatic repair, routing or enforcement decisions.
 
 ## Training data
@@ -47,10 +47,10 @@ thresholds chosen on training folds only. Numbers are out-of-fold over all 4,751
 ## Ethics
 - **Privacy:** no GPS, speed or identifiers in the model; locations belong only to the app's alerts, with consent.
 - **Fairness:** rougher roads produce more strong jolts and so more false alarms; some neighbourhoods could be flooded with alerts or start being ignored. Check per area before deployment.
-- **Accountability and oversight:** the output is a ranked list for people to inspect.
+- **Accountability and oversight:** the output is a sorted list of candidates for people to check.
 - **Transparency:** a linear model; each class score is a weighted sum of the 16 features (`coefficients.csv`).
 
 ## Notes from the app team (added when the model was combined with the phone app)
 
-- The app and the project report do **not** use the model to warn drivers. Output is a ranked list of places for a person to inspect, built from several drives that agree.
+- The app and the project report do **not** use the model to warn drivers. Output is a sorted list of candidate places for a person to check, built from drives that agree; agreement did not clearly raise precision in the real test (`docs/evidence/fourth_drive.md`).
 - The phone and car used to record the training data are not recorded in this repository, so "another car and phone" for the app's own test drives is the team's account (Samer's data, Christopher's iPhone 15 Pro and car), not something this card can show.
