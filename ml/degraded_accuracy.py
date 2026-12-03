@@ -21,6 +21,20 @@ CASES = [("as recorded (50 Hz)", {}), ("35 Hz, uneven", {"rate": 35}), ("25 Hz",
          ("25 Hz, noise and dropouts", {"rate": 25, "noise": True, "dropouts": 10})]
 
 
+def shipped_cutoff(model, drives):
+    """The same recorded signal at the app's default cut-off instead of the most likely class."""
+    tp = flagged = n = 0
+    for d, taps in drives:
+        w, _ = windows_table(d)
+        w = w[~(w.speed < 2 / 3.6)].reset_index(drop=True)
+        truth = np.array([((taps >= r.t_start) & (taps <= r.t_end)).any() for r in w.itertuples()])
+        p = model.predict_features(w)
+        flag = (p.p_pothole + p.p_speed_bump >= 0.70).to_numpy()
+        tp += int((flag & truth).sum()); flagged += int(flag.sum()); n += int(truth.sum())
+    return ["", "## At the app's default cut-off", "",
+            f"The tables here use the most likely class. At the cut-off the app ships (0.70), the recorded signal gives recall {tp / n:.2f} ({tp}/{n}) and precision {tp / max(flagged, 1):.2f} ({flagged} windows flagged).", ""]
+
+
 def dropout_restart(model, drives):
     """The app restarts its window after a gap over 100 ms, so score each unbroken stretch on its own."""
     L = ["", "## Dropouts as the app handles them", "",
@@ -73,6 +87,7 @@ def main():
             tp += int((flag & truth).sum()); flagged += int(flag.sum()); truth_n += int(truth.sum())
         L.append(f"| {name} | {tp / truth_n:.2f} ({tp}/{truth_n}) | {tp / max(flagged, 1):.2f} | {flagged} |")
     L += ["", "Reading: compare each row with the first. The absolute level is low on these drives to begin with; this shows how much further a worse signal moves it. Window times come from the recorded sample times, so dropouts shift windows slightly.", ""]
+    L += shipped_cutoff(model, drives)
     L += dropout_restart(model, drives)
     open(os.path.join(HERE, "results", "e20_degraded_accuracy.md"), "w").write("\n".join(L))
     print("\n".join(L))

@@ -101,7 +101,7 @@ def main():
     if len(taps) == 0:
         print("no labelled hits (no labels.csv or no taps): only the number of flagged windows is meaningful below")
     pred = Model().predict_features(w)
-    report("RoadSense model", (pred.label != "normal").to_numpy(), truth, w, minutes)
+    report("RoadSense model (most likely class, not the app's 0.70 cut-off)", (pred.label != "normal").to_numpy(), truth, w, minutes)
     report("model, 80% recall mode", pred.flag_80pct_recall.to_numpy(), truth, w, minutes)
     report(f"threshold {a.k:g} m/s2", (w.v_absmax > a.k).to_numpy(), truth, w, minutes)
 

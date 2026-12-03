@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "inference"))
 from predict import Model  # noqa: E402
 from score_drive import load, windows_table  # noqa: E402
 
+HIT_CUTOFF = 0.70   # the app's default (Medium) cut-off on P(pothole) + P(speed bump), detector.ts
 RUN_GAP_S = 3.0   # as in the app (detection/runs.ts): flagged windows less than the window length plus one step (2.5 s + 0.5 s) apart are one run, reported once
 
 
@@ -32,7 +33,7 @@ def detections(folder, drive_id):
     t0_ms = float(d.t_ms.iloc[0])
     lat = d.lat.to_numpy(float); lon = d.lon.to_numpy(float)
     out, last_flag = [], -1e9
-    for i in np.flatnonzero((pred.label != "normal").to_numpy()):
+    for i in np.flatnonzero((pred.p_pothole + pred.p_speed_bump >= HIT_CUTOFF).to_numpy()):
         centre = (w.t_start.iloc[i] + w.t_end.iloc[i]) / 2
         starts_run = centre - last_flag >= RUN_GAP_S
         last_flag = centre
@@ -42,7 +43,7 @@ def detections(folder, drive_id):
         j = min(j, len(t) - 1)
         if not (np.isfinite(lat[j]) and np.isfinite(lon[j])):
             continue
-        cls = pred.label.iloc[i]
+        cls = "pothole" if pred.p_pothole.iloc[i] >= pred.p_speed_bump.iloc[i] else "speed_bump"
         out.append({"id": f"{drive_id}-{int(round(t0_ms + centre * 1000))}", "drive_id": drive_id,
                     "t_ms": int(round(t0_ms + centre * 1000)), "lat": float(lat[j]), "lon": float(lon[j]),
                     "class": cls, "confidence": round(float(pred[f"p_{cls}"].iloc[i]), 3)})

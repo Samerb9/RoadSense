@@ -136,10 +136,10 @@ Details, merging rules and endpoints are in `api/README.md`. The API and the ML 
 Replay a recorded drive through the whole chain (sensor rows, model, detections, API, merged list) without a phone, using the sample drive in `ml/examples/sample_drive` (a real sensor recording with synthetic GPS positions):
 
 ```bash
-python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8000 --drive-id a --again b   # expected on a fresh container: 3 merged places, 2 confirmations each (a container that already holds data shows more)
+python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8000 --drive-id a --again b   # expected on a fresh container: 5 merged places, 2 confirmations each (a container that already holds data shows more)
 ```
 
-This is a smoke test of the pipeline, not evidence of precision (the sample is a rough stretch in which 142 of 186 windows are flagged). Expected: 3 detections per drive (one per run of flagged windows, as in the app) and a merged list of 3 places, each with 2 confirmations (the second drive is a copy, so this checks the pipeline, not the road).
+This is a smoke test of the pipeline, not evidence of precision (the sample is a rough stretch in which 142 of 186 windows are flagged by the most likely class). The replay applies the app's default 0.70 cut-off. Expected: 5 detections per drive (one per run of flagged windows) and a merged list of 5 places, each with 2 confirmations (the second drive is a copy, so this checks the pipeline, not the road).
 
 ## Try the whole workflow in five minutes
 

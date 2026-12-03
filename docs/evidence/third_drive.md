@@ -1,6 +1,6 @@
 # Third drive: two labelled Record drives with Auto running at the same time (1 December 2026)
 
-Same phone (iPhone 15 Pro) and the team's car, recorded with the app's Record mode (taps on the label buttons while driving) while Auto mode ran on the same phone. Auto's alerts were not reviewed in the Review screen; the taps are the reference. No positions are published here (the drive folders stay outside the repository). Method: `ml/match_auto_to_taps.py` (alerts against taps) and `ml/score_drive.py` (model against the threshold rule on the recording's windows).
+Same phone (iPhone 15 Pro) and the team's car, recorded with the app's Record mode (taps on the label buttons while driving) while Auto mode ran on the same phone. Auto's alerts were not reviewed in the Review screen; the taps are the reference. The raw traces in `real_drives` hold motion, rotation rate and speed, which could suggest a route's shape even without coordinates. No positions are published here (the drive folders stay outside the repository). Method: `ml/match_auto_to_taps.py` (alerts against taps) and `ml/score_drive.py` (model against the threshold rule on the recording's windows).
 
 ## What was tapped
 
