@@ -91,6 +91,7 @@ python ml/reproduce.py                             # threshold rule vs logistic 
 python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and follow-up tests: ml/results/e11_proxy.md, e10_followup.md
 # (needs the API's packages, which pin a different scikit-learn, so use a second virtualenv: python3.13 -m venv .venv-api && .venv-api/bin/pip install -r api/requirements-dev.txt)
 (cd api && ../.venv-api/bin/python scripts/simulate_merge.py)   # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
+python ml/degraded_accuracy.py                    # accuracy on the labelled drives with a worse signal: ml/results/e20_degraded_accuracy.md
 python ml/merged_from_csv.py                       # the real merged test from position-free inputs (needs the API packages): docs/evidence/fourth_drive.md
 python ml/threshold_sweep.py --interval             # model against rule at matched recall, with an interval (e19)
 python ml/threshold_sweep.py                       # confidence cut-off sweep: ml/results/e13_threshold_sweep.md
