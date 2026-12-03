@@ -6,6 +6,13 @@
   var FEEDBACK = { false_alarm: 'False alarm', fixed: 'Fixed' };
 
   var $ = function (id) { return document.getElementById(id); };
+  var noMap = typeof window.L === 'undefined';
+  if (noMap) {
+    // The map library comes from a public CDN. Without it the list must still work.
+    document.getElementById('map').textContent = 'The map could not load. The list still works.';
+    var chain = { addTo: function () { return chain; }, setView: function () { return chain; }, clearLayers: function () {}, addLayer: function () {}, on: function () {}, panTo: function () {}, fitBounds: function () {}, invalidateSize: function () {} };
+    window.L = { map: function () { return chain; }, tileLayer: function () { return chain; }, layerGroup: function () { return chain; }, marker: function () { return chain; }, divIcon: function () { return {}; }, latLngBounds: function () { return {}; } };
+  }
   var map = L.map('map').setView([33.89, 35.50], 13);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
@@ -138,7 +145,7 @@
       errorEl.hidden = true;
       data = r[0].potholes;
       var s = r[1];
-      summaryEl.textContent = s.potholes + ' merged potholes from ' + s.detections + ' detections in ' + s.drives + ' drives';
+      summaryEl.textContent = s.potholes + ' candidate places (unverified), from ' + s.detections + ' detections in ' + s.drives + ' drives';
       render();
     }).catch(showError);
   }

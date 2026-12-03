@@ -79,7 +79,7 @@ def main():
             n, p, r = (np.nanmean([x[i] for x in res]) for i in range(3))
             L.append(f"| {label} | {drives} | {n:.0f} | {p:.2f} | {r:.2f} |")
     L += ["", "## Sensitivity to position error", "",
-          "A detection takes the GPS fix at the end of its window, but the jolt can be up to 2.5 s earlier, which is 35 to 40 m at 50 to 60 km/h, and the API merges only places within 15 m. The row below varies the position error (along the road) with the fixed-site share at a stand-in 0.19 (the share of false alarms that are isolated strong jolts, not a measured repeat rate), to show how fast merging degrades.", "",
+          "The first app version gave a detection the GPS fix at the end of its window, up to 2.5 s after the jolt (35 to 40 m at 50 to 60 km/h); the app now places it at the strongest jolt, interpolating between fixes, but GPS error remains, and the API merges only places within 15 m. The row below varies the position error (along the road) with the fixed-site share at a stand-in 0.19 (the share of false alarms that are isolated strong jolts, not a measured repeat rate), to show how fast merging degrades.", "",
           "| position error (sd, m) | drives | places listed | share of the top 20 that are real | share of defects found |", "|---|---|---|---|---|"]
     for sd in (4, 10, 20, 30):
         for drives in (2, 3):

@@ -51,7 +51,7 @@ The iPhone app is installed separately: `docs/APP.md`.
 
 ## First ten minutes
 
-**Who has the problem, and what this does for them.** A municipal road-maintenance team does not know which streets are worst. RoadSense lets phones in ordinary cars survey the roads, and gives the team a ranked list of places to inspect, each confirmed on more than one drive.
+**Who has the problem, and what this does for them.** A municipal road-maintenance team does not know which streets are worst. RoadSense lets phones in ordinary cars survey the roads, and gives the team a list of candidate places to check on site. The server lists only places that more than one drive flagged, but on our real roads that agreement did not make the list clearly more accurate (see below), so each place is a candidate, not a confirmed defect.
 
 **One representative case, its expected result, and the baseline** (2 seconds, no phone, no Docker; Python 3.13; use a virtualenv: `python3.13 -m venv .venv && . .venv/bin/activate && pip install -r ml/requirements.txt`):
 

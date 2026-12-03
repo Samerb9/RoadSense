@@ -5,7 +5,7 @@ Friday 4 December. Each of us explains our own part and defends one choice with 
 | Time | Slide | What to say | Evidence to show |
 |---|---|---|---|
 | 0:00 | Problem | Municipalities do not know which streets are worst. Crews inspect by hearsay. Who: road maintenance teams. | One real street or a published cost figure |
-| 1:00 | What it does | A phone in a car classifies 2.5 s windows, a server merges drives into a ranked list. | The map with merged potholes |
+| 1:00 | What it does | A phone in a car classifies 2.5 s windows, a server merges drives into a list of candidate places (not verified: our merged test missed its bar). | The map with merged places |
 | 2:00 | Success and the constraint | Merged list at least 1.5 times as precise as single drives; the top-20 share reported against a crew's break-even (no published threshold exists). Constraint: runs on the phone in real time with a battery budget. | Acceptance condition from the README |
 | 3:00 | Baseline vs model | Threshold rule against logistic regression, same windows, same metric, whole recordings held out. | `ml/results/SUMMARY.md`: 54% vs 31% of potholes found, overall gain not significant (p = 0.67) |
 | 4:30 | Choice defended | Why logistic regression over forests and KNN: they overfit and random splits inflate scores (0.659 vs 0.410), though the forest is not significantly worse in `e7` (p = 0.263) and the threshold rule is simpler still, so we choose the model for the pothole-versus-bump split and the adjustable cut-off, not for a clear win. | `ml/results/e4`, `e5`, `e7` |

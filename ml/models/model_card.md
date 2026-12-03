@@ -6,7 +6,7 @@ File: `final_model.joblib` (2.5 KB). Feature order, transforms and classes: `fea
 
 ## Intended use
 Classify each 2.5 s window of phone motion in a moving car (a new window every 0.5 s) as `normal`, `speed_bump` or `pothole`,
-to build a **ranked list of places for a road-maintenance team to inspect**, and possibly to warn drivers.
+to build a **ranked list of places for a road-maintenance team to inspect**. It is not for warning drivers.
 Not for automatic repair, routing or enforcement decisions.
 
 ## Training data
@@ -52,5 +52,5 @@ thresholds chosen on training folds only. Numbers are out-of-fold over all 4,751
 
 ## Notes from the app team (added when the model was combined with the phone app)
 
-- The app and the project report do **not** use the model to warn drivers. Output is a ranked list of places for a person to inspect, built from several drives that agree. The "possibly warn drivers" wording above predates that decision.
+- The app and the project report do **not** use the model to warn drivers. Output is a ranked list of places for a person to inspect, built from several drives that agree.
 - The phone and car used to record the training data are not recorded in this repository, so "another car and phone" for the app's own test drives is the team's account (Samer's data, Christopher's iPhone 15 Pro and car), not something this card can show.
