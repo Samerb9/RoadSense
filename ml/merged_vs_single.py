@@ -1,0 +1,93 @@
+"""
+The acceptance test: is the merged list more precise than single-drive detections on the same roads?
+
+    python merged_vs_single.py --new <auto_folder> --road <record_folder>,<old_auto_folder> [--road ...]
+                               [--tol 25] [--swap manhole=pothole --swap-road 1]
+
+For each labelled road: the stretch is the part of the record drive's track that the new Auto drive also covered
+(within 30 m). Truth is the pothole and speed-bump taps on that stretch. A single-pass alert, or a merged place, is
+right when it lies within --tol metres of such a tap. Merging uses the API's own code (api/app/cluster.py: DBSCAN 15 m,
+two distinct drives). Needs the API's Python packages. The drive folders carry positions, so they are not in this
+repository; docs/evidence/fourth_drive.md gives the result on the drives of 1 and 3 December 2026.
+"""
+import argparse
+import csv
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "api"))
+from app.cluster import cluster_detections  # noqa: E402
+
+HIT = ("pothole", "speed_bump")
+
+
+def hav(a, b):
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2
+    return 2 * 6371000 * math.asin(math.sqrt(h))
+
+
+def near(p, points, t):
+    return any(abs(p[0] - q[0]) < 6e-4 and abs(p[1] - q[1]) < 7e-4 and hav(p, q) <= t for q in points)
+
+
+def track(folder):
+    out = []
+    for r in csv.DictReader(open(os.path.join(folder, "data.csv"))):
+        if r["lat"] not in ("", "nan"):
+            p = (float(r["lat"]), float(r["lon"]))
+            if not out or hav(out[-1], p) >= 8:
+                out.append(p)
+    return out
+
+
+def labels(folder):
+    return [((float(r["lat"]), float(r["lon"])), r["label"]) for r in csv.DictReader(open(os.path.join(folder, "labels.csv")))
+            if r["lat"] not in ("", "nan")]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--new", required=True)
+    ap.add_argument("--road", action="append", required=True, help="record_folder,old_auto_folder")
+    ap.add_argument("--tol", type=float, default=25)
+    ap.add_argument("--swap", default=None)
+    ap.add_argument("--swap-road", type=int, default=0, help="which --road (1-based) the --swap applies to; 0 = none")
+    a = ap.parse_args()
+    new_track = track(a.new)
+    single, merged, found, chance = {}, [0, 0], [0, 0], [0.0, 0]
+    for i, spec in enumerate(a.road, 1):
+        record, old = spec.split(",")
+        stretch = [p for p in track(record) if near(p, new_track, 30)]
+        swap = dict([a.swap.split("=")]) if a.swap and a.swap_road == i else {}
+        taps = [p for p, c in labels(record) if swap.get(c, c) in HIT and near(p, stretch, 30)]
+        detections = []
+        for name, folder in (("first pass", old), ("new pass", a.new)):
+            alerts = [(p, c) for p, c in labels(folder) if c in HIT and near(p, stretch, 30)]
+            s = single.setdefault(name, [0, 0])
+            s[0] += sum(near(p, taps, a.tol) for p, _ in alerts)
+            s[1] += len(alerts)
+            detections += [{"id": f"{name}-{i}-{j}", "drive_id": name, "t_ms": j, "lat": p[0], "lon": p[1], "class": c, "confidence": 0.8}
+                           for j, (p, c) in enumerate(alerts)]
+        places = [(c["lat"], c["lon"]) for c in cluster_detections(detections)]
+        merged[0] += sum(near(p, taps, a.tol) for p in places)
+        merged[1] += len(places)
+        found[0] += sum(near(t, places, a.tol) for t in taps)
+        found[1] += len(taps)
+        random.seed(1)
+        spots = [random.choice(stretch) for _ in range(4000)]
+        chance[0] += sum(near(s, taps, a.tol) for s in spots) / 4000 * len(places)
+        chance[1] += len(places)
+    sk, sn = sum(v[0] for v in single.values()), sum(v[1] for v in single.values())
+    for name, (k, n) in single.items():
+        print(f"{name}: {k}/{n} right = {k / max(n, 1):.2f}")
+    mp = merged[0] / max(merged[1], 1)
+    print(f"all single alerts: {sk}/{sn} = {sk / max(sn, 1):.2f}")
+    print(f"merged places: {merged[0]}/{merged[1]} = {mp:.2f}; ratio to single {mp / max(sk / max(sn, 1), 1e-9):.2f}")
+    print(f"hit taps near a merged place: {found[0]}/{found[1]}; chance a random spot counts as right: {chance[0] / max(chance[1], 1):.2f}")
+
+
+if __name__ == "__main__":
+    main()
