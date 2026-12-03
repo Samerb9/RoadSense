@@ -72,7 +72,7 @@ The 1.5 times condition is not met on this sample, and with 14 places we can nei
 
 ## Battery, read by hand
 
-The driver read 73% on the phone before and 70% after the 82 minute Auto trip of 3 December, about 2.2% per hour (1.5 to 2.9 given 1% display steps). Whether the phone was unplugged and the screen off was not stated. The app's trip log has no entry for the 3 December trips, so nothing logged confirms it. The driver's earlier estimate from their own testing was about 2.8% per hour. Both are inside the 5% per hour budget.
+The driver read 73% on the phone before and 70% after the 82 minute Auto trip of 3 December, about 2.2% per hour (1.5 to 2.9 given 1% display steps). The driver confirms the phone was unplugged, the screen off and only Auto running. The app's trip log has no entry for the 3 December trips, so nothing logged confirms it. The driver's earlier estimate from their own testing was about 2.8% per hour. Both are inside the 5% per hour budget.
 
 ## Rerunning from the repository
 
