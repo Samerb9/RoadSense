@@ -1,6 +1,6 @@
 # E4: over- or under-fitting? (C6, C7)
 
-**Answer:** the models that score best (logistic regression, SVM, Naive Bayes, MLP) have small train–test gaps and pick their most regularized settings: they are limited by bias, i.e. by what the 16 features can tell, not by over-fitting. Flexible models (KNN, boosting, forest, deep trees) learn the training folds almost perfectly but gain nothing on unseen folds: high variance.
+**Answer:** the models that score best (logistic regression, SVM, Naive Bayes, MLP) have small train–test gaps and mostly pick strongly regularized settings: they are limited by bias, i.e. by what the 16 features can tell, not by over-fitting. Flexible models (KNN, boosting, forest, deep trees) learn the training folds almost perfectly but gain nothing on unseen folds: high variance.
 
 ## 1. Train vs test macro-F1 (E1, nested CV)
 | model | train macro-F1 | test macro-F1 | gap | reading |

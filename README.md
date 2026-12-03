@@ -77,7 +77,7 @@ It runs the baseline (a threshold rule on the vertical jolt, `B1`) and the model
 
 **How it is handled today.** Potholes get fixed after drivers complain or a crew happens to see them. There is no continuous measurement, so the worst streets are not known and crews inspect by hearsay.
 
-**Definition of success** (set by the team on 30 November, before any merged result; Samer agreed to it). We searched and found no published acceptance threshold for crowdsourced pothole detection, so we do not invent a number. The tool is worth using if, on our drives, (1) the merged list is **clearly more precise than single-drive detections** on the same drives (at least 1.5 times), because merging is what justifies the server, and (2) the share of the top 20 merged places that hold a real defect is reported with counts and an interval, to be compared with a crew's own break-even (a visit pays off when the share exceeds visit cost divided by fix value). Precision matters more than recall: an empty street costs more than a missed pothole. Details and the published benchmarks used for context are in `docs/REPORT.md` section 2. Tested on 3 December against taps on the label buttons, not the Review screen: not met (`docs/evidence/fourth_drive.md`).
+**Definition of success** (proposed on 30 November, before any merged result; Samer's agreement was recorded on 1 December). We searched and found no published acceptance threshold for crowdsourced pothole detection, so we do not invent a number. The tool is worth using if, on our drives, (1) the merged list is **clearly more precise than single-drive detections** on the same drives (at least 1.5 times), because merging is what justifies the server, and (2) the share of the top 20 merged places that hold a real defect is reported with counts and an interval, to be compared with a crew's own break-even (a visit pays off when the share exceeds visit cost divided by fix value). Precision matters more than recall: an empty street costs more than a missed pothole. Details and the published benchmarks used for context are in `docs/REPORT.md` section 2. Tested on 3 December against taps on the label buttons, not the Review screen: not met (`docs/evidence/fourth_drive.md`).
 
 ## Reproduce the main results
 
@@ -129,7 +129,7 @@ python3 api/scripts/check_failures.py             # expected vs observed for bad
 # with an API key: docker run -d -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api, then
 #   python3 api/scripts/check_failures.py --key SECRET   (adds the two 401 cases)
 bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
-(cd api && pip install -r requirements-dev.txt && python -m pytest -q)   # the API's own tests (19)
+python3.13 -m venv .venv-api && .venv-api/bin/pip install -r api/requirements-dev.txt && (cd api && ../.venv-api/bin/python -m pytest -q)   # the API's own tests (19); separate environment, it pins another scikit-learn
 ```
 
 Details, merging rules and endpoints are in `api/README.md`. The API and the ML code are separate environments: the API pins scikit-learn 1.6.1 (it only uses DBSCAN), while `ml/requirements.txt` pins 1.9.1 because the saved model file must load in the version that wrote it. The data `seed.py` posts is synthetic and only for demonstrating the dashboard.

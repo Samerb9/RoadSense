@@ -25,6 +25,7 @@ def main():
     a = ap.parse_args()
     rows = list(csv.DictReader(open(CSV)))
     single, merged = [0, 0], [0, 0]
+    near_single = near_merged = n_taps = 0
     for road in sorted({r["road"] for r in rows}):
         pts = lambda kind: [(float(r["along_m"]), float(r["across_m"]), r["pass"]) for r in rows if r["road"] == road and r["kind"] == kind]
         taps, alerts = pts("tap"), pts("alert")
@@ -41,8 +42,22 @@ def main():
                 continue
             merged[0] += right((np.mean([p[0] for p in per.values()]), np.mean([p[1] for p in per.values()])))
             merged[1] += 1
+        places = []
+        for c in set(lab) - {-1}:
+            per = {}
+            for p, l in zip(alerts, lab):
+                if l == c:
+                    per.setdefault(p[2], p)
+            if len(per) >= 2:
+                places.append((np.mean([p[0] for p in per.values()]), np.mean([p[1] for p in per.values()])))
+        near = lambda t, pts_: any(math.hypot(p[0] - t[0], p[1] - t[1]) <= a.tol for p in pts_)
+        near_single += sum(near(t, alerts) for t in taps)
+        near_merged += sum(near(t, places) for t in taps)
+        n_taps += len(taps)
     s, m = single[0] / single[1], merged[0] / merged[1]
     print(f"single alerts {single[0]}/{single[1]} = {s:.2f}; merged places {merged[0]}/{merged[1]} = {m:.2f}; ratio {m / s:.2f}")
+
+    print(f"taps near a single-pass alert {near_single}/{n_taps}; near a merged place {near_merged}/{n_taps}")
 
 
 if __name__ == "__main__":

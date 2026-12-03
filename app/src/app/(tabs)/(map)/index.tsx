@@ -184,7 +184,7 @@ export default function MapScreen() {
                       {feedback[item.id] ? `, ${feedback[item.id] === 'fixed' ? 'fixed' : 'false alarm'}` : ''}
                     </Text>
                     <Text variant="caption" tone="muted" tabular>
-                      {Math.round(item.confidence * 100)}% · seen {item.confirmations}×
+                      score {item.confidence.toFixed(2)} · seen {item.confirmations}×
                     </Text>
                   </View>
                   <Text tabular tone="muted">
