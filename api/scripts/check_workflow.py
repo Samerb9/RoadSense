@@ -62,10 +62,13 @@ def main():
     if hit:
         check("its confirmations", 2, hit[0]["confirmations"])
         check("its merged confidence (1 - 0.2 x 0.2)", 0.96, round(hit[0]["confidence"], 2))
+    if hit:
+        call(a.url + "/feedback", "POST", {"pothole_id": hit[0]["id"], "kind": "false_alarm"}, a.key)
     send("c", (lat, lon))
     _, resp = call(a.url + "/potholes?limit=5000", key=a.key); items = resp["potholes"]
     hit = near(items, (lat, lon))
     check("a third drive raises the confirmations", 3, hit[0]["confirmations"] if hit else None)
+    check("a place marked false alarm stays marked when another drive reports it", "false_alarm", hit[0]["feedback"] if hit else None)
     status, page = call(a.url + "/")
     check("the dashboard page loads", 200, status)
     print("ALL OK" if not bad else f"{bad} CASE(S) DIFFER")

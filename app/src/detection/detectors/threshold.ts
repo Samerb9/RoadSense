@@ -17,7 +17,7 @@ export const DEFAULT_THRESHOLD = 3.0;
 /**
  * The baseline from the proposal: flag a pothole when the vertical acceleration peak passes a
  * fixed value, optionally scaled by speed. It cannot tell a pothole from a speed bump.
- * Thresholds are tuned on training data only (Samer's side), the defaults are a starting point.
+ * The fold-tuned rule in the report (ml/reproduce.py) is a different, evaluated one; the default here is an untuned starting point.
  */
 export function createThresholdDetector(opts: ThresholdOptions = {}): Detector {
   const { k = DEFAULT_THRESHOLD, speedAdjusted = false, refSpeed = 8.33, minScale = 0.5, maxScale = 2 } = opts;

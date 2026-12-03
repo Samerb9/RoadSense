@@ -97,7 +97,9 @@ def main():
     ap.add_argument("--tol", type=float, default=25)
     ap.add_argument("--swap", default=None)
     ap.add_argument("--swap-road", type=int, default=0, help="which --road (1-based) the --swap applies to; 0 = none")
+    ap.add_argument("--potholes-only", action="store_true", help="truth is pothole taps only")
     a = ap.parse_args()
+    wanted = ("pothole",) if a.potholes_only else HIT
     new_track = track(a.new)
     single, merged, found, chance = {}, [0, 0], [0, 0], [0.0, 0]
     flags, found_single = [], 0
@@ -106,7 +108,7 @@ def main():
         record, old = spec.split(",")
         stretch = [p for p in track(record) if near(p, new_track, 30)]
         swap = dict([a.swap.split("=")]) if a.swap and a.swap_road == i else {}
-        taps = [p for p, c in labels(record) if swap.get(c, c) in HIT and near(p, stretch, 30)]
+        taps = [p for p, c in labels(record) if swap.get(c, c) in wanted and near(p, stretch, 30)]
         detections = []
         if a.export:
             line = along_line(track(record))

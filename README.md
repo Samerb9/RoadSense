@@ -93,6 +93,7 @@ python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and f
 (cd api && ../.venv-api/bin/python scripts/simulate_merge.py)   # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
 python ml/degraded_accuracy.py                    # accuracy on the labelled drives with a worse signal: ml/results/e20_degraded_accuracy.md
 python ml/merged_from_csv.py                       # the real merged test from position-free inputs (needs the API packages): docs/evidence/fourth_drive.md
+python ml/real_drive_from_csv.py --potholes-only   # real-road alerts counting potholes only (recount made after the results)
 python ml/real_drive_settings.py                  # alert settings on the two labelled drives: ml/results/e22_real_drive_settings.md
 python ml/threshold_sweep.py --interval             # model against rule at matched recall, with an interval (e19)
 python ml/threshold_sweep.py                       # confidence cut-off sweep: ml/results/e13_threshold_sweep.md
