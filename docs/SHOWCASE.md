@@ -17,11 +17,11 @@ For a reader who cannot run the iPhone app. These are screenshots of the release
 
 ## What is not shown yet
 
-- A drive with real events: the Review chart with spikes and labels, the Auto trip's clips and detections, the map with detected and merged points.
-- A longer Auto trip for a tighter battery figure (the shared trip log of 1 December is in `evidence/trip_log_1dec.csv`).
+- Screenshots of a drive with real events (the Review chart with spikes and labels, an Auto trip's clips). The labelled drives' numbers are in `evidence/third_drive.md` and `evidence/fourth_drive.md`; the demo video shows the map and a recording with label taps.
+- A battery figure logged by the app: the 82 minute trip of 3 December was read by hand, and the app only sees 5% steps.
 - A second phone.
 
-The map is left out until the drive because it shows the phone's location; it will be cropped or shown on a test area before it is added.
+No screenshot shows a real map position; the dashboard picture uses synthetic data.
 
 **Video.** `evidence/demo.mp4` is a 64 second captioned screen recording taken from the phone (scripts: `evidence/record_demo.sh` and `evidence/make_demo.py`): Drives with Auto mode on and the real Auto trips, the map at city level with its filters, the list, a recording with a pothole and a speed bump label, Detect running live at 50 Hz, Sensor check (the GPS position is hidden), Performance (0.544 ms mean per window) with the trip log of Auto runs, and Settings. It is silent and the phone was still. The Server screen is left out because it shows the server address.
 

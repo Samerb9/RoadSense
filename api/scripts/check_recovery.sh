@@ -5,7 +5,7 @@
 #
 #   bash api/scripts/check_recovery.sh        (from the repository root; needs Docker and python3)
 set -u
-IMG=roadsense-api; NAME=roadsense-recovery; VOL=roadsense-recovery-data; PORT=8010
+IMG=roadsense-recovery-check; NAME=roadsense-recovery; VOL=roadsense-recovery-data; PORT=8010
 URL=http://localhost:$PORT; fail=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1 (expected $3, observed $2)"; else echo "FAIL $1 (expected $3, observed $2)"; fail=1; fi; }
 cleanup() { docker rm -f $NAME >/dev/null 2>&1; docker volume rm $VOL >/dev/null 2>&1; }

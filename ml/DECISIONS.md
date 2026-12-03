@@ -9,3 +9,4 @@
 | 2026-11-30 | Final model = E1 logistic regression, refit on all 4,751 windows with C = 0.01, L2 (inner search over all 5 folds) | selection rule; E2/E3 variants (best 0.519) are not adopted: picking among many variants on the same folds would be choosing on test results |
 | 2026-11-30 | E3 polynomial variant: L2 only with the L-BFGS solver | SAGA did not finish in 30 min on 152 inputs |
 | 2026-11-29 | Rule 3 uses McNemar on all windows | as fixed before results; hit-window McNemar, pothole Z-test and block bootstrap reported alongside |
+| 2026-12-01 | Update to the 11-30 entry on a different car and phone: it is now tried on two labelled drives with another phone and car (`docs/evidence/third_drive.md`) | small sample; shows behaviour under the shift, not a measured effect of the shift itself |

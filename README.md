@@ -118,6 +118,8 @@ python ml/score_drive.py <drive_folder>
 
 ## Run the API (Docker)
 
+The Docker setup serves the system around the model (receiving detections, merging, the map). It does not run model inference: that happens on the phone, and is checked in Python with `python ml/reproduce.py` and `python ml/replay_drive.py`.
+
 ```bash
 docker build -t roadsense-api api
 docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api   # use a fresh container (remove an old one first: `docker rm -f roadsense`): the checks add test detections to whatever is running
