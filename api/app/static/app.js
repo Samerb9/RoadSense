@@ -106,7 +106,7 @@
       if (p.feedback) t.appendChild(el('span', 'badge', FEEDBACK[p.feedback]));
       body.appendChild(t);
       body.appendChild(el('div', 'meta',
-        'Confidence ' + Math.round(p.confidence * 100) + '%, ' + p.confirmations + ' drives, sort score ' + p.rank.toFixed(2)));
+        'Score ' + p.confidence.toFixed(2) + ' (not a probability), ' + p.confirmations + ' drives, sort score ' + p.rank.toFixed(2)));
       body.appendChild(el('div', 'meta', 'Seen ' + day(p.first_seen) + (p.last_seen !== p.first_seen ? ' to ' + day(p.last_seen) : '')));
       if (sel) {
         var act = el('div', 'actions');

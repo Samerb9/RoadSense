@@ -55,8 +55,8 @@ export function PointSheet({
       </View>
 
       <View>
-        <SettingsRow title="Confidence" value={`${Math.round(p.confidence * 100)}%`} />
-        <SettingsRow divider title="Confirmed" value={`${p.confirmations} ${p.confirmations === 1 ? 'time' : 'times'}`} />
+        <SettingsRow title="Score" value={p.confidence.toFixed(2)} />
+        <SettingsRow divider title="Reports" value={`${p.confirmations}`} />
         <SettingsRow divider title="Seen" value={p.first_seen === p.last_seen ? date(p.first_seen) : `${date(p.first_seen)} to ${date(p.last_seen)}`} />
       </View>
 

@@ -16,7 +16,8 @@ async function read(): Promise<Detection[]> {
 }
 
 async function write(list: Detection[]) {
-  const trimmed = list.length > MAX ? [...list.filter((d) => !d.uploaded), ...list.filter((d) => d.uploaded)].slice(-MAX) : list;
+  // slice(-MAX) keeps the end of the array, so unsent detections go last and uploaded ones are dropped first.
+  const trimmed = list.length > MAX ? [...list.filter((d) => d.uploaded), ...list.filter((d) => !d.uploaded)].slice(-MAX) : list;
   await AsyncStorage.setItem(KEY, JSON.stringify(trimmed));
 }
 

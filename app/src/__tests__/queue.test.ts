@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { addDetection, clearDetections, listDetections, markUploaded, pendingDetections } from '../detection/queue';
@@ -38,5 +39,13 @@ describe('detection queue', () => {
   it('respects the batch limit', async () => {
     for (let i = 0; i < 5; i++) await addDetection(det(`x${i}`));
     expect(await pendingDetections(2)).toHaveLength(2);
+  });
+
+  it('drops uploaded detections before unsent ones when the queue is full', async () => {
+    const old = Array.from({ length: 1995 }, (_, i) => det(`up${i}`, true));
+    await AsyncStorage.setItem('roadsense.detections.v1', JSON.stringify(old));
+    for (let i = 0; i < 20; i++) await addDetection(det(`new${i}`));
+    expect(await listDetections()).toHaveLength(2000);
+    expect(await pendingDetections()).toHaveLength(20);
   });
 });

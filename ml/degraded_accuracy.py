@@ -21,6 +21,38 @@ CASES = [("as recorded (50 Hz)", {}), ("35 Hz, uneven", {"rate": 35}), ("25 Hz",
          ("25 Hz, noise and dropouts", {"rate": 25, "noise": True, "dropouts": 10})]
 
 
+def dropout_restart(model, drives):
+    """The app restarts its window after a gap over 100 ms, so score each unbroken stretch on its own."""
+    L = ["", "## Dropouts as the app handles them", "",
+         "The table above interpolates across gaps. The app instead restarts its window after a gap over 100 ms, so here each unbroken stretch is windowed on its own. A tap is found when any flagged window covers it.", "",
+         "| 300 ms dropouts per drive | windows scored | taps found |", "|---|---|---|"]
+    for n in (0, 10, 50, 200):
+        windows = found = total = 0
+        for d, taps in drives:
+            e = degrade(d, dropouts=n)
+            t0 = d.t_ms.iloc[0]
+            seg = (e.t_ms.diff() > 100).cumsum()
+            hit = np.zeros(len(taps), bool)
+            for _, part in e.groupby(seg):
+                if len(part) < 150:
+                    continue
+                w, _t = windows_table(part.reset_index(drop=True))
+                if not len(w):
+                    continue
+                off = (part.t_ms.iloc[0] - t0) / 1000.0
+                w = w[~(w.speed < 2 / 3.6)].reset_index(drop=True)
+                if not len(w):
+                    continue
+                windows += len(w)
+                flag = (model.predict_features(w).label != "normal").to_numpy()
+                for r, f in zip(w.itertuples(), flag):
+                    if f:
+                        hit |= (taps >= r.t_start + off) & (taps <= r.t_end + off)
+            found += int(hit.sum()); total += len(taps)
+        L.append(f"| {n} | {windows} | {found}/{total} ({found / total:.2f}) |")
+    return L + ["", "Frequent dropouts lose windows, and with them finds.", ""]
+
+
 def main():
     model = Model()
     drives = []
@@ -41,6 +73,7 @@ def main():
             tp += int((flag & truth).sum()); flagged += int(flag.sum()); truth_n += int(truth.sum())
         L.append(f"| {name} | {tp / truth_n:.2f} ({tp}/{truth_n}) | {tp / max(flagged, 1):.2f} | {flagged} |")
     L += ["", "Reading: compare each row with the first. The absolute level is low on these drives to begin with; this shows how much further a worse signal moves it. Window times come from the recorded sample times, so dropouts shift windows slightly.", ""]
+    L += dropout_restart(model, drives)
     open(os.path.join(HERE, "results", "e20_degraded_accuracy.md"), "w").write("\n".join(L))
     print("\n".join(L))
 

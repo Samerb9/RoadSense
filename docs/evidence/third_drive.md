@@ -74,7 +74,7 @@ Other facts a reviewer asked for: the drive files' `meta.json` records the car a
 | **rule, 1.75 m/s2** | 497 | **0.42** | **0.19** | 19.4 |
 | rule, 1.5 m/s2 | 682 | 0.60 | 0.19 | 26.4 |
 
-At about the same recall (0.42 against 0.44) the rule and the model have the same precision (0.19 against 0.20) and the same false-flag rate. This agrees with the offline result, where the model's advantage is small and not statistically established (`e7`). The model does more than a single cut-off can: it separates potholes from speed bumps and its cut-off can be raised to trade recall for fewer false alerts (`e13`). On these drives it called almost everything a pothole (41 of 43 Auto alerts), and, within the 19.2 minutes where Auto and Record both ran (41 hit taps: 27 potholes and 14 speed bumps), Auto missed 13 of the 27 pothole taps and 9 of the 14 speed-bump taps.
+At about the same recall (0.42 against 0.44) the rule and the model have the same precision (0.19 against 0.20) and the same false-flag rate. This agrees with the offline result, where the model's advantage is small and not statistically established (`e7`). The model's pothole-versus-bump label did not help here. On these drives it called almost everything a pothole (41 of 43 Auto alerts), and, within the 19.2 minutes where Auto and Record both ran (41 hit taps: 27 potholes and 14 speed bumps), Auto missed 13 of the 27 pothole taps and 9 of the 14 speed-bump taps.
 
 ## Two notes on how the figures are counted
 
