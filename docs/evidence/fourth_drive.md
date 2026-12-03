@@ -6,9 +6,22 @@ The acceptance condition (report section 2) is that the merged list is at least 
 
 On 3 December an Auto trip (82 minutes, 37.4 km, 102 alerts) went back over parts of the two roads that had been labelled by taps on 1 December (`third_drive.md`): about 43% of drive A's road and 63% of drive B's, in the same direction. It is compared with the Auto trips that ran during the labelled drives on 1 December, so each road has two passes on two different days. Positions are kept outside the repository.
 
-## Method (fixed before the numbers were computed)
+## Method
 
-Script: `ml/merged_vs_single.py`. For each road the stretch is what the new trip also covered (within 30 m). Truth is the pothole and speed-bump taps on that stretch; drive A's 15 manhole-button taps count as potholes, as in `third_drive.md`. A single-pass alert or a merged place is right when it lies within 25 m of such a tap. Merging is the API's own code (DBSCAN 15 m, two distinct drives).
+The 1.5 times bar was set on 30 November (commit `e01c617`), before any merged result existed. The matching choices below (25 m, which passes) were made on 3 December when the data arrived, so the variations table shows what other choices give.
+
+Script: `ml/merged_vs_single.py`, run as
+
+```bash
+python ml/merged_vs_single.py --new <auto 3 Dec 10:52> \
+  --road <record A>,<auto 1 Dec alongside A> --road <record B>,<auto 1 Dec alongside B> \
+  --swap manhole=pothole --swap-road 1 --flags docs/evidence/fourth_drive_flags.csv
+# third pass on road B: add  --also 2,<auto 1 Dec noon>
+```
+
+The drive folders carry positions and are not in the repository; `fourth_drive_flags.csv` holds one right/wrong flag per alert and per merged place (no positions), so 10 of 14 and 41 of 70 can be recounted.
+
+ For each road the stretch is what the new trip also covered (within 30 m). Truth is the pothole and speed-bump taps on that stretch; drive A's 15 manhole-button taps count as potholes, as in `third_drive.md`. A single-pass alert or a merged place is right when it lies within 25 m of such a tap. Merging is the API's own code (DBSCAN 15 m, two distinct drives).
 
 ## Result
 
@@ -19,8 +32,11 @@ Script: `ml/merged_vs_single.py`. For each road the stretch is what the new trip
 | both passes, single alerts together | 41 of 70 | 0.59 |
 | **merged places** | **10 of 14** | **0.71** (95% interval 0.45 to 0.88) |
 
-- **Ratio of merged to single: 1.22**, below the 1.5 bar. At a single precision of 0.59, 1.5 times would need a merged precision of about 0.89.
-- Merged places were near 11 of the 32 pothole and speed-bump taps on the stretches.
+- **Ratio 1.22, 95% roughly 0.77 to 1.71** (bootstrap treating alerts and places as independent, so the real uncertainty is wider). It includes 1.0 and 1.5.
+- Against the 1 December pass alone (0.66) the ratio is only 1.09.
+- **Recall cost of requiring agreement:** 29 of 32 taps were near some single-pass alert, 11 of 32 near a merged place.
+
+- **The bar:** at a single precision of 0.59, 1.5 times would need a merged precision of about 0.89. The 1.5 times condition is not met on this sample, and with 14 places we can neither show that merging helps nor rule out that it would reach the bar.
 - A spot chosen at random on the stretches counts as right 42% of the time, so the 25 m match is a loose test and the margin over chance is modest.
 
 ## Other choices (all stay below the bar)
@@ -36,10 +52,24 @@ Script: `ml/merged_vs_single.py`. For each road the stretch is what the new trip
 
 Fourteen merged places is a small sample and the interval is wide. The 1 December pass ran at the same time as the taps were made, so it is not independent of them. Alerts are matched to taps by position here, not by time as in `third_drive.md`, so the two sets of precision figures are not comparable. Nothing was reviewed in the app, and the roads were chosen for being rough.
 
+## Are the same spots found again?
+
+Agreement between separate trips, whatever the truth of the alerts (`python ml/repeat_pass_agreement.py <auto folders>`; "confirmed" means another trip has an alert within 15 m; the stricter chance level slides every alert 60 to 150 m along the same road):
+
+| trips | alerts on a road another trip drove | confirmed | chance, anywhere on route | chance, slid along road |
+|---|---|---|---|---|
+| the five of 1 December | 72 | 14 (0.19) | 0.18 | 0.13 |
+| all seven (1 and 3 December) | 295 | 150 (0.51) | 0.28 | 0.18 |
+| the long 1 December evening trip and the two of 3 December | 151 | 63 (0.42) | 0.24 | 0.17 |
+
+With the 3 December trips, the same spots are found again far more often than chance. This is repeatability, not correctness: a manhole or joint would be found every time too. The five 1 December trips alone showed little (short, mostly different roads, some with older repeat settings). Long routes are stored with at most 500 points, so these counts are approximate.
+
+**Reading the two results together:** high repeatability with little gain in precision is consistent with false alerts recurring at fixed features, the repeating-false-alert case of the simulation (`e12`), which requiring agreement cannot filter out. It is not proof of that.
+
 ## What it changes
 
-Merging two passes raised precision (0.59 to 0.71), in the direction the design expects, but by much less than the bar we set. By the report's own withdrawal rule the merged list is not shown to be clearly more precise than single drives, so we do not recommend it as a proven ranking (report section 12).
+The 1.5 times condition is not met on this sample, and with 14 places we can neither show that merging helps nor rule out that it would reach the bar. By the report's own withdrawal rule (the merged list must be clearly more precise than single-drive detections) we withdraw the recommendation to use the merged list as a ranking (report section 12).
 
 ## Battery, driver's report
 
-The driver reports a drain of about 2.8% per hour. The app's trip log has no entry for the 3 December trips, so this is not a logged figure, and which trip it was and the screen state are not recorded. It is within the 5% per hour budget and close to the logged bound of 2.6% per hour or less.
+The driver reports a drain of about 2.8% per hour. The app's trip log has no entry for the 3 December trips, so this is not a logged figure, and which trip it was and the screen state are not recorded. It is slightly above the logged noon-trip bound of 2.6% per hour or less, and within the 5% per hour budget.

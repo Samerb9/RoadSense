@@ -48,32 +48,51 @@ def labels(folder):
             if r["lat"] not in ("", "nan")]
 
 
+def ratio_interval(flags, draws=4000, seed=0):
+    """Rough 95% interval of merged precision over pooled single precision. Treats places and alerts as independent
+    draws (they are not quite), so read it as a lower bound on the real uncertainty."""
+    rng = random.Random(seed)
+    m = [f[2] for f in flags if f[1] == "merged"]
+    s = [f[2] for f in flags if f[1] != "merged"]
+    r = sorted((sum(rng.choices(m, k=len(m))) / len(m)) / max(sum(rng.choices(s, k=len(s))) / len(s), 1e-9) for _ in range(draws))
+    return r[int(0.025 * draws)], r[int(0.975 * draws)]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--new", required=True)
     ap.add_argument("--road", action="append", required=True, help="record_folder,old_auto_folder")
+    ap.add_argument("--also", action="append", default=[], help="N,auto_folder: a further pass for --road number N")
+    ap.add_argument("--flags", default=None, help="write position-free right/wrong flags (road, pass or merged, 0/1) to this CSV")
     ap.add_argument("--tol", type=float, default=25)
     ap.add_argument("--swap", default=None)
     ap.add_argument("--swap-road", type=int, default=0, help="which --road (1-based) the --swap applies to; 0 = none")
     a = ap.parse_args()
     new_track = track(a.new)
     single, merged, found, chance = {}, [0, 0], [0, 0], [0.0, 0]
+    flags, found_single = [], 0
     for i, spec in enumerate(a.road, 1):
         record, old = spec.split(",")
         stretch = [p for p in track(record) if near(p, new_track, 30)]
         swap = dict([a.swap.split("=")]) if a.swap and a.swap_road == i else {}
         taps = [p for p, c in labels(record) if swap.get(c, c) in HIT and near(p, stretch, 30)]
         detections = []
-        for name, folder in (("first pass", old), ("new pass", a.new)):
+        passes = [("first pass", old), ("new pass", a.new)] + [("extra pass", x.split(",")[1]) for x in a.also if int(x.split(",")[0]) == i]
+        alert_points = []
+        for name, folder in passes:
             alerts = [(p, c) for p, c in labels(folder) if c in HIT and near(p, stretch, 30)]
             s = single.setdefault(name, [0, 0])
             s[0] += sum(near(p, taps, a.tol) for p, _ in alerts)
             s[1] += len(alerts)
+            flags += [(i, name, int(near(p, taps, a.tol))) for p, _ in alerts]
+            alert_points += [p for p, _ in alerts]
             detections += [{"id": f"{name}-{i}-{j}", "drive_id": name, "t_ms": j, "lat": p[0], "lon": p[1], "class": c, "confidence": 0.8}
                            for j, (p, c) in enumerate(alerts)]
         places = [(c["lat"], c["lon"]) for c in cluster_detections(detections)]
         merged[0] += sum(near(p, taps, a.tol) for p in places)
         merged[1] += len(places)
+        flags += [(i, "merged", int(near(p, taps, a.tol))) for p in places]
+        found_single += sum(near(t, alert_points, a.tol) for t in taps)
         found[0] += sum(near(t, places, a.tol) for t in taps)
         found[1] += len(taps)
         random.seed(1)
@@ -86,6 +105,12 @@ def main():
     mp = merged[0] / max(merged[1], 1)
     print(f"all single alerts: {sk}/{sn} = {sk / max(sn, 1):.2f}")
     print(f"merged places: {merged[0]}/{merged[1]} = {mp:.2f}; ratio to single {mp / max(sk / max(sn, 1), 1e-9):.2f}")
+    if a.flags:
+        with open(a.flags, "w", newline="") as fh:
+            w = csv.writer(fh); w.writerow(["road", "kind", "right"]); w.writerows(flags)
+    lo, hi = ratio_interval(flags)
+    print(f"95% interval of the ratio (bootstrap, places and alerts resampled independently): {lo:.2f} to {hi:.2f}")
+    print(f"hit taps near any single-pass alert: {found_single}/{found[1]}")
     print(f"hit taps near a merged place: {found[0]}/{found[1]}; chance a random spot counts as right: {chance[0] / max(chance[1], 1):.2f}")
 
 

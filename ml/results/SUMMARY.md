@@ -18,8 +18,8 @@ measured on recordings and places the model never saw (nested leave-one-fold-out
 
 **Recommendation.** On this data a simple, well-tuned model is as good as anything more complex, and it beats the
 threshold rule at finding potholes (54 % vs 31 % of pothole windows) without a clear overall gain. For a maintenance team, the
-model's ranked list, with a person checking each place, is the tool we would use (the model's edge over the rule is small and not statistically established, and at matched recall the rule ties it on our own drives). For driver warnings, neither is ready: about 4
+model's list, as candidates a person checks and not as a proven ranking (see the 3 December test below), is the tool we would use (the model's edge over the rule is small and not statistically established, and at matched recall the rule ties it on our own drives). For driver warnings, neither is ready: about 4
 separate false alerts per minute of driving with no cut-off (about 1.3 per minute at the cut-off the app ships, `e13`; 1.57 with C and the cut-off chosen fully nested, `e18`). The next gains would come from the data, not from the model: an "other event"
 label for manholes and joints, more potholes, and features that capture the shape of a jolt over time.
 
-**Real-road merged test (3 December):** merged places 10 of 14 right (0.71) against 0.59 for single passes, a ratio of 1.22, below the 1.5 bar (`docs/evidence/fourth_drive.md`). The merged list is a list of candidates, not a proven ranking.
+**Real-road merged test (3 December), which changes the recommendation above:** merged places were right 10 of 14 times (0.71) against 0.59 for single-pass alerts, a ratio of 1.22 (roughly 0.77 to 1.71). The 1.5 bar is not met on this sample. The merged ranking is withdrawn; places are candidates for a person to check (`docs/evidence/fourth_drive.md`).
