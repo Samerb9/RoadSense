@@ -1,6 +1,6 @@
 # App walkthrough (screenshots)
 
-For a reader who cannot run the iPhone app. These are screenshots of the release build (version 1.0.0, build 8) on an iPhone 15 Pro, taken on 30 November 2026 while the phone sat on a desk. They show the screens and the figures the report cites, not a drive: the screens that need a real drive are in the captioned video, `evidence/demo.mp4`, and the labelled drives' numbers are in `evidence/third_drive.md`; no separate screenshots of them were taken. The drives shown are two short test recordings with the phone sitting still.
+For a reader who cannot run the iPhone app. These are screenshots of the release build (version 1.0.0, build 8) on an iPhone 15 Pro, taken on 30 November 2026 while the phone sat on a desk. They show the screens and the figures the report cites, not a drive: the captioned video, `evidence/demo.mp4`, shows more screens (the phone was still, so it is not a drive either), and the labelled drives' numbers are in `evidence/third_drive.md`; no separate screenshots of them were taken. The drives shown are two short test recordings with the phone sitting still.
 
 | Screen | What it shows | Supports |
 |---|---|---|
