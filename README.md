@@ -118,7 +118,7 @@ cd app && npm install && npx jest src/__tests__/roadsense src/__tests__/runs src
 Score a drive recorded with the app, model against the threshold rule on the same windows:
 
 ```bash
-python ml/score_drive.py <drive_folder>
+python ml/score_drive.py ml/examples/sample_drive   # or the folder of your own drive
 ```
 
 ## Run the API (Docker)
@@ -145,6 +145,7 @@ Details, merging rules and endpoints are in `api/README.md`. The API and the ML 
 Replay a recorded drive through the whole chain (sensor rows, model, detections, API, merged list) without a phone, using the sample drive in `ml/examples/sample_drive` (a real sensor recording with synthetic GPS positions):
 
 ```bash
+. .venv/bin/activate   # the Python environment from Installation
 docker rm -f roadsense 2>/dev/null; docker run -d --name roadsense -p 8000:8000 roadsense-api && until curl -sf localhost:8000/health >/dev/null; do sleep 1; done   # a fresh server
 python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8000 --drive-id a --again b   # expected on a fresh container: 5 merged places, 2 confirmations each (a container that already holds data shows more)
 ```

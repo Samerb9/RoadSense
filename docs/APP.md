@@ -88,7 +88,8 @@ review/      chart and label editing
 storage/     drive folders, CSV encode/parse, zip export, remembered setup
 map/         clustering, ranking, feedback, point sheet
 data/        map point sources (your labels, your detections, and merged potholes from the server)
-components/, theme/, settings/, perf/, labeling/, lib/
+motion/      animation timings
+components/, theme/, settings/, perf/, labeling/, lib/, haptics.ts, __tests__/
 ```
 
 ## Map
