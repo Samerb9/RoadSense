@@ -2,6 +2,21 @@
 
 Moved out of the README, which now keeps the parts a reviewer can run without a phone. The screenshots and the video in `SHOWCASE.md` show the app without one.
 
+## Build it on your own iPhone (for a reviewer)
+
+Not tested on another Apple account or Mac. You need a Mac with Xcode, Node, and an iPhone with Developer Mode on.
+
+1. Clone the repository.
+2. In `app/app.config.ts`, change `com.chris.roadsense` to an identifier of your own (the original is registered to the team's account).
+3. With the iPhone plugged in, from the `app` folder:
+
+```bash
+npm install
+npx expo run:ios --device --configuration Release
+```
+
+If signing fails, open the generated project in `app/ios` with Xcode, choose your team under Signing & Capabilities, and run it from there. The built-in model runs on the phone, so no server is needed to try detection.
+
 ## Run the app on an iPhone
 
 The app is built with EAS (account `parrymiles`, project `roadsense`). Three profiles in `app/eas.json`:

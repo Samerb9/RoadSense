@@ -47,7 +47,7 @@ docker build -t roadsense-api api                                               
 
 **On Windows** (not tested): the simplest route is WSL, where the commands work as written. In PowerShell use `py -3.13 -m venv .venv`, `.venv\Scripts\activate` and `python` instead of `python3`, and run `python api/scripts/check_workflow.py` in place of the `curl` loop (`check_recovery.sh` needs Bash).
 
-The iPhone app is installed separately: `docs/APP.md`.
+The iPhone app is installed separately: `docs/APP.md` (first section: building it on your own iPhone).
 
 ## First ten minutes
 
