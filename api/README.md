@@ -21,7 +21,7 @@ Stop and remove: `docker rm -f roadsense` (add `docker volume rm roadsense-data`
 
 ### Phone on the same Wi-Fi
 
-Use the laptop's address on the Wi-Fi network, port 8000: `http://<laptop-ip>:8000` (find it with `hostname -I`). The laptop firewall must allow port 8000. iOS release builds block plain HTTP unless the app allows local networking.
+Use the laptop's address on the Wi-Fi network, port 8000: `http://<laptop-ip>:8000` (on Linux, find it with `hostname -I`; on macOS, `ipconfig getifaddr en0`). The laptop firewall must allow port 8000. iOS release builds block plain HTTP unless the app allows local networking.
 
 ## Run without Docker
 

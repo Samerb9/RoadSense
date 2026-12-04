@@ -27,7 +27,7 @@ The app is built with EAS (account `parrymiles`, project `roadsense`). Three pro
 | `device` | Same release build, ad-hoc signed for registered devices | Download the .ipa and run `ios install --path=<ipa>` over USB |
 | `dev` | Dev client "RoadSense Dev", bundle ID `com.chris.roadsense.dev`, installs next to the production app | USB install, then `npx expo start --dev-client` |
 
-Run builds from `app/`. JavaScript-only changes can be sent to an installed `device` or `production` build without a new build: `npx eas-cli update --channel device --message "what changed"` (the app downloads it in the background and applies it the next time it opens). Native changes, new packages with native code and changes to `app.json` still need a build. Each build asks for an Apple sign-in once.
+Run builds from `app/` (`npx eas-cli` provides the `eas` command; Node 22 is what we used). JavaScript-only changes can be sent to an installed `device` or `production` build without a new build: `npx eas-cli update --channel device --message "what changed"` (the app downloads it in the background and applies it the next time it opens). Native changes, new packages with native code and changes to `app.json` still need a build. Each build asks for an Apple sign-in once.
 
 Daily development uses the dev client:
 
@@ -78,12 +78,17 @@ Note: the `label` column in `data.csv` is written as samples are flushed. An und
 ## App structure (`app/src`)
 
 ```
-app/         routes: (tabs)/index (drives), (tabs)/map, drive/{new,calibrate,record,[id]}, debug/sensors
+app/         routes: (tabs)/(drives), (tabs)/(map), drive/{new,record,review,[id]}, detect, performance, server, settings, debug/sensors
 sensors/     DeviceMotion at 50 Hz, GPS watcher
 recording/   session (singleton recorder), align (clock, rate meter, GPS forward-fill, label alignment)
+detection/   on-device model, windows, runs of flags, the upload queue
+auto/        hands-free trips (background location)
+api/         server client and upload
+review/      chart and label editing
 storage/     drive folders, CSV encode/parse, zip export, remembered setup
 map/         clustering, ranking, feedback, point sheet
 data/        map point sources (your labels, your detections, and merged potholes from the server)
+components/, theme/, settings/, perf/, labeling/, lib/
 ```
 
 ## Map
@@ -93,4 +98,4 @@ The map shows three sources, each with its own toggle:
 - **Detected:** the on-device model's detections.
 - **Merged:** DBSCAN clusters from the API, shown only when a server address is set in Settings. With no server there are no merged points (there are no sample points).
 
-Colors: pothole red, speed bump amber, manhole blue, rough purple. Opacity follows confidence, and the badge shows the number of confirmations. The List view ranks points by `confidence × ln(1 + confirmations)`.
+Event types are told apart by icon and label (see `UI_STYLE.md`). Opacity follows confidence, and the badge shows the number of confirmations. The List view ranks points by `confidence × ln(1 + confirmations)`.

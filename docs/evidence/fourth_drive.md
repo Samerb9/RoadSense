@@ -10,7 +10,7 @@ On 3 December an Auto trip (82 minutes, 37.4 km, 102 alerts) went back over part
 
 The 1.5 times bar was set on 30 November (commit `e01c617`), before any merged result existed. The matching choices below (25 m, which passes) were made on 3 December when the data arrived, so the variations table shows what other choices give.
 
-Script: `ml/merged_vs_single.py`, run as
+Script: `ml/merged_vs_single.py` (run it in the API's virtualenv, `.venv-api`), run as
 
 ```bash
 python ml/merged_vs_single.py --new <auto 3 Dec 10:52> \

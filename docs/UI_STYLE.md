@@ -10,7 +10,7 @@ Tokens live in `app/src/theme/index.ts`. Use them. Do not hard code colours, rad
 - **One brand colour: light blue** (`accent`, `#5BB8F5`). It fills the main action, selected chips and map markers, and tints the tab bar. Fills use `onAccent` text. On the page, small blue text and icons use `accentText`, which is a contrast-safe shade of the same blue.
 - **No other colours.** Red (`danger`) is only for destructive actions and errors. There is no green, amber or purple. Event types (pothole, speed bump, manhole, rough patch) are told apart by their icon and label, never by colour (`CLASS_INFO` in `src/labeling/classes.ts`).
 - Status words use text only: the accent for good, red for bad, muted otherwise. No filled pill or chip behind small text, and no tinted box for notices. A notice is an icon and text.
-- The logo is the road mark. `scripts/icon-source/mark-mask.png` is the one source, and `python3 scripts/generate-app-icons.py` writes the app icon, splash, favicon, Android layers and in-app marks. Do not edit those files by hand. Use `BrandMark` for the in-app mark, for example in empty states.
+- The logo is the road mark. The current icons are the orange pin on navy, built from `scripts/icon-source/make-pin-icons.py` (needs Chrome). Do not run the older `scripts/generate-app-icons.py`: it would overwrite them with the previous logo. Do not edit those files by hand. Use `BrandMark` for the in-app mark, for example in empty states.
 
 ## Native chrome and Liquid Glass
 

@@ -47,7 +47,7 @@ docker build -t roadsense-api api                                               
 
 **On Windows** (not tested): the simplest route is WSL, where the commands work as written. In PowerShell use `py -3.13 -m venv .venv`, `.venv\Scripts\activate` and `python` instead of `python3`, and run `python api/scripts/check_workflow.py` in place of the `curl` loop (`check_recovery.sh` needs Bash).
 
-The iPhone app is installed separately: `docs/APP.md` (first section: building it on your own iPhone).
+Node 22 is what we used for the app's tests. The iPhone app is installed separately: `docs/APP.md` (first section: building it on your own iPhone).
 
 ## First ten minutes
 
@@ -89,18 +89,21 @@ python ml/inference/test_parity.py                 # model, features and exporte
 python ml/reproduce.py                             # threshold rule vs logistic regression, fold by fold: prints PASS (quick, approximate)
 (cd ml/src && python p3_run_model.py B1 M2)        # Samer's own code: rewrites ml/results/e1/B1 and M2 metrics.json identically (0.484, 0.502); it also writes oof.csv files, and info.json changes in a few values at rounding level and in its runtime field, so run it in a copy of the repository if you want to keep the git tree clean
 python ml/proxy_metrics.py && python ml/mitigation.py   # held-out proxies and follow-up tests: ml/results/e11_proxy.md, e10_followup.md
-# (needs the API's packages, which pin a different scikit-learn, so use a second virtualenv: python3.13 -m venv .venv-api && .venv-api/bin/pip install -r api/requirements-dev.txt)
+# the next two need the API's packages, which pin a different scikit-learn, so they use a second virtualenv
+python3.13 -m venv .venv-api && .venv-api/bin/pip install -r api/requirements-dev.txt
 (cd api && ../.venv-api/bin/python scripts/simulate_merge.py)   # SIMULATED effect of merging drives: ml/results/e12_merge_simulation.md
 python ml/degraded_accuracy.py                    # accuracy on the labelled drives with a worse signal: ml/results/e20_degraded_accuracy.md
-python ml/merged_from_csv.py                       # the real merged test from position-free inputs (needs the API packages): docs/evidence/fourth_drive.md
+python ml/merged_from_csv.py                       # the real merged test from position-free inputs: docs/evidence/fourth_drive.md
 python ml/real_drive_from_csv.py --potholes-only   # real-road alerts counting potholes only (recount made after the results)
 python ml/real_drive_settings.py                  # alert settings on the two labelled drives: ml/results/e22_real_drive_settings.md
 python ml/threshold_sweep.py --interval             # model against rule at matched recall, with an interval (e19)
 python ml/threshold_sweep.py                       # confidence cut-off sweep: ml/results/e13_threshold_sweep.md
-python ml/score_drive.py docs/evidence/real_drives/B --k 1.75   # the real-drive model-versus-rule tables (also A with --swap manhole=pothole); python ml/train_with_drive.py; python ml/real_drive_from_csv.py
+python ml/score_drive.py docs/evidence/real_drives/B --k 1.75   # the real-drive model-versus-rule tables (also A with --swap manhole=pothole)
+python ml/train_with_drive.py                     # one of our drives added to training: ml/results/e16_train_with_drive.md
+python ml/real_drive_from_csv.py                  # Auto's alerts against the taps, from times only
 python ml/crossfold_neighbours.py                  # nearest-neighbour leakage check across folds: ml/results/e15_crossfold_neighbours.md
 python ml/operating_limits.py                      # signal-quality test on the sample recording: ml/results/e14_operating_limits.md
-python -m pytest -q ml/tests                       # includes the replay regression check (8 pass, 1 skip: one test needs oof.csv, which `p3_run_model.py` writes)
+python -m pytest -q ml/tests                       # includes the replay regression check (9 pass after the `p3_run_model.py` line above; 8 pass and 1 skip without it, since one test needs the oof.csv it writes)
 cat ml/results/SUMMARY.md                          # the evaluation in one page: baselines vs models, nested leave-fold-out
 ```
 
@@ -125,10 +128,14 @@ The Docker setup serves the system around the model (receiving detections, mergi
 ```bash
 docker build -t roadsense-api api
 docker run -d --name roadsense -p 8000:8000 -v roadsense-data:/data roadsense-api   # use a fresh container (remove an old one first: `docker rm -f roadsense`): the checks add test detections to whatever is running
+until curl -sf localhost:8000/health >/dev/null; do sleep 1; done   # wait for the server to start
 python3 api/scripts/check_failures.py             # expected vs observed for bad inputs (all must say ok)
-# only one container can use port 8000 at a time: `docker rm -f roadsense` before starting another
-# with an API key: docker run -d -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api, then
-#   python3 api/scripts/check_failures.py --key SECRET   (adds the two 401 cases)
+# the same with an API key (adds the two 401 cases); only one container can use port 8000 at a time
+docker rm -f roadsense
+docker run -d --name roadsense -p 8000:8000 -e ROADSENSE_API_KEY=SECRET roadsense-api
+until curl -sf localhost:8000/health >/dev/null; do sleep 1; done
+python3 api/scripts/check_failures.py --key SECRET
+docker rm -f roadsense
 bash api/scripts/check_recovery.sh                # repeated use, kill the container, restart, nothing lost
 python3.13 -m venv .venv-api && .venv-api/bin/pip install -r api/requirements-dev.txt && (cd api && ../.venv-api/bin/python -m pytest -q)   # the API's own tests (19); separate environment, it pins another scikit-learn
 ```
@@ -138,6 +145,7 @@ Details, merging rules and endpoints are in `api/README.md`. The API and the ML 
 Replay a recorded drive through the whole chain (sensor rows, model, detections, API, merged list) without a phone, using the sample drive in `ml/examples/sample_drive` (a real sensor recording with synthetic GPS positions):
 
 ```bash
+docker rm -f roadsense 2>/dev/null; docker run -d --name roadsense -p 8000:8000 roadsense-api && until curl -sf localhost:8000/health >/dev/null; do sleep 1; done   # a fresh server
 python ml/replay_drive.py ml/examples/sample_drive --url http://localhost:8000 --drive-id a --again b   # expected on a fresh container: 5 merged places, 2 confirmations each (a container that already holds data shows more)
 ```
 
@@ -149,6 +157,7 @@ One server, two drives that hit the same pothole, and the merged result. No phon
 
 ```bash
 docker rm -f roadsense 2>/dev/null; docker build -t roadsense-api api && docker run -d --name roadsense -p 8000:8000 roadsense-api
+until curl -sf localhost:8000/health >/dev/null; do sleep 1; done
 for d in a b; do curl -s -X POST localhost:8000/detections -H 'Content-Type: application/json' \
   -d "{\"detections\":[{\"id\":\"try-$d\",\"drive_id\":\"drive-$d\",\"t_ms\":1731830400000,\"lat\":33.8999,\"lon\":35.4781,\"class\":\"pothole\",\"confidence\":0.8}]}"; done
 curl -s localhost:8000/potholes
