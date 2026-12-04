@@ -7,7 +7,7 @@ logistic regression (M2), predicted fold by fold on recordings the model never s
 Reads data/Dataset.csv (one row per 2.5 s window, with the fold of its recording). Thresholds of the rule are
 learned on the training folds only. The regularization of the model is fixed at the value the full evaluation chose
 (C = 0.01); the full evaluation (nested tuning, all 13 models, tables and figures) is run_all.py in this folder
-(Samer's code, from github.com/Samerb9/RoadSense). Expected result, from results/SUMMARY.md and results/e1/table.md:
+(Samer's code). Expected result, from results/SUMMARY.md and results/e1/table.md:
 
     pooled macro-F1:   B1 0.484 (reproduced exactly)   M2 0.502 published, about 0.513 here
     pothole recall:    B1 80/254                       M2 136/254 published, about 156/254 here

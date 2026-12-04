@@ -33,7 +33,7 @@ The full write-up, organised by the grading rubric with a check for every claim,
 |---|---|---|
 | `app/` | Expo (React Native) iPhone app: drive recorder, labelling, Review, map, live detection with the built-in model, Auto mode | Christopher |
 | `api/` | FastAPI service that receives detections and merges them across drives with DBSCAN, plus the web map dashboard. Dockerized | Christopher |
-| `ml/` | Samer's model, data, inference code and results, vendored from github.com/Samerb9/RoadSense (see `ml/README.md`) | Samer |
+| `ml/` | Samer's model, data, inference code and results, see `ml/README.md` | Samer |
 | `docs/` | Feature spec, API contract, UI rules | both |
 
 ## Installation

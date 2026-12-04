@@ -1,6 +1,6 @@
 # ml/
 
-Samer's data, training code, trained model and inference code, copied from github.com/Samerb9/RoadSense at commit ff0c052
+Samer's data, training code, trained model and inference code
 (`src/`, `run_all.py`, `tests/`, `data/`, `inference/`, `models/` and the result tables in `results/`; the large per-window prediction files are left out).
 
 The app does not run Python. It uses `app/src/detection/roadsense/model.json`, a copy of the four

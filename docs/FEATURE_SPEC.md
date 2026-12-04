@@ -85,7 +85,7 @@ The threshold baseline flags a window when `abs_max` passes `k` (default 3.0 m/s
 
 ## RoadSense model (built-in detector)
 
-Samer's final model (`ml/`, from github.com/Samerb9/RoadSense) is the default detector `roadsense`. It does **not** use the 13 features above: it has its own geometry and features, computed by `app/src/detection/roadsense/features.ts` and checked against `ml/inference/examples/windows_50hz.json` by `roadsense.test.ts` (within 1e-6).
+Samer's final model (`ml/`) is the default detector `roadsense`. It does **not** use the 13 features above: it has its own geometry and features, computed by `app/src/detection/roadsense/features.ts` and checked against `ml/inference/examples/windows_50hz.json` by `roadsense.test.ts` (within 1e-6).
 
 - Window 125 samples (2.5 s) at 50 Hz, new window every 25 samples. The first detection comes 2.5 s after start.
 - 16 features per window from vertical acceleration, horizontal acceleration and gyro magnitude. Vertical is user acceleration along gravity, which is the same `v` as above. Gyro magnitude comes from DeviceMotion `rotationRate` converted from deg/s to rad/s (`WindowSample.gyro_rads`). It is not stored in `data.csv`.
